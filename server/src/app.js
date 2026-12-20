@@ -13,8 +13,13 @@ import { createSettingsRouter } from './routes/settings.routes.js';
 import { createHabitsRouter } from './routes/habits.routes.js';
 import { createCheckInsRouter } from './routes/checkIns.routes.js';
 import { createHistoryRouter } from './routes/history.routes.js';
+import { createGamificationRouter } from './routes/gamification.routes.js';
+import { createPhysicalRouter } from './routes/physical.routes.js';
+import { createMentalRouter } from './routes/mental.routes.js';
+import { createCollegeRouter } from './routes/college.routes.js';
+import { createAiMlRouter } from './routes/aiml.routes.js';
 
-export function createApp({ prisma, env }) {
+export function createApp({ prisma, env, photoStorageRoot }) {
   const app = express();
 
   app.set('trust proxy', env.isProduction ? 1 : 0);
@@ -50,6 +55,11 @@ export function createApp({ prisma, env }) {
   v1.use('/habits', createHabitsRouter({ prisma, requireAuth }));
   v1.use('/check-ins', createCheckInsRouter({ prisma, requireAuth }));
   v1.use('/history', createHistoryRouter({ prisma, requireAuth }));
+  v1.use('/gamification', createGamificationRouter({ prisma, requireAuth }));
+  v1.use('/physical', createPhysicalRouter({ prisma, requireAuth, storageRoot: photoStorageRoot }));
+  v1.use('/mental', createMentalRouter({ prisma, requireAuth }));
+  v1.use('/college', createCollegeRouter({ prisma, requireAuth }));
+  v1.use('/aiml', createAiMlRouter({ prisma, requireAuth }));
 
   app.use('/api/v1', v1);
 

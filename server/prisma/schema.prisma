@@ -21,8 +21,34 @@ model User {
   settings  UserSettings?
   habits    Habit[]
   habitLogs HabitLog[]
-  checkIns  DailyCheckIn[]
-  auditLogs AuditLog[]
+  checkIns        DailyCheckIn[]
+  auditLogs       AuditLog[]
+  xpTransactions  XpTransaction[]
+  achievements    UserAchievement[]
+
+  workoutPlans    WorkoutPlan[]
+  workoutSessions WorkoutSession[]
+  measurements    BodyMeasurement[]
+  nutritionLogs   NutritionLog[]
+  groomingItems   GroomingItem[]
+  groomingLogs    GroomingLog[]
+  progressPhotos  ProgressPhoto[]
+
+  moodLogs           MoodLog[]
+  meditationLogs     MeditationLog[]
+  readingBooks       ReadingBook[]
+  speakingLogs       SpeakingLog[]
+  journalEntries     JournalEntry[]
+  screenTimeLogs     ScreenTimeLog[]
+  weeklyReflections  WeeklyReflection[]
+
+  semesters          Semester[]
+  subjects           Subject[]
+  attendanceRecords  AttendanceRecord[]
+  studySessions      StudySession[]
+  assignments        Assignment[]
+  exams              Exam[]
+  aimlChallenge      AiMlChallenge?
 
   @@map("users")
 }
@@ -167,4 +193,546 @@ model AuditLog {
   @@index([userId, date, createdAt])
   @@index([userId, entityType, entityId])
   @@map("audit_logs")
+}
+
+enum XpSourceType {
+  HABIT_COMPLETION
+  WORKOUT_COMPLETION
+  STUDY_SESSION
+  AI_ML_LESSON
+  DAILY_CHECK_IN
+  WEEKLY_TARGET
+}
+
+model XpTransaction {
+  id          String       @id @default(cuid())
+  userId      String       @map("user_id")
+  amount      Int
+  sourceType  XpSourceType @map("source_type")
+  sourceKey   String       @map("source_key") @db.VarChar(120)
+  date        String       @db.Char(10)
+  description String       @db.VarChar(255)
+  metadata    Json?
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceType, sourceKey])
+  @@index([userId, date, createdAt])
+  @@map("xp_transactions")
+}
+
+model UserAchievement {
+  id         String    @id @default(cuid())
+  userId     String    @map("user_id")
+  code       String    @db.VarChar(60)
+  unlockedAt DateTime  @default(now()) @map("unlocked_at")
+  seenAt     DateTime? @map("seen_at")
+  metadata   Json?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, code])
+  @@index([userId, unlockedAt])
+  @@map("user_achievements")
+}
+
+// ===========================================================
+// Phase 5: Physical Glow-up Models
+// ===========================================================
+
+model WorkoutPlan {
+  id                 String   @id @default(cuid())
+  userId             String   @map("user_id")
+  dayOfWeek          Int      @map("day_of_week") // 0=Sun..6=Sat
+  title              String   @db.VarChar(120)
+  focus              String   @db.VarChar(200)
+  targetDurationMins Int      @default(45) @map("target_duration_mins")
+  isRestDay          Boolean  @default(false) @map("is_rest_day")
+  exercises          Json
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dayOfWeek])
+  @@map("workout_plans")
+}
+
+model WorkoutSession {
+  id           String            @id @default(cuid())
+  userId       String            @map("user_id")
+  date         String            @db.Char(10)
+  title        String            @db.VarChar(120)
+  durationMins Int               @default(45) @map("duration_mins")
+  intensity    String            @default("Moderate") @db.VarChar(32)
+  notes        String?           @db.Text
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises WorkoutExercise[]
+
+  @@index([userId, date])
+  @@map("workout_sessions")
+}
+
+model WorkoutExercise {
+  id        String  @id @default(cuid())
+  sessionId String  @map("session_id")
+  name      String  @db.VarChar(120)
+  sets      Int     @default(3)
+  reps      String  @db.VarChar(40)
+  weightKg  Float?  @map("weight_kg")
+  notes     String? @db.VarChar(255)
+  sortOrder Int     @default(0) @map("sort_order")
+
+  session WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, sortOrder])
+  @@map("workout_exercises")
+}
+
+model BodyMeasurement {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  date      String   @db.Char(10)
+  weightKg  Float?   @map("weight_kg")
+  chestCm   Float?   @map("chest_cm")
+  waistCm   Float?   @map("waist_cm")
+  hipsCm    Float?   @map("hips_cm")
+  armCm     Float?   @map("arm_cm")
+  thighCm   Float?   @map("thigh_cm")
+  notes     String?  @db.VarChar(400)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@map("body_measurements")
+}
+
+model NutritionLog {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  date          String   @db.Char(10)
+  proteinGrams  Int      @default(0) @map("protein_grams")
+  proteinGoal   Int      @default(120) @map("protein_goal")
+  waterLiters   Float    @default(0) @map("water_liters")
+  waterGoal     Float    @default(3.0) @map("water_goal")
+  calories      Int?
+  wholeFoods    Boolean  @default(false) @map("whole_foods")
+  veggiesFruits Boolean  @default(false) @map("veggies_fruits")
+  lowSugar      Boolean  @default(false) @map("low_sugar")
+  notes         String?  @db.VarChar(500)
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@map("nutrition_logs")
+}
+
+enum GroomingPeriod {
+  AM
+  PM
+  WEEKLY
+}
+
+model GroomingItem {
+  id        String         @id @default(cuid())
+  userId    String         @map("user_id")
+  period    GroomingPeriod @default(AM)
+  label     String         @db.VarChar(140)
+  category  String         @default("Skincare") @db.VarChar(40)
+  sortOrder Int            @default(0) @map("sort_order")
+  createdAt DateTime       @default(now()) @map("created_at")
+
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs GroomingLog[]
+
+  @@index([userId, period, sortOrder])
+  @@map("grooming_items")
+}
+
+model GroomingLog {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  itemId    String   @map("item_id")
+  date      String   @db.Char(10)
+  completed Boolean  @default(false)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item GroomingItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, date])
+  @@index([userId, date])
+  @@map("grooming_logs")
+}
+
+model ProgressPhoto {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  date         String   @db.Char(10)
+  monthKey     String   @map("month_key") @db.Char(7)
+  pose         String   @default("Front") @db.VarChar(40)
+  caption      String?  @db.VarChar(255)
+  weightKg     Float?   @map("weight_kg")
+  mimeType     String   @map("mime_type") @db.VarChar(40)
+  sizeBytes    Int      @map("size_bytes")
+  storageKey   String   @map("storage_key") @db.VarChar(255)
+  originalName String   @map("original_name") @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, monthKey, date])
+  @@map("progress_photos")
+}
+
+// ===========================================================
+// Phase 5: Mental Growth Models
+// ===========================================================
+
+model MoodLog {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  date      String   @db.Char(10)
+  mood      String   @db.VarChar(40)
+  score     Int      @default(7)
+  triggers  String?  @db.VarChar(255)
+  notes     String?  @db.VarChar(1000)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@map("mood_logs")
+}
+
+model MeditationLog {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  date         String   @db.Char(10)
+  durationMins Int      @map("duration_mins")
+  style        String   @default("Breathwork") @db.VarChar(60)
+  notes        String?  @db.VarChar(500)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@map("meditation_logs")
+}
+
+enum ReadingStatus {
+  READING
+  COMPLETED
+  PAUSED
+}
+
+model ReadingBook {
+  id          String        @id @default(cuid())
+  userId      String        @map("user_id")
+  title       String        @db.VarChar(160)
+  author      String        @db.VarChar(120)
+  totalPages  Int           @map("total_pages")
+  currentPage Int           @default(0) @map("current_page")
+  status      ReadingStatus @default(READING)
+  category    String        @default("Non-fiction") @db.VarChar(50)
+  notes       String?       @db.VarChar(600)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("reading_books")
+}
+
+model SpeakingLog {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  date         String   @db.Char(10)
+  durationMins Int      @map("duration_mins")
+  topic        String   @db.VarChar(160)
+  confidence   Int      @default(3)
+  notes        String?  @db.VarChar(500)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@map("speaking_logs")
+}
+
+model JournalEntry {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  date      String   @db.Char(10)
+  title     String   @db.VarChar(160)
+  content   String   @db.Text
+  mood      String?  @db.VarChar(40)
+  tags      String?  @db.VarChar(200)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date, createdAt])
+  @@map("journal_entries")
+}
+
+model ScreenTimeLog {
+  id                String   @id @default(cuid())
+  userId            String   @map("user_id")
+  date              String   @db.Char(10)
+  totalMinutes      Int      @map("total_minutes")
+  goalMinutes       Int      @default(180) @map("goal_minutes")
+  screenFreeMorning Boolean  @default(false) @map("screen_free_morning")
+  screenFreeNight   Boolean  @default(false) @map("screen_free_night")
+  notes             String?  @db.VarChar(400)
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@map("screen_time_logs")
+}
+
+model WeeklyReflection {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  weekKey       String   @map("week_key") @db.Char(8)
+  wins          String   @db.Text
+  challenges    String   @db.Text
+  lessons       String   @db.Text
+  nextWeekFocus String   @map("next_week_focus") @db.Text
+  rating        Int      @default(4)
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekKey])
+  @@index([userId, weekKey])
+  @@map("weekly_reflections")
+}
+
+// ===========================================================
+// Phase 6: College & Semester Models
+// ===========================================================
+
+model Semester {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  name      String    @db.VarChar(120)
+  startDate String?   @map("start_date") @db.Char(10)
+  endDate   String?   @map("end_date") @db.Char(10)
+  targetGpa Float?    @map("target_gpa")
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjects Subject[]
+
+  @@index([userId, isActive])
+  @@map("semesters")
+}
+
+model Subject {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  semesterId String   @map("semester_id")
+  code       String   @db.VarChar(32)
+  title      String   @db.VarChar(140)
+  credits    Float    @default(4)
+  instructor String?  @db.VarChar(120)
+  accent     String   @default("sage") @db.VarChar(20)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  semester      Semester           @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  chapters      Chapter[]
+  attendance    AttendanceRecord[]
+  studySessions StudySession[]
+  assignments   Assignment[]
+  exams         Exam[]
+
+  @@index([userId, semesterId])
+  @@map("subjects")
+}
+
+model Chapter {
+  id        String   @id @default(cuid())
+  subjectId String   @map("subject_id")
+  title     String   @db.VarChar(160)
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topics  Topic[]
+
+  @@index([subjectId, sortOrder])
+  @@map("chapters")
+}
+
+model Topic {
+  id            String    @id @default(cuid())
+  chapterId     String    @map("chapter_id")
+  title         String    @db.VarChar(160)
+  completed     Boolean   @default(false)
+  completedAt   DateTime? @map("completed_at")
+  needsRevision Boolean   @default(false) @map("needs_revision")
+  revised       Boolean   @default(false)
+  notes         String?   @db.VarChar(500)
+  sortOrder     Int       @default(0) @map("sort_order")
+
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([chapterId, sortOrder])
+  @@map("topics")
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  CANCELLED
+}
+
+model AttendanceRecord {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  subjectId String           @map("subject_id")
+  date      String           @db.Char(10)
+  status    AttendanceStatus @default(PRESENT)
+  notes     String?          @db.VarChar(255)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([userId, subjectId, date])
+  @@map("attendance_records")
+}
+
+model StudySession {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  subjectId    String   @map("subject_id")
+  date         String   @db.Char(10)
+  durationMins Int      @map("duration_mins")
+  mode         String   @default("MANUAL") @db.VarChar(16)
+  notes        String?  @db.VarChar(500)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@map("study_sessions")
+}
+
+enum AssignmentStatus {
+  PENDING
+  IN_PROGRESS
+  SUBMITTED
+}
+
+model Assignment {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  subjectId String           @map("subject_id")
+  title     String           @db.VarChar(160)
+  dueDate   String           @map("due_date") @db.Char(10)
+  priority  String           @default("Medium") @db.VarChar(20)
+  status    AssignmentStatus @default(PENDING)
+  notes     String?          @db.VarChar(400)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([userId, dueDate])
+  @@map("assignments")
+}
+
+model Exam {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  subjectId     String   @map("subject_id")
+  title         String   @db.VarChar(160)
+  examDate      String   @map("exam_date") @db.Char(10)
+  examTime      String?  @map("exam_time") @db.VarChar(32)
+  room          String?  @db.VarChar(60)
+  syllabusNotes String?  @map("syllabus_notes") @db.VarChar(500)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([userId, examDate])
+  @@map("exams")
+}
+
+// ===========================================================
+// Phase 6: AI/ML 90-Day Challenge Models
+// ===========================================================
+
+enum ChallengeStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+model AiMlChallenge {
+  id              String          @id @default(cuid())
+  userId          String          @unique @map("user_id")
+  startDate       String          @map("start_date") @db.Char(10)
+  status          ChallengeStatus @default(ACTIVE)
+  pausedAt        DateTime?       @map("paused_at")
+  totalPausedDays Int             @default(0) @map("total_paused_days")
+  pauseReason     String?         @map("pause_reason") @db.VarChar(255)
+  pauseHistory    Json            @map("pause_history")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  days AiMlDay[]
+
+  @@map("aiml_challenges")
+}
+
+model AiMlDay {
+  id                 String    @id @default(cuid())
+  challengeId        String    @map("challenge_id")
+  dayNumber          Int       @map("day_number")
+  phase              Int
+  title              String    @db.VarChar(160)
+  summary            String    @db.VarChar(400)
+  tasks              Json
+  resourceLinks      Json      @map("resource_links")
+  notes              String    @db.Text
+  learningMins       Int       @default(0) @map("learning_mins")
+  completed          Boolean   @default(false)
+  completedAt        DateTime? @map("completed_at")
+  isProjectMilestone Boolean   @default(false) @map("is_project_milestone")
+  milestoneLabel     String?   @map("milestone_label") @db.VarChar(160)
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  challenge AiMlChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, dayNumber])
+  @@index([challengeId, phase, dayNumber])
+  @@map("aiml_days")
 }

@@ -30,7 +30,9 @@ import { HabitManagerCard } from '../components/habits/HabitManagerCard.jsx';
 import { HabitModal } from '../components/habits/HabitModal.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePreviewState } from '../context/PreviewStateContext.jsx';
+import { useGamificationToast } from '../context/GamificationToastContext.jsx';
 import { habitsApi } from '../lib/habitsApi.js';
+import { gamificationApi } from '../lib/gamificationApi.js';
 import { getLocalTodayIso } from '../lib/habitConstants.js';
 import {
   PILLAR_SUMMARY,
@@ -62,8 +64,11 @@ const QUICK_ICON_STYLES = {
 export function DashboardPage() {
   const { reminders } = usePreviewState();
   const { user } = useAuth();
-  const todayIso = getLocalTodayIso(user?.timezone);
+  const { notifyGamification } = useGamificationToast();
+  const todayIso = getLocalTodayIso('Asia/Kolkata');
   const firstName = user?.fullName?.trim().split(/\s+/)[0] || USER_PREVIEW.firstName;
+
+  const [gamification, setGamification] = useState(null);
 
   const [habits, setHabits] = useState([]);
   const [summary, setSummary] = useState({
@@ -87,12 +92,16 @@ export function DashboardPage() {
     setLoadingHabits(true);
     setHabitError('');
     try {
-      const data = await habitsApi.list({
-        date: todayIso,
-        includeArchived: showArchived,
-      });
+      const [data, gamRes] = await Promise.all([
+        habitsApi.list({
+          date: todayIso,
+          includeArchived: showArchived,
+        }),
+        gamificationApi.getOverview().catch(() => null),
+      ]);
       setHabits(data.habits || []);
       if (data.summary) setSummary(data.summary);
+      if (gamRes) setGamification(gamRes);
     } catch (err) {
       setHabitError(err.message || 'Could not load habits from API.');
     } finally {
@@ -147,10 +156,13 @@ export function DashboardPage() {
   const handleToggleComplete = async (habit, nextCompleted) => {
     setHabitError('');
     try {
-      await habitsApi.toggleLog(habit.id, {
+      const res = await habitsApi.toggleLog(habit.id, {
         date: todayIso,
         completed: nextCompleted,
       });
+      if (res?.gamification) {
+        notifyGamification(res.gamification);
+      }
       await loadHabits();
     } catch (err) {
       setHabitError(err.message || 'Could not update habit completion.');
@@ -253,15 +265,18 @@ export function DashboardPage() {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF8F3] text-[#2F7552]">
               <Flame className="h-5 w-5" />
             </div>
-            <Badge variant="neutral">Phase 4</Badge>
+            <Badge variant="sage">
+              {gamification ? `Lv.${gamification.xp.level} · ${gamification.xp.totalXp} XP` : 'IST'}
+            </Badge>
           </div>
           <div>
             <p className="text-xs font-medium text-[#78877F]">Current Streak</p>
             <p className="mt-1 font-display text-3xl font-bold tracking-tight text-[#18211C] tabular-nums">
-              12 <span className="text-base font-medium text-[#78877F]">days</span>
+              {gamification?.streaks?.checkIn?.current ?? 0}{' '}
+              <span className="text-base font-medium text-[#78877F]">days</span>
             </p>
             <p className="mt-1.5 text-xs text-[#607067]">
-              Streak engine preview placeholder.
+              Workout streak: {gamification?.streaks?.workout?.current ?? 0}d (rest-safe)
             </p>
           </div>
         </Card>
@@ -271,15 +286,22 @@ export function DashboardPage() {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5F3FD] text-[#6651AD]">
               <Award className="h-5 w-5" />
             </div>
-            <Badge variant="lavender">Phase 4</Badge>
+            <Link to="/achievements">
+              <Badge variant="lavender">
+                {gamification
+                  ? `${gamification.achievements.filter((a) => a.unlocked).length}/${gamification.achievements.length} badges`
+                  : 'Badges'}
+              </Badge>
+            </Link>
           </div>
           <div>
             <p className="text-xs font-medium text-[#78877F]">Longest Streak</p>
             <p className="mt-1 font-display text-3xl font-bold tracking-tight text-[#18211C] tabular-nums">
-              27 <span className="text-base font-medium text-[#78877F]">days</span>
+              {gamification?.streaks?.checkIn?.longest ?? 0}{' '}
+              <span className="text-base font-medium text-[#78877F]">days</span>
             </p>
             <p className="mt-1.5 text-xs text-[#607067]">
-              Personal best preview benchmark.
+              Calculated in Asia/Kolkata dates.
             </p>
           </div>
         </Card>

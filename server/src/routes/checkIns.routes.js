@@ -2,6 +2,10 @@ import { Router } from 'express';
 import { AppError } from '../utils/appError.js';
 import { validate } from '../middleware/validate.js';
 import { recordAudit } from '../utils/audit.js';
+import {
+  awardDailyCheckInXp,
+  evaluateAndUnlock,
+} from '../services/gamification.service.js';
 import { computeDailySummary, formatDateInTimezone } from '../utils/habitLogic.js';
 import { dateParamSchema, upsertCheckInSchema } from '../validation/schemas.js';
 
@@ -152,7 +156,24 @@ export function createCheckInsRouter({ prisma, requireAuth }) {
           return saved;
         });
 
-        res.json({ checkIn });
+        const checkInXpTx = await awardDailyCheckInXp(prisma, {
+          userId: req.user.id,
+          date: targetDate,
+        });
+        const evaluated = await evaluateAndUnlock(prisma, { userId: req.user.id });
+        const transactions = [
+          ...(checkInXpTx ? [checkInXpTx] : []),
+          ...evaluated.awardedTransactions,
+        ];
+
+        res.json({
+          checkIn,
+          gamification: {
+            xpAwarded: transactions.reduce((sum, t) => sum + t.amount, 0),
+            transactions,
+            newlyUnlockedAchievements: evaluated.newlyUnlocked,
+          },
+        });
       } catch (err) {
         next(err);
       }
@@ -244,10 +265,25 @@ export function createCheckInsRouter({ prisma, requireAuth }) {
         return { saved, finalSummary };
       });
 
+      const checkInXpTx = await awardDailyCheckInXp(prisma, {
+        userId: req.user.id,
+        date: targetDate,
+      });
+      const evaluated = await evaluateAndUnlock(prisma, { userId: req.user.id });
+      const transactions = [
+        ...(checkInXpTx ? [checkInXpTx] : []),
+        ...evaluated.awardedTransactions,
+      ];
+
       res.json({
         checkIn: checkIn.saved,
         summary: checkIn.finalSummary,
         alreadyClosed: false,
+        gamification: {
+          xpAwarded: transactions.reduce((sum, t) => sum + t.amount, 0),
+          transactions,
+          newlyUnlockedAchievements: evaluated.newlyUnlocked,
+        },
       });
     } catch (err) {
       next(err);

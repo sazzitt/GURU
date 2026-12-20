@@ -3,6 +3,10 @@ import { AppError } from '../utils/appError.js';
 import { validate } from '../middleware/validate.js';
 import { recordAudit } from '../utils/audit.js';
 import {
+  awardHabitCompletionXp,
+  evaluateAndUnlock,
+} from '../services/gamification.service.js';
+import {
   computeDailySummary,
   formatDateInTimezone,
   isHabitScheduledOnDate,
@@ -413,7 +417,35 @@ export function createHabitsRouter({ prisma, requireAuth }) {
           return saved;
         });
 
-        res.json({ log, idempotentNoop: false });
+        let xpAwarded = 0;
+        let transactions = [];
+        let newlyUnlockedAchievements = [];
+
+        if (req.body.completed) {
+          const habitXpTx = await awardHabitCompletionXp(prisma, {
+            userId: req.user.id,
+            habit: existingHabit,
+            date: targetDate,
+          });
+          if (habitXpTx) transactions.push(habitXpTx);
+
+          const evaluated = await evaluateAndUnlock(prisma, { userId: req.user.id });
+          if (evaluated.awardedTransactions.length) {
+            transactions.push(...evaluated.awardedTransactions);
+          }
+          newlyUnlockedAchievements = evaluated.newlyUnlocked;
+          xpAwarded = transactions.reduce((sum, t) => sum + t.amount, 0);
+        }
+
+        res.json({
+          log,
+          idempotentNoop: false,
+          gamification: {
+            xpAwarded,
+            transactions,
+            newlyUnlockedAchievements,
+          },
+        });
       } catch (err) {
         next(err);
       }

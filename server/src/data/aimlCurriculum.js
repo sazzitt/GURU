@@ -1,0 +1,132 @@
+/**
+ * Structured 90-Day AI/ML Challenge Curriculum
+ * Phase 1 (Days 1–30): Python, NumPy, Pandas, Matplotlib & EDA
+ * Phase 2 (Days 31–60): ML Fundamentals, Regression, Classification, RF, KNN & Evaluation
+ * Phase 3 (Days 61–90): Feature Engineering, Pipelines, Model Saving, FastAPI & Final Project
+ */
+
+const PHASE_1_TOPICS = [
+  ['Python Environment & Tooling', 'Set up Python 3, virtualenv/uv, and Jupyter notebooks.', 'https://docs.python.org/3/tutorial/'],
+  ['Variables, Types & Control Flow', 'Master conditions, loops, and truthiness.', 'https://docs.python.org/3/tutorial/controlflow.html'],
+  ['Functions, Args & Lambdas', 'Write clean reusable functions and type hints.', 'https://docs.python.org/3/tutorial/controlflow.html#defining-functions'],
+  ['Lists, Tuples, Sets & Dicts', 'Core Python data structures and comprehensions.', 'https://docs.python.org/3/tutorial/datastructures.html'],
+  ['File I/O, CSV & JSON', 'Read and write structured datasets safely.', 'https://docs.python.org/3/library/csv.html'],
+  ['OOP Basics for ML', 'Classes, fit/transform patterns, and clean code.', 'https://docs.python.org/3/tutorial/classes.html'],
+  ['Python Mini-Exercise: Expense Parser', 'Build a CLI summary script from CSV records.', 'https://docs.python.org/3/tutorial/', 'Milestone: Python CLI Script'],
+  ['NumPy Arrays & Shapes', 'ndarrays, dtypes, reshaping, and memory layout.', 'https://numpy.org/doc/stable/user/absolute_beginners.html'],
+  ['Indexing, Slicing & Boolean Masks', 'Fast vectorized filtering without Python loops.', 'https://numpy.org/doc/stable/user/basics.indexing.html'],
+  ['Broadcasting & Vectorization', 'Replace nested loops with NumPy math.', 'https://numpy.org/doc/stable/user/basics.broadcasting.html'],
+  ['Linear Algebra with NumPy', 'Dot products, matrix mult, norms, and transpose.', 'https://numpy.org/doc/stable/reference/routines.linalg.html'],
+  ['Random Sampling & Distributions', 'Reproducible RNG seeds, normal/uniform draws.', 'https://numpy.org/doc/stable/reference/random/index.html'],
+  ['NumPy Summary Stats Drill', 'Means, percentiles, covariance, and correlation.', 'https://numpy.org/doc/stable/reference/routines.statistics.html'],
+  ['NumPy Project: Image Grid Stats', 'Compute channel statistics using pure NumPy.', 'https://numpy.org/doc/stable/', 'Milestone: NumPy Stats Lab'],
+  ['Pandas Series & DataFrames', 'Creating, inspecting, and describing tabular data.', 'https://pandas.pydata.org/docs/getting_started/intro_tutorials/'],
+  ['Selection with loc & iloc', 'Filter rows, columns, and conditional subsets.', 'https://pandas.pydata.org/docs/user_guide/indexing.html'],
+  ['Handling Missing Values', 'Detect, impute, or drop NaN values thoughtfully.', 'https://pandas.pydata.org/docs/user_guide/missing_data.html'],
+  ['Duplicates, Types & String Cleaning', 'Standardize messy categories and text columns.', 'https://pandas.pydata.org/docs/user_guide/text.html'],
+  ['GroupBy & Aggregations', 'Compute segment metrics and pivot tables.', 'https://pandas.pydata.org/docs/user_guide/groupby.html'],
+  ['Merging, Joining & Concatenating', 'Combine relational tables without row leakage.', 'https://pandas.pydata.org/docs/user_guide/merging.html'],
+  ['Dates & Time-Series Basics', 'Parse timestamps, resample, and rolling windows.', 'https://pandas.pydata.org/docs/user_guide/timeseries.html'],
+  ['Matplotlib Fundamentals', 'Line, bar, and scatter plots with clean labels.', 'https://matplotlib.org/stable/tutorials/index.html'],
+  ['Histograms & Distribution Plots', 'Understand skew, spread, and outliers visually.', 'https://matplotlib.org/stable/gallery/statistics/hist.html'],
+  ['Subplots & Multi-Chart Layouts', 'Compose readable EDA dashboards in figures.', 'https://matplotlib.org/stable/gallery/subplots_axes_and_figures/index.html'],
+  ['Correlation Heatmaps & Pair Views', 'Inspect feature relationships and collinearity.', 'https://matplotlib.org/stable/gallery/images_contours_and_fields/image_annotated_heatmap.html'],
+  ['Outlier Detection (IQR & Z-Score)', 'Identify extreme points before modeling.', 'https://pandas.pydata.org/docs/'],
+  ['Univariate & Bivariate EDA', 'Ask structured questions from raw tabular data.', 'https://pandas.pydata.org/docs/user_guide/'],
+  ['Storytelling with Charts', 'Write crisp takeaways beside every visual.', 'https://matplotlib.org/stable/'],
+  ['Phase 1 Capstone EDA — Part 1', 'Clean and profile a real-world Kaggle dataset.', 'https://www.kaggle.com/datasets'],
+  ['Phase 1 Capstone EDA — Part 2', 'Publish findings notebook with 6+ visuals.', 'https://www.kaggle.com/datasets', 'Milestone: Complete EDA Notebook'],
+];
+
+const PHASE_2_TOPICS = [
+  ['ML Workflow & Terminology', 'Features, targets, train/val/test, and leakage.', 'https://scikit-learn.org/stable/getting_started.html'],
+  ['Supervised vs Unsupervised Learning', 'Map real problems to the right paradigm.', 'https://scikit-learn.org/stable/supervised_learning.html'],
+  ['Train/Test Splits & Random Seeds', 'Stratified splitting for reliable comparisons.', 'https://scikit-learn.org/stable/modules/cross_validation.html'],
+  ['Bias-Variance Tradeoff', 'Spot underfitting vs overfitting with curves.', 'https://scikit-learn.org/stable/modules/learning_curve.html'],
+  ['Linear Regression Intuition', 'MSE loss, coefficients, and geometric meaning.', 'https://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares'],
+  ['Gradient Descent from Scratch', 'Implement weight updates in NumPy.', 'https://numpy.org/doc/stable/'],
+  ['Regression Metrics (MAE, RMSE, R²)', 'Compare error scales and interpretability.', 'https://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics'],
+  ['Ridge & Lasso Regularization', 'Control variance with L2 and L1 penalties.', 'https://scikit-learn.org/stable/modules/linear_model.html#ridge-regression-and-classification'],
+  ['Housing Price Regression Lab', 'Train, evaluate, and inspect residual plots.', 'https://scikit-learn.org/stable/', 'Milestone: Regression Baseline'],
+  ['Logistic Regression Fundamentals', 'Sigmoid, log-loss, and decision boundaries.', 'https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression'],
+  ['Binary Classification Metrics', 'Precision, recall, F1, and confusion matrix.', 'https://scikit-learn.org/stable/modules/model_evaluation.html#classification-metrics'],
+  ['ROC Curve & AUC-ROC', 'Evaluate ranking quality across thresholds.', 'https://scikit-learn.org/stable/modules/model_evaluation.html#roc-metrics'],
+  ['Class Imbalance Strategies', 'Class weights, PR-AUC, and threshold tuning.', 'https://scikit-learn.org/stable/modules/model_evaluation.html'],
+  ['K-Nearest Neighbors (KNN)', 'Distance metrics and why scaling matters.', 'https://scikit-learn.org/stable/modules/neighbors.html'],
+  ['Choosing K & Distance Weighting', 'Cross-validate K and inspect decision regions.', 'https://scikit-learn.org/stable/modules/neighbors.html'],
+  ['KNN Classifier Mini-Project', 'Benchmark KNN on a clean multiclass dataset.', 'https://scikit-learn.org/stable/', 'Milestone: KNN Classifier'],
+  ['Decision Trees Intuition', 'Gini impurity, entropy, and information gain.', 'https://scikit-learn.org/stable/modules/tree.html'],
+  ['Pruning & Tree Depth Control', 'Prevent tree overfitting with max_depth/leaves.', 'https://scikit-learn.org/stable/modules/tree.html'],
+  ['Bagging & Bootstrapping', 'Why averaging diverse estimators lowers variance.', 'https://scikit-learn.org/stable/modules/ensemble.html#bagging'],
+  ['Random Forest Fundamentals', 'Feature subsampling and out-of-bag scoring.', 'https://scikit-learn.org/stable/modules/ensemble.html#random-forests'],
+  ['Random Forest Feature Importance', 'Interpret key predictors carefully.', 'https://scikit-learn.org/stable/modules/permutation_importance.html'],
+  ['Comparing LR, KNN & Random Forest', 'Run fair side-by-side CV benchmarks.', 'https://scikit-learn.org/stable/'],
+  ['K-Fold & Stratified Cross-Validation', 'Produce low-variance generalization estimates.', 'https://scikit-learn.org/stable/modules/cross_validation.html'],
+  ['GridSearchCV & RandomizedSearchCV', 'Systematically tune hyperparameters.', 'https://scikit-learn.org/stable/modules/grid_search.html'],
+  ['Error Analysis & Misclassifications', 'Inspect worst predictions to find data flaws.', 'https://scikit-learn.org/stable/'],
+  ['Calibration & Probability Quality', 'Check predicted probabilities vs frequencies.', 'https://scikit-learn.org/stable/modules/calibration.html'],
+  ['Learning & Validation Curves', 'Diagnose whether more data or features help.', 'https://scikit-learn.org/stable/modules/learning_curve.html'],
+  ['Model Selection Documentation', 'Record hypotheses, metrics, and trade-offs.', 'https://scikit-learn.org/stable/'],
+  ['Phase 2 Mini-Project — Build', 'Train and tune a Random Forest classifier.', 'https://scikit-learn.org/stable/'],
+  ['Phase 2 Mini-Project — Review', 'Summarize CV metrics & confusion matrix.', 'https://scikit-learn.org/stable/', 'Milestone: Classical ML Report'],
+];
+
+const PHASE_3_TOPICS = [
+  ['Feature Engineering Mindset', 'Turn domain knowledge into informative signals.', 'https://scikit-learn.org/stable/modules/preprocessing.html'],
+  ['Scaling: Standard, MinMax & Robust', 'Match scaler choice to outliers and model.', 'https://scikit-learn.org/stable/modules/preprocessing.html#standardization-or-mean-removal-and-variance-scaling'],
+  ['Encoding Categorical Variables', 'OneHotEncoder, OrdinalEncoder & unknowns.', 'https://scikit-learn.org/stable/modules/preprocessing.html#encoding-categorical-features'],
+  ['Numeric Transformations', 'Log, power, and binning skewed features.', 'https://scikit-learn.org/stable/modules/preprocessing.html'],
+  ['Interaction & Ratio Features', 'Create meaningful combinations from columns.', 'https://scikit-learn.org/stable/modules/preprocessing.html#generating-polynomial-features'],
+  ['SimpleImputer & Missing Indicators', 'Handle missingness inside CV without leakage.', 'https://scikit-learn.org/stable/modules/impute.html'],
+  ['ColumnTransformer Basics', 'Route numeric & categorical transforms cleanly.', 'https://scikit-learn.org/stable/modules/compose.html'],
+  ['Scikit-learn Pipelines', 'Chain preprocessing and estimator atomically.', 'https://scikit-learn.org/stable/modules/compose.html#pipeline'],
+  ['Tuning Inside a Pipeline', 'Use GridSearchCV with step__param syntax.', 'https://scikit-learn.org/stable/modules/grid_search.html'],
+  ['Avoiding Subtle Data Leakage', 'Audit every transform fit strictly on train folds.', 'https://scikit-learn.org/stable/common_pitfalls.html'],
+  ['Pipeline Refactor Project', 'Convert an earlier notebook to a clean Pipeline.', 'https://scikit-learn.org/stable/', 'Milestone: Leakage-Free Pipeline'],
+  ['Saving Models with joblib', 'Serialize and reload trained pipelines safely.', 'https://scikit-learn.org/stable/model_persistence.html'],
+  ['Model Versioning & Metadata', 'Store training date, metrics & schema hash.', 'https://scikit-learn.org/stable/model_persistence.html'],
+  ['Reproducible Training Script', 'Move notebook logic into modular .py scripts.', 'https://docs.python.org/3/'],
+  ['FastAPI Fundamentals', 'Routes, status codes, and async basics.', 'https://fastapi.tiangolo.com/tutorial/'],
+  ['Pydantic Request & Response Schemas', 'Validate prediction payloads strictly.', 'https://fastapi.tiangolo.com/tutorial/body/'],
+  ['Loading Your Saved Pipeline on Startup', 'Use lifespan handler to load model once.', 'https://fastapi.tiangolo.com/advanced/events/'],
+  ['Building /predict & /health Endpoints', 'Serve live predictions with clean JSON errors.', 'https://fastapi.tiangolo.com/tutorial/first-steps/', 'Milestone: FastAPI Prediction API'],
+  ['Testing API Endpoints with pytest', 'Verify schema validation and sample outputs.', 'https://fastapi.tiangolo.com/tutorial/testing/'],
+  ['Logging & Monitoring Predictions', 'Record latency, inputs summary & errors.', 'https://docs.python.org/3/library/logging.html'],
+  ['Packaging with requirements & README', 'Document setup and reproducibility cleanly.', 'https://packaging.python.org/'],
+  ['Capstone Day 1: Problem & Dataset', 'Define goal, metric, and baseline target.', 'https://www.kaggle.com/datasets'],
+  ['Capstone Day 2: Clean & EDA', 'Run structured exploratory analysis.', 'https://pandas.pydata.org/docs/'],
+  ['Capstone Day 3: Feature Engineering', 'Design domain features & ColumnTransformer.', 'https://scikit-learn.org/stable/modules/compose.html'],
+  ['Capstone Day 4: Model Benchmarking', 'Compare LR, KNN & Random Forest with CV.', 'https://scikit-learn.org/stable/modules/cross_validation.html'],
+  ['Capstone Day 5: Tuning & Error Analysis', 'Tune best model and inspect failure modes.', 'https://scikit-learn.org/stable/modules/grid_search.html'],
+  ['Capstone Day 6: Export Pipeline & Metrics', 'Save joblib artifact + evaluation summary.', 'https://scikit-learn.org/stable/model_persistence.html'],
+  ['Capstone Day 7: Build FastAPI Service', 'Expose /health and /predict with validation.', 'https://fastapi.tiangolo.com/'],
+  ['Capstone Day 8: Tests & Docs', 'Add API tests, curl examples & architecture note.', 'https://fastapi.tiangolo.com/tutorial/testing/'],
+  ['Capstone Day 9: Final Demo & Review', 'Publish portfolio repo & write 90-day retro.', 'https://github.com/', 'Milestone: Deployed AI/ML Capstone'],
+];
+
+function buildDay(dayNumber, phase, entry) {
+  const [title, summary, resourceUrl, milestoneLabel] = entry;
+  return {
+    dayNumber,
+    phase,
+    title,
+    summary,
+    tasks: [
+      { id: `d${dayNumber}-t1`, label: `Study core concept: ${title}`, completed: false },
+      { id: `d${dayNumber}-t2`, label: 'Practice with code notes or mini-exercise', completed: false },
+      { id: `d${dayNumber}-t3`, label: 'Summarize 2–3 key takeaways in personal notes', completed: false },
+    ],
+    resourceLinks: [{ label: `${title} Reference`, url: resourceUrl }],
+    notes: '',
+    learningMins: 0,
+    completed: false,
+    isProjectMilestone: Boolean(milestoneLabel),
+    milestoneLabel: milestoneLabel || null,
+  };
+}
+
+export const AIML_CURRICULUM_90 = [
+  ...PHASE_1_TOPICS.map((e, i) => buildDay(i + 1, 1, e)),
+  ...PHASE_2_TOPICS.map((e, i) => buildDay(i + 31, 2, e)),
+  ...PHASE_3_TOPICS.map((e, i) => buildDay(i + 61, 3, e)),
+];

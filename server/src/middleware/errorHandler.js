@@ -20,6 +20,17 @@ export function createErrorHandler(env) {
       details = undefined;
     }
 
+    // Multer file upload errors
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      statusCode = 413;
+      code = 'FILE_TOO_LARGE';
+      message = 'Uploaded image exceeds the 5 MB limit';
+    } else if (err.code === 'LIMIT_UNEXPECTED_FILE' || err.code === 'LIMIT_FILE_COUNT') {
+      statusCode = 400;
+      code = 'UPLOAD_ERROR';
+      message = 'Please upload a single image file in the "photo" field';
+    }
+
     // Prisma known request errors
     if (err.code === 'P2002') {
       statusCode = 409;

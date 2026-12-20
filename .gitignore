@@ -12,3 +12,6 @@ dist-ssr
 server/.env
 server/.env.*
 !server/.env.example
+
+# Private uploaded user media
+server/storage/

@@ -23,6 +23,7 @@ import { Button } from '../components/ui/Button.jsx';
 import { ProgressRing } from '../components/ui/ProgressRing.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useGamificationToast } from '../context/GamificationToastContext.jsx';
 import { checkInsApi } from '../lib/habitsApi.js';
 import { getLocalTodayIso } from '../lib/habitConstants.js';
 
@@ -44,7 +45,8 @@ const EMPTY_FORM = {
 
 export function DailyCheckInPage() {
   const { user } = useAuth();
-  const initialToday = getLocalTodayIso(user?.timezone);
+  const { notifyGamification } = useGamificationToast();
+  const initialToday = getLocalTodayIso('Asia/Kolkata');
 
   const [selectedDate, setSelectedDate] = useState(initialToday);
   const [serverToday, setServerToday] = useState(initialToday);
@@ -115,10 +117,11 @@ export function DailyCheckInPage() {
     setError('');
     setMessage('');
     try {
-      await checkInsApi.saveDay(selectedDate, {
+      const saveRes = await checkInsApi.saveDay(selectedDate, {
         ...form,
         priorities: form.priorities.map((p) => p.trim()).filter(Boolean),
       });
+      if (saveRes?.gamification) notifyGamification(saveRes.gamification);
       await loadDay(selectedDate);
       setMessage(
         checkInMeta?.status === 'CLOSED'
@@ -138,11 +141,13 @@ export function DailyCheckInPage() {
     setMessage('');
     try {
       // Save latest form values before closing
-      await checkInsApi.saveDay(selectedDate, {
+      const saveRes = await checkInsApi.saveDay(selectedDate, {
         ...form,
         priorities: form.priorities.map((p) => p.trim()).filter(Boolean),
       });
-      await checkInsApi.closeDay(selectedDate);
+      const closeRes = await checkInsApi.closeDay(selectedDate);
+      if (saveRes?.gamification) notifyGamification(saveRes.gamification);
+      if (closeRes?.gamification) notifyGamification(closeRes.gamification);
       await loadDay(selectedDate);
       setMessage(`Day ${selectedDate} closed and recorded in your history.`);
     } catch (err) {

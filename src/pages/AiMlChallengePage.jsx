@@ -1,249 +1,463 @@
+import { useCallback, useEffect, useState } from 'react';
 import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import { CheckCircle2, Clock, Code2, Cpu, FolderGit2, Layers } from 'lucide-react';
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  ExternalLink,
+  Flag,
+  Loader2,
+  Pause,
+  Play,
+  Plus,
+} from 'lucide-react';
 import { PageHeader } from '../components/layout/PageHeader.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
+import { Button } from '../components/ui/Button.jsx';
 import { ProgressBar } from '../components/ui/ProgressBar.jsx';
 import { ProgressRing } from '../components/ui/ProgressRing.jsx';
-import { CheckboxRow } from '../components/ui/CheckboxRow.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
-import { PreviewNotice } from '../components/ui/PreviewNotice.jsx';
-import { usePreviewState } from '../context/PreviewStateContext.jsx';
-import {
-  AIML_PHASES,
-  AIML_PROJECTS,
-  AIML_WEEKLY_HOURS,
-  PILLAR_SUMMARY,
-} from '../data/mockData.js';
+import { aimlApi } from '../lib/learningApi.js';
+import { useGamificationToast } from '../context/GamificationToastContext.jsx';
+
+const PHASE_TITLES = {
+  1: 'Days 1–30: Python, NumPy, Pandas, Matplotlib & EDA',
+  2: 'Days 31–60: ML Fundamentals, Regression, Classification, RF, KNN & Evaluation',
+  3: 'Days 61–90: Feature Engineering, Pipelines, Model Saving, FastAPI & Final Project',
+};
 
 export function AiMlChallengePage() {
-  const { aimlTasks, toggleAimlTask } = usePreviewState();
-  const pct = Math.round(
-    (PILLAR_SUMMARY.aiml.currentDay / PILLAR_SUMMARY.aiml.totalDays) * 100
-  );
-  const doneCount = aimlTasks.filter((t) => t.completed).length;
+  const { notifyGamification } = useGamificationToast();
+  const [challenge, setChallenge] = useState(null);
+  const [metrics, setMetrics] = useState(null);
+  const [filterPhase, setFilterPhase] = useState(1); // 1 | 2 | 3 | 'missed'
+  const [selectedDayNum, setSelectedDayNum] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [pauseReason, setPauseReason] = useState('Semester exams');
+  const [newResource, setNewResource] = useState({ label: '', url: '' });
+
+  const [dayNotes, setDayNotes] = useState('');
+  const [dayMins, setDayMins] = useState(0);
+
+  const loadChallenge = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await aimlApi.getChallenge();
+      setChallenge(data.challenge);
+      setMetrics(data.metrics);
+      const activeDay = data.challenge.days.find((d) => d.dayNumber === selectedDayNum) || data.challenge.days[0];
+      if (activeDay) {
+        setDayNotes(activeDay.notes || '');
+        setDayMins(activeDay.learningMins || 0);
+      }
+    } catch (err) {
+      setError(err.message || 'Could not load AI/ML 90-Day Challenge.');
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedDayNum]);
+
+  useEffect(() => {
+    loadChallenge();
+  }, [loadChallenge]);
+
+  const selectDay = (day) => {
+    setSelectedDayNum(day.dayNumber);
+    setDayNotes(day.notes || '');
+    setDayMins(day.learningMins || 0);
+  };
+
+  const handleUpdateDay = async (dayNumber, payload) => {
+    setSaving(true);
+    setError('');
+    try {
+      const res = await aimlApi.updateDay(dayNumber, payload);
+      if (res.gamification) notifyGamification(res.gamification);
+      setChallenge((prev) => ({
+        ...prev,
+        days: prev.days.map((d) => (d.dayNumber === dayNumber ? res.day : d)),
+      }));
+      setMetrics(res.metrics);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <PageHeader eyebrow="Pillar 04 · Deep Technical Track" title="AI/ML 90-Day Challenge" />
+        <Card className="flex items-center justify-center py-20 text-sm text-[#78877F]">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#467FC0]" />
+          Loading 90-day curriculum…
+        </Card>
+      </div>
+    );
+  }
+
+  const isPaused = challenge?.status === 'PAUSED';
+  const days = challenge?.days || [];
+  const selectedDay = days.find((d) => d.dayNumber === selectedDayNum) || days[0];
+  const missedSet = new Set((metrics?.missedDays || []).map((m) => m.dayNumber));
+
+  const visibleDays =
+    filterPhase === 'missed'
+      ? days.filter((d) => missedSet.has(d.dayNumber))
+      : days.filter((d) => d.phase === filterPhase);
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Pillar 04 · Deep Technical Track"
+        eyebrow="Pillar 04 · Structured 90-Day Curriculum"
         title="AI/ML 90-Day Challenge"
-        description="Structured daily momentum from math & NumPy foundations to classical ML, PyTorch, and deployment."
-        badge={<Badge variant="skysoft">Day {PILLAR_SUMMARY.aiml.currentDay} of 90</Badge>}
+        description="Progress depends strictly on completed tasks — never elapsed calendar days. Pause cleanly during exams without losing history."
+        badge={
+          <Badge variant={isPaused ? 'amber' : 'skysoft'} dot>
+            {isPaused ? 'Paused for Exams' : 'Active · +20 XP / Day'}
+          </Badge>
+        }
+        actions={
+          isPaused ? (
+            <Button
+              onClick={async () => {
+                const res = await aimlApi.resume();
+                setChallenge(res.challenge);
+                setMetrics(res.metrics);
+              }}
+            >
+              <Play className="h-4 w-4" /> Resume Challenge
+            </Button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <input
+                value={pauseReason}
+                onChange={(e) => setPauseReason(e.target.value)}
+                placeholder="Pause reason"
+                className="hidden rounded-xl border border-[#DCE3DF] bg-white px-3 py-1.5 text-xs sm:block"
+              />
+              <Button
+                variant="secondary"
+                onClick={async () => {
+                  const res = await aimlApi.pause(pauseReason);
+                  setChallenge(res.challenge);
+                  setMetrics(res.metrics);
+                }}
+              >
+                <Pause className="h-4 w-4" /> Pause for Exams
+              </Button>
+            </div>
+          )
+        }
       />
 
-      <PreviewNotice />
+      {error && (
+        <div className="rounded-xl border border-[#F3DADA] bg-[#FCF1F1] px-4 py-2.5 text-xs font-medium text-[#9A3A3A]">
+          {error}
+        </div>
+      )}
 
-      {/* Top Banner Summary */}
+      {isPaused && (
+        <div className="flex items-center gap-2.5 rounded-xl border border-[#F4E3C5] bg-[#FDF6EB] px-4 py-3 text-xs text-[#8E5A16]">
+          <Pause className="h-4 w-4 shrink-0" />
+          <span>
+            Challenge is paused ({challenge.pauseReason || 'Exam break'}). Historical progress is preserved and missed-day counters are frozen.
+          </span>
+        </div>
+      )}
+
+      {/* Summary Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center lg:col-span-7">
-          <div className="min-w-0 flex-1 space-y-2">
-            <Badge variant="skysoft" dot>
-              {PILLAR_SUMMARY.aiml.phase}
-            </Badge>
-            <h2 className="font-display text-2xl font-bold tracking-tight text-[#18211C]">
-              Consistent compounding beats cramming.
+        <Card className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center lg:col-span-6">
+          <div className="space-y-1.5">
+            <Badge variant="skysoft">Task-Based Progress</Badge>
+            <h2 className="font-display text-2xl font-bold text-[#18211C] tabular-nums">
+              {metrics?.completedTasks ?? 0} / {metrics?.totalTasks ?? 270} tasks
             </h2>
-            <p className="text-sm leading-relaxed text-[#607067]">
-              You have logged <strong className="text-[#18211C]">{PILLAR_SUMMARY.aiml.hoursLogged} focused hours</strong> and shipped{' '}
-              <strong className="text-[#18211C]">{PILLAR_SUMMARY.aiml.projectsDone} mini-projects</strong> in the preview roadmap.
+            <p className="text-xs text-[#607067]">
+              {metrics?.completedDays ?? 0} / 90 days completed ·{' '}
+              {((metrics?.totalLearningMins ?? 0) / 60).toFixed(1)} hrs logged
             </p>
-            <div className="flex flex-wrap gap-4 pt-1 text-xs text-[#607067]">
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[#467FC0]" /> 52 days remaining
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <FolderGit2 className="h-3.5 w-3.5 text-[#3D8E66]" /> 3/6 projects done
-              </span>
-            </div>
+            {metrics?.catchUpCount > 0 && (
+              <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8E5A16]">
+                <AlertTriangle className="h-3.5 w-3.5" />
+                {metrics.catchUpCount} catch-up day(s) behind schedule
+              </p>
+            )}
           </div>
-          <div className="flex shrink-0 items-center justify-center sm:pr-2">
-            <ProgressRing
-              value={pct}
-              size={128}
-              strokeWidth={10}
-              color="#467FC0"
-              trackColor="#E8F1FA"
-              sublabel="90-Day Track"
-            />
-          </div>
+          <ProgressRing
+            value={metrics?.taskCompletionPct ?? 0}
+            color="#467FC0"
+            trackColor="#E8F1FA"
+            size={120}
+            sublabel="Completed"
+          />
         </Card>
 
-        <Card className="lg:col-span-5">
-          <SectionHeader
-            title="Weekly Learning Hours"
-            subtitle="Sample hours dedicated to AI/ML"
-          />
-          <div className="h-[170px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={AIML_WEEKLY_HOURS} margin={{ top: 6, right: 8, left: -22, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="skyFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#467FC0" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#467FC0" stopOpacity={0.01} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
-                <XAxis
-                  dataKey="week"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#78877F', fontSize: 12 }}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#78877F', fontSize: 12 }}
-                  tickFormatter={(v) => `${v}h`}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: '12px',
-                    border: '1px solid #E5EAE7',
-                    fontSize: '12px',
-                  }}
-                  formatter={(v) => [`${v} hrs`, 'AI/ML']}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="hours"
-                  stroke="#467FC0"
-                  strokeWidth={2.5}
-                  fill="url(#skyFill)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+        <Card className="space-y-3 lg:col-span-6">
+          <SectionHeader title="Phase Progress" subtitle="Based purely on completed tasks" />
+          {(metrics?.phases || []).map((ps) => (
+            <div key={ps.phase} className="space-y-1">
+              <div className="flex justify-between text-xs font-medium">
+                <span className="text-[#43524A]">Phase {ps.phase} (Days {(ps.phase - 1) * 30 + 1}–{ps.phase * 30})</span>
+                <span className="font-semibold text-[#3467A3] tabular-nums">{ps.progressPct}% ({ps.completedDays}/30d)</span>
+              </div>
+              <ProgressBar value={ps.progressPct} variant={ps.phase === 1 ? 'sage' : ps.phase === 2 ? 'lavender' : 'skysoft'} />
+            </div>
+          ))}
         </Card>
       </div>
 
-      {/* Three Phase Roadmap */}
-      <div>
-        <SectionHeader
-          title="90-Day Milestone Roadmap"
-          subtitle="Three structured 30-day blocks"
-        />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {AIML_PHASES.map((phase) => (
-            <Card key={phase.id} hover className="flex flex-col justify-between gap-4">
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#467FC0]">
-                    <Layers className="h-3.5 w-3.5" />
-                    {phase.phase} · {phase.days}
-                  </span>
-                  <Badge
-                    variant={
-                      phase.status === 'Completed'
-                        ? 'sage'
-                        : phase.status === 'In Progress'
-                        ? 'skysoft'
-                        : 'neutral'
-                    }
-                  >
-                    {phase.status}
-                  </Badge>
+      {/* Phase Filter Tabs */}
+      <div className="flex flex-wrap gap-2">
+        {[
+          { id: 1, label: 'Days 1–30 · Foundations' },
+          { id: 2, label: 'Days 31–60 · Classical ML' },
+          { id: 3, label: 'Days 61–90 · Pipelines & FastAPI' },
+          { id: 'missed', label: `Catch-up (${metrics?.catchUpCount ?? 0})` },
+        ].map((tab) => (
+          <button
+            key={String(tab.id)}
+            type="button"
+            onClick={() => setFilterPhase(tab.id)}
+            className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              filterPhase === tab.id
+                ? 'border-[#467FC0] bg-[#F0F6FC] text-[#2E5E96]'
+                : 'border-[#E3E9E5] bg-white text-[#4E5D55] hover:bg-[#F4F7F5]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Day List + Day Detail Workspace */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <Card className="lg:col-span-5 max-h-[600px] overflow-y-auto">
+          <SectionHeader
+            title={filterPhase === 'missed' ? 'Catch-up Queue' : `Phase ${filterPhase}`}
+            subtitle={filterPhase === 'missed' ? 'Unfinished days behind schedule' : PHASE_TITLES[filterPhase]}
+          />
+          {visibleDays.length === 0 ? (
+            <p className="py-8 text-center text-xs text-[#78877F]">No catch-up days pending — nice work!</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {visibleDays.map((d) => {
+                const active = d.dayNumber === selectedDayNum;
+                const missed = missedSet.has(d.dayNumber);
+                return (
+                  <li key={d.dayNumber}>
+                    <button
+                      type="button"
+                      onClick={() => selectDay(d)}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                        active
+                          ? 'border-[#467FC0] bg-[#F0F6FC]'
+                          : d.completed
+                          ? 'border-[#DCEFE4] bg-[#F6FBF8]'
+                          : missed
+                          ? 'border-[#F4E3C5] bg-[#FDF9F1]'
+                          : 'border-[#ECEFEC] bg-white hover:bg-[#FAFBF9]'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-[#18211C]">
+                          Day {d.dayNumber}: {d.title}
+                        </p>
+                        {d.isProjectMilestone && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6651AD]">
+                            <Flag className="h-2.5 w-2.5" /> {d.milestoneLabel}
+                          </span>
+                        )}
+                      </div>
+                      {d.completed ? (
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2F7552]" />
+                      ) : missed ? (
+                        <Badge variant="amber">Catch-up</Badge>
+                      ) : (
+                        <span className="text-[10px] text-[#8B9891] tabular-nums">{d.learningMins}m</span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+
+        {/* Selected Day Editor */}
+        {selectedDay && (
+          <Card className="lg:col-span-7 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="skysoft">Day {selectedDay.dayNumber} · Phase {selectedDay.phase}</Badge>
+                  {selectedDay.isProjectMilestone && (
+                    <Badge variant="lavender">Milestone</Badge>
+                  )}
                 </div>
-                <h3 className="font-display text-base font-semibold text-[#18211C] leading-snug">
-                  {phase.title}
+                <h3 className="mt-1.5 font-display text-xl font-bold text-[#18211C]">
+                  {selectedDay.title}
                 </h3>
-                <ul className="space-y-1.5 pt-1">
-                  {phase.highlights.map((h) => (
-                    <li key={h} className="flex items-start gap-2 text-xs text-[#607067]">
-                      <CheckCircle2
-                        className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                          phase.status === 'Completed'
-                            ? 'text-[#3D8E66]'
-                            : phase.status === 'In Progress'
-                            ? 'text-[#467FC0]'
-                            : 'text-[#C2CCC6]'
-                        }`}
-                      />
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
+                <p className="mt-1 text-xs text-[#607067]">{selectedDay.summary}</p>
               </div>
-              <div className="space-y-1.5 pt-2">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-[#607067] tabular-nums">
-                  <span>Progress</span>
-                  <span>{phase.progress}%</span>
-                </div>
-                <ProgressBar
-                  value={phase.progress}
-                  variant={phase.status === 'Completed' ? 'sage' : 'skysoft'}
+              <Button
+                size="sm"
+                variant={selectedDay.completed ? 'soft' : 'primary'}
+                disabled={saving}
+                onClick={() =>
+                  handleUpdateDay(selectedDay.dayNumber, { completed: !selectedDay.completed })
+                }
+              >
+                {selectedDay.completed ? 'Completed (+20 XP)' : 'Mark Day Complete'}
+              </Button>
+            </div>
+
+            {/* Day Tasks */}
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-[#3F4E46]">Day-wise Tasks</p>
+              {(selectedDay.tasks || []).map((task) => (
+                <button
+                  key={task.id}
+                  type="button"
+                  onClick={() => {
+                    const nextTasks = selectedDay.tasks.map((t) =>
+                      t.id === task.id ? { ...t, completed: !t.completed } : t
+                    );
+                    handleUpdateDay(selectedDay.dayNumber, { tasks: nextTasks });
+                  }}
+                  className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition-colors cursor-pointer ${
+                    task.completed
+                      ? 'border-[#DCEFE4] bg-[#F6FBF8] text-[#5B7065] line-through'
+                      : 'border-[#E7ECE9] bg-white text-[#18211C]'
+                  }`}
+                >
+                  <span
+                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                      task.completed ? 'border-[#3D8E66] bg-[#3D8E66] text-white' : 'border-[#CBD5CF]'
+                    }`}
+                  >
+                    {task.completed && <Check className="h-3 w-3" />}
+                  </span>
+                  <span>{task.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Resource Links */}
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-[#3F4E46]">Resource Links</p>
+              <ul className="space-y-1.5">
+                {(selectedDay.resourceLinks || []).map((res, idx) => (
+                  <li key={idx}>
+                    <a
+                      href={res.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3467A3] hover:underline"
+                    >
+                      <ExternalLink className="h-3 w-3" /> {res.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!newResource.label || !newResource.url) return;
+                  const nextLinks = [...(selectedDay.resourceLinks || []), newResource];
+                  setNewResource({ label: '', url: '' });
+                  handleUpdateDay(selectedDay.dayNumber, { resourceLinks: nextLinks });
+                }}
+                className="flex flex-wrap gap-2 pt-1"
+              >
+                <input
+                  placeholder="Link title"
+                  value={newResource.label}
+                  onChange={(e) => setNewResource((p) => ({ ...p, label: e.target.value }))}
+                  className="rounded-lg border border-[#DCE3DF] bg-[#FAFBF9] px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="url"
+                  placeholder="https://..."
+                  value={newResource.url}
+                  onChange={(e) => setNewResource((p) => ({ ...p, url: e.target.value }))}
+                  className="flex-1 rounded-lg border border-[#DCE3DF] bg-[#FAFBF9] px-2.5 py-1.5 text-xs"
+                />
+                <Button size="sm" variant="secondary" type="submit">
+                  <Plus className="h-3.5 w-3.5" /> Add
+                </Button>
+              </form>
+            </div>
+
+            {/* Learning time & Notes */}
+            <div className="space-y-3 border-t border-[#EEF2EF] pt-4">
+              <div className="flex items-center gap-3 text-xs">
+                <label className="font-semibold text-[#3F4E46]">Learning minutes:</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={600}
+                  value={dayMins}
+                  onChange={(e) => setDayMins(e.target.value)}
+                  className="w-20 rounded-lg border border-[#DCE3DF] bg-[#FAFBF9] px-2.5 py-1 text-xs tabular-nums"
                 />
               </div>
-            </Card>
+              <textarea
+                rows={4}
+                value={dayNotes}
+                onChange={(e) => setDayNotes(e.target.value)}
+                placeholder="Write code takeaways, edge cases, or summary notes..."
+                className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+              />
+              <Button
+                size="sm"
+                disabled={saving}
+                onClick={() =>
+                  handleUpdateDay(selectedDay.dayNumber, {
+                    notes: dayNotes,
+                    learningMins: Number(dayMins) || 0,
+                  })
+                }
+              >
+                {saving ? 'Saving…' : 'Save Notes & Time'}
+              </Button>
+            </div>
+          </Card>
+        )}
+      </div>
+
+      {/* Project Milestones */}
+      <Card>
+        <SectionHeader title="Project Milestones" subtitle="Key hands-on checkpoints across 90 days" />
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {(metrics?.milestones || []).map((m) => (
+            <button
+              key={m.dayNumber}
+              type="button"
+              onClick={() => {
+                setFilterPhase(m.phase);
+                setSelectedDayNum(m.dayNumber);
+              }}
+              className={`flex items-center justify-between gap-2 rounded-xl border p-3 text-left text-xs cursor-pointer ${
+                m.completed ? 'border-[#DCEFE4] bg-[#F5FBF7]' : 'border-[#ECEFEC] bg-[#FAFBF9]'
+              }`}
+            >
+              <div>
+                <p className="font-semibold text-[#18211C]">{m.label}</p>
+                <p className="text-[#78877F]">Day {m.dayNumber} · Phase {m.phase}</p>
+              </div>
+              <Badge variant={m.completed ? 'sage' : 'neutral'}>
+                {m.completed ? 'Done' : 'Pending'}
+              </Badge>
+            </button>
           ))}
         </div>
-      </div>
-
-      {/* Today's Tasks + Mini-Projects */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-6">
-          <SectionHeader
-            title="Day 38 Module Checklist"
-            subtitle="Logistic Regression from scratch (preview toggles)"
-            right={
-              <span className="text-xs font-semibold text-[#3467A3] tabular-nums">
-                {doneCount}/{aimlTasks.length}
-              </span>
-            }
-          />
-          <div className="space-y-2">
-            {aimlTasks.map((task) => (
-              <CheckboxRow
-                key={task.id}
-                checked={task.completed}
-                onToggle={() => toggleAimlTask(task.id)}
-                label={task.label}
-                sublabel={task.duration}
-                trailing={<Code2 className="h-4 w-4 text-[#8B9891]" />}
-              />
-            ))}
-          </div>
-        </Card>
-
-        <Card className="lg:col-span-6">
-          <SectionHeader
-            title="Portfolio Mini-Projects"
-            subtitle="Applied builds across the 90-day track"
-          />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {AIML_PROJECTS.map((project) => (
-              <div
-                key={project.id}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-[#E7ECE9] bg-[#FAFBF9] p-3.5"
-              >
-                <div>
-                  <div className="mb-2 flex items-center justify-between">
-                    <Cpu className="h-4 w-4 text-[#467FC0]" />
-                    <Badge variant={project.status === 'Shipped' ? 'sage' : 'neutral'}>
-                      {project.status}
-                    </Badge>
-                  </div>
-                  <p className="font-display text-sm font-semibold text-[#18211C] leading-snug">
-                    {project.title}
-                  </p>
-                  <p className="mt-1 text-xs text-[#78877F]">{project.stack}</p>
-                </div>
-                <p className="text-xs font-semibold text-[#3467A3] tabular-nums">
-                  {project.metric}
-                </p>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
+      </Card>
     </div>
   );
 }

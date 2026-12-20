@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  fullName     String   @map("full_name") @db.VarChar(120)
+  role         String   @default("Personal Transformation Member") @db.VarChar(120)
+  timezone     String   @default("UTC") @db.VarChar(64)
+  vision       String?  @db.VarChar(500)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  settings  UserSettings?
+  habits    Habit[]
+  habitLogs HabitLog[]
+  checkIns  DailyCheckIn[]
+  auditLogs AuditLog[]
+
+  @@map("users")
+}
+
+model UserSettings {
+  id               String   @id @default(cuid())
+  userId           String   @unique @map("user_id")
+  dailyWorkoutMins Int      @default(45) @map("daily_workout_mins")
+  dailyStudyHours  Float    @default(3.5) @map("daily_study_hours")
+  dailyAimlMins    Int      @default(60) @map("daily_aiml_mins")
+  dailyWaterLiters Float    @default(3.0) @map("daily_water_liters")
+  remindersEnabled Boolean  @default(true) @map("reminders_enabled")
+  weeklyDigest     Boolean  @default(true) @map("weekly_digest")
+  focusMode        Boolean  @default(false) @map("focus_mode")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+enum HabitCategory {
+  Fitness
+  Mental
+  Academic
+  AI_ML
+  Personal
+}
+
+enum ScheduleType {
+  DAILY
+  WEEKLY
+  CUSTOM
+}
+
+enum CheckInStatus {
+  OPEN
+  CLOSED
+}
+
+model Habit {
+  id             String        @id @default(cuid())
+  userId         String        @map("user_id")
+  label          String        @db.VarChar(160)
+  description    String?       @db.VarChar(400)
+  category       HabitCategory @default(Personal)
+  timeLabel      String        @default("Anytime") @map("time_label") @db.VarChar(40)
+  sortOrder      Int           @default(0) @map("sort_order")
+  isRestExempt   Boolean       @default(false) @map("is_rest_exempt")
+  isArchived     Boolean       @default(false) @map("is_archived")
+  archivedAt     DateTime?     @map("archived_at")
+  archivedDate   String?       @map("archived_date") @db.Char(10)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schedule HabitSchedule?
+  logs     HabitLog[]
+
+  @@index([userId, isArchived, sortOrder])
+  @@map("habits")
+}
+
+model HabitSchedule {
+  id           String       @id @default(cuid())
+  habitId      String       @unique @map("habit_id")
+  type         ScheduleType @default(DAILY)
+  daysOfWeek   Json         @map("days_of_week")
+  intervalDays Int?         @map("interval_days")
+  startDate    String       @map("start_date") @db.Char(10)
+  endDate      String?      @map("end_date") @db.Char(10)
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@map("habit_schedules")
+}
+
+model HabitLog {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  habitId     String    @map("habit_id")
+  date        String    @db.Char(10)
+  completed   Boolean   @default(false)
+  completedAt DateTime? @map("completed_at")
+  note        String?   @db.VarChar(300)
+  editCount   Int       @default(1) @map("edit_count")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@index([userId, date])
+  @@map("habit_logs")
+}
+
+model DailyCheckIn {
+  id            String        @id @default(cuid())
+  userId        String        @map("user_id")
+  date          String        @db.Char(10)
+  mood          String        @default("Calm") @db.VarChar(40)
+  energy        Int           @default(3)
+  sleepHours    Float         @default(7.0) @map("sleep_hours")
+  waterLiters   Float         @default(2.0) @map("water_liters")
+  steps         Int           @default(0)
+  intention     String        @default("") @db.VarChar(300)
+  priorities    Json
+  gratitude     String        @db.Text
+  reflection    String        @db.Text
+  notes         String        @db.Text
+  isRestDay     Boolean       @default(false) @map("is_rest_day")
+  status        CheckInStatus @default(OPEN)
+  closedAt      DateTime?     @map("closed_at")
+  reopenedCount Int           @default(0) @map("reopened_count")
+  revision      Int           @default(1)
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@map("daily_check_ins")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  entityType String   @map("entity_type") @db.VarChar(40)
+  entityId   String   @map("entity_id") @db.VarChar(64)
+  date       String?  @db.Char(10)
+  action     String   @db.VarChar(60)
+  summary    String   @db.VarChar(255)
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date, createdAt])
+  @@index([userId, entityType, entityId])
+  @@map("audit_logs")
+}

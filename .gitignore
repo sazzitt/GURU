@@ -1,0 +1,14 @@
+# Dependencies & build output
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example

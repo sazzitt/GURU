@@ -60,10 +60,10 @@ export function GamificationToastProvider({ children }) {
             return (
               <div
                 key={toast.id}
-                className={`flex items-start gap-3 rounded-2xl border p-3.5 shadow-lg backdrop-blur-md transition-all ${
+                className={`flex items-start gap-3 rounded-2xl border p-3.5 backdrop-blur-2xl shadow-[0_18px_40px_-10px_rgba(18,30,24,0.22),inset_0_1px_0_rgba(255,255,255,0.88)] transition-all ${
                   isAchievement
-                    ? 'border-[#D5CBF5] bg-[#FAF9FE]/95 text-[#2E2554]'
-                    : 'border-[#CFE7D8] bg-[#F5FBF7]/95 text-[#1E4732]'
+                    ? 'border-white/80 bg-[#F2ECFE]/78 text-[#2E2554]'
+                    : 'border-white/80 bg-[#E8F9EE]/78 text-[#18482C]'
                 }`}
               >
                 <div

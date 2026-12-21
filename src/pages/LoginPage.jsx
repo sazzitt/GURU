@@ -73,11 +73,11 @@ export function LoginPage() {
   const canRegister = authStatus.registrationOpen !== false;
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] lg:grid lg:grid-cols-12">
-      {/* Left Brand Story Panel */}
-      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-[#E5EAE7] bg-white p-12 lg:col-span-6 lg:flex">
-        <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#EFF8F3] blur-3xl" />
-        <div className="pointer-events-none absolute bottom-10 right-6 h-64 w-64 rounded-full bg-[#F5F3FD] blur-3xl" />
+    <div className="relative min-h-screen lg:grid lg:grid-cols-12">
+      <div className="glass-backdrop" aria-hidden="true" />
+      {/* Left Frosted Glass Brand Panel */}
+      <div className="relative z-10 hidden flex-col justify-between p-8 lg:col-span-6 lg:flex lg:p-10">
+        <div className="card-surface flex h-full flex-col justify-between rounded-[32px] p-10">
 
         <div className="relative flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2F7552] text-white shadow-sm">
@@ -115,17 +115,18 @@ export function LoginPage() {
           </ul>
         </div>
 
-        <div className="relative flex items-center justify-between border-t border-[#ECEFEC] pt-6 text-xs text-[#78877F]">
+        <div className="relative flex items-center justify-between border-t border-white/55 pt-6 text-xs text-[#54645B]">
           <span>LEVEL UP 2027 Workspace</span>
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#3D8E66]" />
+            <ShieldCheck className="h-3.5 w-3.5 text-[#27894A]" />
             HTTP-only Cookie Auth
           </span>
+        </div>
         </div>
       </div>
 
       {/* Right Auth Form */}
-      <div className="flex min-h-screen flex-col items-center justify-center px-5 py-12 lg:col-span-6 lg:px-12">
+      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-5 py-12 lg:col-span-6 lg:px-12">
         <div className="w-full max-w-[430px]">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2F7552] text-white">
@@ -141,10 +142,10 @@ export function LoginPage() {
             </div>
           </div>
 
-          <div className="card-surface rounded-2xl p-7 sm:p-8">
+          <div className="card-surface rounded-[32px] p-7 sm:p-9">
             {/* Mode Switcher */}
             {canRegister && (
-              <div className="mb-6 grid grid-cols-2 rounded-xl border border-[#E3E9E5] bg-[#F5F8F6] p-1">
+              <div className="mb-6 grid grid-cols-2 rounded-full border border-white/70 bg-white/40 p-1 backdrop-blur-md">
                 <button
                   type="button"
                   onClick={() => {
@@ -152,10 +153,10 @@ export function LoginPage() {
                     setErrorMsg('');
                     setFieldErrors([]);
                   }}
-                  className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`rounded-full py-2 text-xs font-semibold transition-all cursor-pointer ${
                     mode === 'login'
-                      ? 'bg-white text-[#18211C] shadow-xs'
-                      : 'text-[#607067] hover:text-[#18211C]'
+                      ? 'glass-pill-active'
+                      : 'text-[#4A5B52] hover:text-[#16201B]'
                   }`}
                 >
                   Sign In
@@ -167,10 +168,10 @@ export function LoginPage() {
                     setErrorMsg('');
                     setFieldErrors([]);
                   }}
-                  className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`rounded-full py-2 text-xs font-semibold transition-all cursor-pointer ${
                     mode === 'register'
-                      ? 'bg-white text-[#18211C] shadow-xs'
-                      : 'text-[#607067] hover:text-[#18211C]'
+                      ? 'glass-pill-active'
+                      : 'text-[#4A5B52] hover:text-[#16201B]'
                   }`}
                 >
                   Create Account
@@ -193,9 +194,9 @@ export function LoginPage() {
               <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#F4E3C5] bg-[#FDF6EB] px-3.5 py-2.5 text-xs text-[#8E5A16]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  Backend API is unreachable. Start the Express server with{' '}
-                  <code className="font-semibold">cd server &amp;&amp; npm run dev</code> after
-                  configuring MySQL in <code className="font-semibold">server/.env</code>.
+                  Backend API is not running on port 4000. Configure MySQL in{' '}
+                  <code className="font-semibold">server/.env</code>, then run{' '}
+                  <code className="font-semibold">cd server; npm run dev</code>.
                 </span>
               </div>
             )}

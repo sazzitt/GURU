@@ -18,6 +18,9 @@ import { createPhysicalRouter } from './routes/physical.routes.js';
 import { createMentalRouter } from './routes/mental.routes.js';
 import { createCollegeRouter } from './routes/college.routes.js';
 import { createAiMlRouter } from './routes/aiml.routes.js';
+import { createCalendarRouter } from './routes/calendar.routes.js';
+import { createRemindersRouter } from './routes/reminders.routes.js';
+import { createAnalyticsRouter } from './routes/analytics.routes.js';
 
 export function createApp({ prisma, env, photoStorageRoot }) {
   const app = express();
@@ -60,6 +63,9 @@ export function createApp({ prisma, env, photoStorageRoot }) {
   v1.use('/mental', createMentalRouter({ prisma, requireAuth }));
   v1.use('/college', createCollegeRouter({ prisma, requireAuth }));
   v1.use('/aiml', createAiMlRouter({ prisma, requireAuth }));
+  v1.use('/calendar', createCalendarRouter({ prisma, requireAuth }));
+  v1.use('/reminders', createRemindersRouter({ prisma, requireAuth }));
+  v1.use('/analytics', createAnalyticsRouter({ prisma, requireAuth }));
 
   app.use('/api/v1', v1);
 

@@ -5,30 +5,30 @@ export function CheckboxRow({ checked, onToggle, label, sublabel, trailing }) {
     <button
       type="button"
       onClick={onToggle}
-      className={`group flex w-full items-center gap-3.5 rounded-xl border px-3.5 py-3 text-left transition-all duration-150 cursor-pointer ${
+      className={`group flex w-full items-center gap-3.5 rounded-2xl border px-3.5 py-3 text-left backdrop-blur-md transition-all duration-150 cursor-pointer ${
         checked
-          ? 'border-[#DCEFE4] bg-[#F6FBF8]'
-          : 'border-[#E8ECEA] bg-white hover:border-[#D3DDD7] hover:bg-[#FAFBF9]'
+          ? 'border-white/75 bg-[#E6F8ED]/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
+          : 'border-white/60 bg-white/44 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] hover:border-white/85 hover:bg-white/64'
       }`}
     >
       <span
-        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all ${
           checked
-            ? 'border-[#3D8E66] bg-[#3D8E66] text-white'
-            : 'border-[#CBD5CF] bg-white group-hover:border-[#8BC8A8]'
+            ? 'border-[#2E9E55] bg-gradient-to-br from-[#37B562] to-[#27894A] text-white shadow-[0_2px_8px_rgba(39,137,74,0.4)]'
+            : 'border-[#B6C5BC] bg-white/70 group-hover:border-[#5BB97C]'
         }`}
       >
-        {checked && <Check className="h-3.5 w-3.5" strokeWidth={2.75} />}
+        {checked && <Check className="h-3 w-3" strokeWidth={3} />}
       </span>
       <div className="min-w-0 flex-1">
         <p
           className={`text-sm font-medium leading-snug transition-colors ${
-            checked ? 'text-[#61756A] line-through decoration-[#A6BFB1]' : 'text-[#18211C]'
+            checked ? 'text-[#556B5F] line-through decoration-[#8FB29F]' : 'text-[#16201B]'
           }`}
         >
           {label}
         </p>
-        {sublabel && <p className="mt-0.5 text-xs text-[#78877F]">{sublabel}</p>}
+        {sublabel && <p className="mt-0.5 text-xs text-[#5E6E65]">{sublabel}</p>}
       </div>
       {trailing && <div className="shrink-0">{trailing}</div>}
     </button>

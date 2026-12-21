@@ -12,33 +12,34 @@ import {
 import {
   ArrowUpRight,
   Award,
+  Bell,
   Brain,
   CalendarDays,
+  Check,
   Cpu,
   Dumbbell,
   Flame,
   GraduationCap,
+  Plus,
   SunMedium,
+  Trash2,
 } from 'lucide-react';
 import { PageHeader } from '../components/layout/PageHeader.jsx';
 import { Card } from '../components/ui/Card.jsx';
-import { Badge, getPillarBadgeVariant } from '../components/ui/Badge.jsx';
+import { Badge } from '../components/ui/Badge.jsx';
+import { Button } from '../components/ui/Button.jsx';
 import { ProgressRing } from '../components/ui/ProgressRing.jsx';
 import { ProgressBar } from '../components/ui/ProgressBar.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 import { HabitManagerCard } from '../components/habits/HabitManagerCard.jsx';
 import { HabitModal } from '../components/habits/HabitModal.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { usePreviewState } from '../context/PreviewStateContext.jsx';
 import { useGamificationToast } from '../context/GamificationToastContext.jsx';
 import { habitsApi } from '../lib/habitsApi.js';
 import { gamificationApi } from '../lib/gamificationApi.js';
+import { analyticsApi, remindersApi } from '../lib/phase7Api.js';
 import { getLocalTodayIso } from '../lib/habitConstants.js';
-import {
-  PILLAR_SUMMARY,
-  USER_PREVIEW,
-  WEEKLY_ACTIVITY_DATA,
-} from '../data/mockData.js';
+import { USER_PREVIEW } from '../data/mockData.js';
 
 function getGreeting(hour) {
   if (hour < 12) return 'Good morning';
@@ -46,13 +47,20 @@ function getGreeting(hour) {
   return 'Good evening';
 }
 
+function shiftDays(iso, delta) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + delta);
+  return dt.toISOString().slice(0, 10);
+}
+
 const QUICK_LINKS = [
   { to: '/check-in', title: 'Daily Check-in', desc: 'Notes, rest day & close day', icon: SunMedium, accent: 'sage' },
-  { to: '/physical', title: 'Physical Glow-up', desc: 'Workouts & skincare', icon: Dumbbell, accent: 'sage' },
-  { to: '/mental', title: 'Mental Growth', desc: 'Reading & mindfulness', icon: Brain, accent: 'lavender' },
-  { to: '/college', title: 'College & Semester', desc: 'Courses & deadlines', icon: GraduationCap, accent: 'lavender' },
-  { to: '/ai-ml', title: 'AI/ML Challenge', desc: 'Day 38 of 90 track', icon: Cpu, accent: 'skysoft' },
-  { to: '/calendar', title: 'Calendar History', desc: 'Habit completion history', icon: CalendarDays, accent: 'skysoft' },
+  { to: '/physical', title: 'Physical Glow-up', desc: 'Workouts & private photos', icon: Dumbbell, accent: 'sage' },
+  { to: '/mental', title: 'Mental Growth', desc: 'Mood, reading & journal', icon: Brain, accent: 'lavender' },
+  { to: '/college', title: 'College & Semester', desc: 'Syllabus, timer & exams', icon: GraduationCap, accent: 'lavender' },
+  { to: '/ai-ml', title: 'AI/ML Challenge', desc: '90-day structured track', icon: Cpu, accent: 'skysoft' },
+  { to: '/calendar', title: 'Calendar & Events', desc: 'Month & week IST schedule', icon: CalendarDays, accent: 'skysoft' },
 ];
 
 const QUICK_ICON_STYLES = {
@@ -62,13 +70,18 @@ const QUICK_ICON_STYLES = {
 };
 
 export function DashboardPage() {
-  const { reminders } = usePreviewState();
   const { user } = useAuth();
   const { notifyGamification } = useGamificationToast();
   const todayIso = getLocalTodayIso('Asia/Kolkata');
   const firstName = user?.fullName?.trim().split(/\s+/)[0] || USER_PREVIEW.firstName;
 
   const [gamification, setGamification] = useState(null);
+  const [analytics, setAnalytics] = useState(null);
+  const [reminders, setReminders] = useState([]);
+  const [remForm, setRemForm] = useState({ title: '', remindDate: todayIso, remindTime: '18:00' });
+  const [notifPerm, setNotifPerm] = useState(
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
+  );
 
   const [habits, setHabits] = useState([]);
   const [summary, setSummary] = useState({
@@ -88,85 +101,54 @@ export function DashboardPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState(null);
 
-  const loadHabits = useCallback(async () => {
+  const loadAll = useCallback(async () => {
     setLoadingHabits(true);
     setHabitError('');
     try {
-      const [data, gamRes] = await Promise.all([
-        habitsApi.list({
-          date: todayIso,
-          includeArchived: showArchived,
-        }),
+      const [hRes, gRes, aRes, rRes] = await Promise.all([
+        habitsApi.list({ date: todayIso, includeArchived: showArchived }),
         gamificationApi.getOverview().catch(() => null),
+        analyticsApi.getReport(shiftDays(todayIso, -6), todayIso).catch(() => null),
+        remindersApi.list().catch(() => null),
       ]);
-      setHabits(data.habits || []);
-      if (data.summary) setSummary(data.summary);
-      if (gamRes) setGamification(gamRes);
+      setHabits(hRes.habits || []);
+      if (hRes.summary) setSummary(hRes.summary);
+      if (gRes) setGamification(gRes);
+      if (aRes) setAnalytics(aRes);
+      if (rRes) setReminders(rRes.reminders || []);
     } catch (err) {
-      setHabitError(err.message || 'Could not load habits from API.');
+      setHabitError(err.message || 'Could not load dashboard data.');
     } finally {
       setLoadingHabits(false);
     }
   }, [todayIso, showArchived]);
 
   useEffect(() => {
-    loadHabits();
-  }, [loadHabits]);
+    loadAll();
+  }, [loadAll]);
 
   const handleSaveHabit = async (payload) => {
-    if (editingHabit) {
-      await habitsApi.update(editingHabit.id, payload);
-    } else {
-      await habitsApi.create(payload);
-    }
+    if (editingHabit) await habitsApi.update(editingHabit.id, payload);
+    else await habitsApi.create(payload);
     setEditingHabit(null);
-    await loadHabits();
-  };
-
-  const handleArchive = async (habit) => {
-    setHabitError('');
-    try {
-      await habitsApi.archive(habit.id);
-      await loadHabits();
-    } catch (err) {
-      setHabitError(err.message || 'Failed to archive habit.');
-    }
-  };
-
-  const handleRestore = async (habit) => {
-    setHabitError('');
-    try {
-      await habitsApi.restore(habit.id);
-      await loadHabits();
-    } catch (err) {
-      setHabitError(err.message || 'Failed to restore habit.');
-    }
-  };
-
-  const handleDelete = async (habit) => {
-    setHabitError('');
-    try {
-      await habitsApi.remove(habit.id);
-      await loadHabits();
-    } catch (err) {
-      setHabitError(err.message || 'Failed to delete habit.');
-    }
+    await loadAll();
   };
 
   const handleToggleComplete = async (habit, nextCompleted) => {
     setHabitError('');
     try {
-      const res = await habitsApi.toggleLog(habit.id, {
-        date: todayIso,
-        completed: nextCompleted,
-      });
-      if (res?.gamification) {
-        notifyGamification(res.gamification);
-      }
-      await loadHabits();
+      const res = await habitsApi.toggleLog(habit.id, { date: todayIso, completed: nextCompleted });
+      if (res?.gamification) notifyGamification(res.gamification);
+      await loadAll();
     } catch (err) {
-      setHabitError(err.message || 'Could not update habit completion.');
+      setHabitError(err.message || 'Could not update habit.');
     }
+  };
+
+  const handleRequestNotifications = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    const perm = await Notification.requestPermission();
+    setNotifPerm(perm);
   };
 
   const now = new Date();
@@ -176,51 +158,47 @@ export function DashboardPage() {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
+    timeZone: 'Asia/Kolkata',
   });
 
-  const aimlPct = Math.round(
-    (PILLAR_SUMMARY.aiml.currentDay / PILLAR_SUMMARY.aiml.totalDays) * 100
-  );
-  const workoutPct = Math.round(
-    (PILLAR_SUMMARY.workout.sessionsCompleted / PILLAR_SUMMARY.workout.sessionsTarget) * 100
-  );
-
   const ringValue = summary.completionPct ?? (summary.isRestDay ? 100 : 0);
-  const ringLabel = summary.completionPct === null ? (summary.isRestDay ? 'Rest' : '—') : `${summary.completionPct}%`;
+  const ringLabel =
+    summary.completionPct === null ? (summary.isRestDay ? 'Rest' : '—') : `${summary.completionPct}%`;
+
+  const weeklySeries = analytics?.series || [];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={formattedDate}
+        eyebrow={`${formattedDate} · IST`}
         title={`${greeting}, ${firstName}`}
-        description="Only scheduled habits count toward today’s completion. Rest days never count as missed workouts."
+        description="Everything below reflects your real authenticated MySQL data — habits, streaks, XP, reminders, and progress."
         badge={
           <Badge variant={summary.isClosed ? 'lavender' : 'sage'}>
-            {summary.isClosed ? 'Day Closed' : 'Live Habits API'}
+            {summary.isClosed ? 'Day Closed' : 'Live Synced'}
           </Badge>
         }
         actions={
           <>
-            <Link
-              to="/check-in"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#2F7552] bg-[#2F7552] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#265D42]"
-            >
-              <SunMedium className="h-4 w-4" />
-              Daily Check-in
-            </Link>
-            <Link
-              to="/calendar"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#DCE3DF] bg-white px-4 py-2 text-sm font-medium text-[#18211C] transition-colors hover:bg-[#F4F7F5]"
-            >
-              Habit History
-            </Link>
+              <Link
+                to="/check-in"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#36B260] to-[#27894A] border border-white/30 px-4 py-2 text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(39,137,74,0.55),inset_0_1px_0_rgba(255,255,255,0.35)] hover:from-[#2FA156] hover:to-[#227A41]"
+              >
+                <SunMedium className="h-4 w-4" /> Daily Check-in
+              </Link>
+              <Link
+                to="/analytics"
+                className="inline-flex items-center gap-2 rounded-full border border-white/75 bg-white/55 backdrop-blur-md px-4 py-2 text-sm font-medium text-[#16201B] hover:bg-white/80"
+              >
+                Analytics
+              </Link>
           </>
         }
       />
 
-      {/* Top Hero Row: Today's Completion + Streaks */}
+      {/* Top Hero Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center lg:col-span-6">
+        <Card tint="sage" className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center lg:col-span-6">
           <div className="min-w-0 flex-1 space-y-2">
             <Badge variant={summary.isRestDay ? 'lavender' : 'sage'} dot>
               {summary.isRestDay ? 'Rest Day Active' : 'Today’s Completion'}
@@ -233,19 +211,11 @@ export function DashboardPage() {
                 : `${summary.completedCount} of ${summary.countedTotal} scheduled complete`}
             </h2>
             <p className="text-sm leading-relaxed text-[#607067]">
-              {summary.excusedCount > 0
-                ? `${summary.excusedCount} Fitness habit(s) excused for your rest day.`
-                : 'Completed items persist directly to MySQL with duplicate-click protection.'}
+              Only scheduled habits count toward today’s completion. Rest days excuse Fitness habits.
             </p>
-            <div className="pt-1">
-              <Link
-                to="/check-in"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F7552] hover:text-[#265D42]"
-              >
-                Open check-in &amp; close day
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+            <Link to="/check-in" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F7552]">
+              Open check-in &amp; close day <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
           <div className="flex shrink-0 items-center justify-center sm:pr-2">
             <ProgressRing
@@ -260,9 +230,9 @@ export function DashboardPage() {
           </div>
         </Card>
 
-        <Card hover className="flex flex-col justify-between gap-4 lg:col-span-3">
+        <Card hover tint="sage" className="flex flex-col justify-between gap-4 lg:col-span-3">
           <div className="flex items-start justify-between">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF8F3] text-[#2F7552]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E5F7EC]/85 text-[#1F7A41] border border-white/75">
               <Flame className="h-5 w-5" />
             </div>
             <Badge variant="sage">
@@ -271,7 +241,7 @@ export function DashboardPage() {
           </div>
           <div>
             <p className="text-xs font-medium text-[#78877F]">Current Streak</p>
-            <p className="mt-1 font-display text-3xl font-bold tracking-tight text-[#18211C] tabular-nums">
+            <p className="mt-1 font-display text-3xl font-bold text-[#18211C] tabular-nums">
               {gamification?.streaks?.checkIn?.current ?? 0}{' '}
               <span className="text-base font-medium text-[#78877F]">days</span>
             </p>
@@ -281,9 +251,9 @@ export function DashboardPage() {
           </div>
         </Card>
 
-        <Card hover className="flex flex-col justify-between gap-4 lg:col-span-3">
+        <Card hover tint="lavender" className="flex flex-col justify-between gap-4 lg:col-span-3">
           <div className="flex items-start justify-between">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5F3FD] text-[#6651AD]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F0EBFE]/85 text-[#5B42B0] border border-white/75">
               <Award className="h-5 w-5" />
             </div>
             <Link to="/achievements">
@@ -296,23 +266,21 @@ export function DashboardPage() {
           </div>
           <div>
             <p className="text-xs font-medium text-[#78877F]">Longest Streak</p>
-            <p className="mt-1 font-display text-3xl font-bold tracking-tight text-[#18211C] tabular-nums">
+            <p className="mt-1 font-display text-3xl font-bold text-[#18211C] tabular-nums">
               {gamification?.streaks?.checkIn?.longest ?? 0}{' '}
               <span className="text-base font-medium text-[#78877F]">days</span>
             </p>
-            <p className="mt-1.5 text-xs text-[#607067]">
-              Calculated in Asia/Kolkata dates.
-            </p>
+            <p className="mt-1.5 text-xs text-[#607067]">Asia/Kolkata local dates.</p>
           </div>
         </Card>
       </div>
 
-      {/* Main Content Grid: Real Habit CRUD Checklist + Weekly Activity Chart */}
+      {/* Main Content Grid */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Card className="lg:col-span-7">
           <SectionHeader
             title="Habits & Daily Checklist"
-            subtitle={`Today (${todayIso}) · Create, edit, archive, and track with schedules`}
+            subtitle={`Today (${todayIso}) · Real MySQL CRUD`}
           />
           <HabitManagerCard
             habits={habits}
@@ -320,17 +288,11 @@ export function DashboardPage() {
             error={habitError}
             showArchived={showArchived}
             onToggleShowArchived={() => setShowArchived((v) => !v)}
-            onAdd={() => {
-              setEditingHabit(null);
-              setModalOpen(true);
-            }}
-            onEdit={(habit) => {
-              setEditingHabit(habit);
-              setModalOpen(true);
-            }}
-            onArchive={handleArchive}
-            onRestore={handleRestore}
-            onDelete={handleDelete}
+            onAdd={() => { setEditingHabit(null); setModalOpen(true); }}
+            onEdit={(h) => { setEditingHabit(h); setModalOpen(true); }}
+            onArchive={async (h) => { await habitsApi.archive(h.id); await loadAll(); }}
+            onRestore={async (h) => { await habitsApi.restore(h.id); await loadAll(); }}
+            onDelete={async (h) => { await habitsApi.remove(h.id); await loadAll(); }}
             onToggleComplete={handleToggleComplete}
             isRestDay={summary.isRestDay}
           />
@@ -338,55 +300,25 @@ export function DashboardPage() {
 
         <Card className="flex flex-col lg:col-span-5">
           <SectionHeader
-            title="Weekly Activity"
-            subtitle="Sample completion trend (%) preview"
-            actionLabel="Full analytics"
+            title="Weekly Activity (7D)"
+            subtitle="Real backend habit completion %"
+            actionLabel="Analytics"
             actionTo="/analytics"
           />
-          <div className="h-[290px] w-full flex-1 pt-2">
+          <div className="h-[260px] w-full flex-1 pt-2">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={WEEKLY_ACTIVITY_DATA}
-                margin={{ top: 8, right: 12, left: -18, bottom: 0 }}
-              >
+              <AreaChart data={weeklySeries} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="sageFill" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="dashSageFill" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#3D8E66" stopOpacity={0.22} />
                     <stop offset="95%" stopColor="#3D8E66" stopOpacity={0.01} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
-                <XAxis
-                  dataKey="day"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#78877F', fontSize: 12 }}
-                />
-                <YAxis
-                  domain={[0, 100]}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#78877F', fontSize: 12 }}
-                  tickFormatter={(v) => `${v}%`}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: '12px',
-                    border: '1px solid #E5EAE7',
-                    boxShadow: '0 8px 24px rgba(24,33,28,0.08)',
-                    fontSize: '12px',
-                  }}
-                  formatter={(value) => [`${value}%`, 'Completion']}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="completion"
-                  stroke="#3D8E66"
-                  strokeWidth={2.5}
-                  fill="url(#sageFill)"
-                  animationDuration={450}
-                  activeDot={{ r: 5, fill: '#2F7552', stroke: '#FFFFFF', strokeWidth: 2 }}
-                />
+                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                <Tooltip />
+                <Area type="monotone" dataKey="habitCompletionPct" name="Completion %" stroke="#3D8E66" strokeWidth={2.5} fill="url(#dashSageFill)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -394,196 +326,211 @@ export function DashboardPage() {
             <div>
               <p className="text-[11px] font-medium text-[#78877F]">Avg. Completion</p>
               <p className="mt-0.5 font-display text-lg font-bold text-[#18211C] tabular-nums">
-                82%
+                {analytics?.summary?.completionPct !== null && analytics?.summary?.completionPct !== undefined
+                  ? `${analytics.summary.completionPct}%`
+                  : '—'}
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-medium text-[#78877F]">Best Day</p>
-              <p className="mt-0.5 font-display text-lg font-bold text-[#2F7552]">
-                Wednesday
+              <p className="text-[11px] font-medium text-[#78877F]">Study Time</p>
+              <p className="mt-0.5 font-display text-lg font-bold text-[#6651AD] tabular-nums">
+                {((analytics?.summary?.studyMinutes ?? 0) / 60).toFixed(1)}h
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-medium text-[#78877F]">Active Time</p>
-              <p className="mt-0.5 font-display text-lg font-bold text-[#18211C] tabular-nums">
-                21.9 hrs
+              <p className="text-[11px] font-medium text-[#78877F]">7D XP</p>
+              <p className="mt-0.5 font-display text-lg font-bold text-[#2F7552] tabular-nums">
+                +{analytics?.summary?.xpEarned ?? 0}
               </p>
             </div>
           </div>
         </Card>
       </div>
 
-      {/* Three Progress Pillar Cards */}
+      {/* Live Pillar Progress Cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Card hover className="flex flex-col justify-between gap-4">
+        <Card hover tint="sage" className="flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFF8F3] text-[#2F7552]">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E5F7EC]/85 text-[#1F7A41] border border-white/75">
                 <Dumbbell className="h-[18px] w-[18px]" />
               </div>
-              <div className="min-w-0">
-                <h3 className="font-display text-sm font-semibold text-[#18211C]">
-                  Workout Progress
-                </h3>
-                <p className="text-[11px] text-[#78877F]">Sample weekly preview</p>
+              <div>
+                <h3 className="font-display text-sm font-semibold text-[#18211C]">Workouts (7D)</h3>
+                <p className="text-[11px] text-[#78877F]">Real logged sessions</p>
               </div>
             </div>
-            <Link
-              to="/physical"
-              className="shrink-0 text-xs font-medium text-[#2F7552] hover:underline"
-            >
-              Details
-            </Link>
+            <Link to="/physical" className="text-xs font-medium text-[#2F7552] hover:underline">Open</Link>
           </div>
-          <div className="space-y-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-2xl font-bold text-[#18211C] tabular-nums">
-                {PILLAR_SUMMARY.workout.sessionsCompleted}/{PILLAR_SUMMARY.workout.sessionsTarget}
-                <span className="ml-1.5 text-xs font-medium text-[#78877F]">sessions</span>
-              </span>
-              <span className="text-xs font-semibold text-[#2F7552] tabular-nums">
-                {workoutPct}%
-              </span>
-            </div>
-            <ProgressBar value={workoutPct} variant="sage" />
-            <p className="text-xs text-[#607067]">
-              Next: {PILLAR_SUMMARY.workout.nextSession} · {PILLAR_SUMMARY.workout.weeklyMinutes} min logged
-            </p>
-          </div>
+          <p className="font-display text-2xl font-bold text-[#18211C] tabular-nums">
+            {analytics?.summary?.workouts ?? 0} <span className="text-xs font-medium text-[#78877F]">sessions</span>
+          </p>
         </Card>
 
-        <Card hover className="flex flex-col justify-between gap-4">
+        <Card hover tint="lavender" className="flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F5F3FD] text-[#6651AD]">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F0EBFE]/85 text-[#5B42B0] border border-white/75">
                 <GraduationCap className="h-[18px] w-[18px]" />
               </div>
-              <div className="min-w-0">
-                <h3 className="font-display text-sm font-semibold text-[#18211C]">
-                  Semester Study
-                </h3>
-                <p className="text-[11px] text-[#78877F]">{PILLAR_SUMMARY.semester.name}</p>
+              <div>
+                <h3 className="font-display text-sm font-semibold text-[#18211C]">Semester Progress</h3>
+                <p className="text-[11px] text-[#78877F]">Topic-based completion</p>
               </div>
             </div>
-            <Link
-              to="/college"
-              className="shrink-0 text-xs font-medium text-[#6651AD] hover:underline"
-            >
-              Details
-            </Link>
+            <Link to="/college" className="text-xs font-medium text-[#6651AD] hover:underline">Open</Link>
           </div>
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <span className="font-display text-2xl font-bold text-[#18211C] tabular-nums">
-                {PILLAR_SUMMARY.semester.progress}%
-                <span className="ml-1.5 text-xs font-medium text-[#78877F]">syllabus</span>
-              </span>
-              <span className="text-xs font-semibold text-[#6651AD] tabular-nums whitespace-nowrap">
-                Target {PILLAR_SUMMARY.semester.targetGpa} GPA
-              </span>
-            </div>
-            <ProgressBar value={PILLAR_SUMMARY.semester.progress} variant="lavender" />
-            <p className="text-xs text-[#607067]">
-              {PILLAR_SUMMARY.semester.creditsCompleted}/{PILLAR_SUMMARY.semester.creditsTotal} credits · {PILLAR_SUMMARY.semester.upcomingExams} upcoming exams
+          <div className="space-y-1.5">
+            <p className="font-display text-2xl font-bold text-[#18211C] tabular-nums">
+              {analytics?.semesterProgress?.progressPct ?? 0}%
             </p>
+            <ProgressBar value={analytics?.semesterProgress?.progressPct ?? 0} variant="lavender" />
           </div>
         </Card>
 
-        <Card hover className="flex flex-col justify-between gap-4 md:col-span-2 xl:col-span-1">
+        <Card hover tint="skysoft" className="flex flex-col justify-between gap-4 md:col-span-2 xl:col-span-1">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F0F6FC] text-[#3467A3]">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E6F2FE]/85 text-[#2A66AA] border border-white/75">
                 <Cpu className="h-[18px] w-[18px]" />
               </div>
-              <div className="min-w-0">
-                <h3 className="font-display text-sm font-semibold text-[#18211C]">
-                  AI/ML 90-Day
-                </h3>
-                <p className="text-[11px] text-[#78877F]">Sample phase preview</p>
+              <div>
+                <h3 className="font-display text-sm font-semibold text-[#18211C]">AI/ML 90-Day</h3>
+                <p className="text-[11px] text-[#78877F]">Task-based progress</p>
               </div>
             </div>
-            <Link
-              to="/ai-ml"
-              className="shrink-0 text-xs font-medium text-[#3467A3] hover:underline"
-            >
-              Details
-            </Link>
+            <Link to="/ai-ml" className="text-xs font-medium text-[#3467A3] hover:underline">Open</Link>
           </div>
-          <div className="space-y-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-2xl font-bold text-[#18211C] tabular-nums">
-                Day {PILLAR_SUMMARY.aiml.currentDay}
-                <span className="ml-1.5 text-xs font-medium text-[#78877F]">
-                  / {PILLAR_SUMMARY.aiml.totalDays}
-                </span>
+          <div className="space-y-1.5">
+            <p className="font-display text-2xl font-bold text-[#18211C] tabular-nums">
+              {analytics?.learningChallengeProgress?.progressPct ?? 0}%{' '}
+              <span className="text-xs font-medium text-[#78877F]">
+                ({analytics?.learningChallengeProgress?.completedDays ?? 0}/90 days)
               </span>
-              <span className="text-xs font-semibold text-[#3467A3] tabular-nums">
-                {aimlPct}%
-              </span>
-            </div>
-            <ProgressBar value={aimlPct} variant="skysoft" />
-            <p className="text-xs text-[#607067]">
-              {PILLAR_SUMMARY.aiml.hoursLogged} hrs logged · {PILLAR_SUMMARY.aiml.projectsDone}/{PILLAR_SUMMARY.aiml.projectsTotal} projects shipped
             </p>
+            <ProgressBar value={analytics?.learningChallengeProgress?.progressPct ?? 0} variant="skysoft" />
           </div>
         </Card>
       </div>
 
-      {/* Bottom Row: Upcoming Reminders + Quick Navigation */}
+      {/* Live Reminders CRUD + Quick Navigation */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-6">
+        <Card className="lg:col-span-6 space-y-4">
           <SectionHeader
-            title="Upcoming Reminders"
-            subtitle="Preview schedule across all pillars"
-            actionLabel="Calendar"
-            actionTo="/calendar"
+            title="Reminders"
+            subtitle="Pending & completed with in-app + browser alerts"
+            right={
+              notifPerm === 'default' ? (
+                <Button size="sm" variant="soft" onClick={handleRequestNotifications}>
+                  <Bell className="h-3.5 w-3.5" /> Enable Alerts
+                </Button>
+              ) : notifPerm === 'granted' ? (
+                <Badge variant="sage">Alerts On</Badge>
+              ) : null
+            }
           />
-          <ul className="divide-y divide-[#EEF2EF]">
-            {reminders.map((rem) => (
-              <li
-                key={rem.id}
-                className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-[#18211C]">
-                    {rem.title}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#78877F]">{rem.due}</p>
-                </div>
-                <Badge variant={getPillarBadgeVariant(rem.category)}>
-                  {rem.category}
-                </Badge>
-              </li>
-            ))}
-          </ul>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!remForm.title.trim()) return;
+              await remindersApi.create({
+                title: remForm.title.trim(),
+                remindDate: remForm.remindDate,
+                remindTime: remForm.remindTime,
+              });
+              setRemForm({ title: '', remindDate: todayIso, remindTime: '18:00' });
+              const res = await remindersApi.list();
+              setReminders(res.reminders || []);
+            }}
+            className="grid grid-cols-12 gap-2"
+          >
+            <input
+              required
+              placeholder="New reminder..."
+              value={remForm.title}
+              onChange={(e) => setRemForm((p) => ({ ...p, title: e.target.value }))}
+              className="col-span-12 rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-1.5 text-xs sm:col-span-5"
+            />
+            <input
+              type="date"
+              value={remForm.remindDate}
+              onChange={(e) => setRemForm((p) => ({ ...p, remindDate: e.target.value }))}
+              className="col-span-5 rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-2 py-1.5 text-xs sm:col-span-3"
+            />
+            <input
+              type="time"
+              value={remForm.remindTime}
+              onChange={(e) => setRemForm((p) => ({ ...p, remindTime: e.target.value }))}
+              className="col-span-4 rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-2 py-1.5 text-xs sm:col-span-2"
+            />
+            <Button type="submit" size="sm" className="col-span-3 sm:col-span-2">
+              <Plus className="h-3.5 w-3.5" />
+            </Button>
+          </form>
+
+          {reminders.length === 0 ? (
+            <p className="py-4 text-center text-xs text-[#78877F]">No reminders yet — add one above.</p>
+          ) : (
+            <ul className="space-y-2">
+              {reminders.slice(0, 6).map((rem) => {
+                const done = rem.status === 'COMPLETED';
+                return (
+                  <li key={rem.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#ECEFEC] bg-[#FAFBF9] px-3 py-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await remindersApi.update(rem.id, { status: done ? 'PENDING' : 'COMPLETED' });
+                        const res = await remindersApi.list();
+                        setReminders(res.reminders || []);
+                      }}
+                      className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
+                    >
+                      <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${done ? 'border-[#3D8E66] bg-[#3D8E66] text-white' : 'border-[#CBD5CF] bg-white'}`}>
+                        {done && <Check className="h-3 w-3" />}
+                      </span>
+                      <div className="min-w-0">
+                        <p className={`truncate font-medium ${done ? 'text-[#78877F] line-through' : 'text-[#18211C]'}`}>
+                          {rem.title}
+                        </p>
+                        <p className="text-[11px] text-[#78877F] tabular-nums">
+                          {rem.remindDate} · {rem.remindTime} IST
+                        </p>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await remindersApi.remove(rem.id);
+                        setReminders((prev) => prev.filter((x) => x.id !== rem.id));
+                      }}
+                      className="text-[#9A3A3A] cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </Card>
 
         <Card className="lg:col-span-6">
-          <SectionHeader
-            title="Quick Navigation"
-            subtitle="Jump straight into any transformation pillar"
-          />
+          <SectionHeader title="Quick Navigation" subtitle="Jump straight into any transformation pillar" />
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {QUICK_LINKS.map(({ to, title, desc, icon: Icon, accent }) => (
               <Link
                 key={to}
                 to={to}
-                className="group flex items-center gap-3 rounded-xl border border-[#E8ECEA] bg-[#FAFBF9] p-3 transition-all duration-150 hover:border-[#CFE0D5] hover:bg-white hover:shadow-sm"
+                className="glass-tile group flex items-center gap-3 rounded-2xl p-3 transition-all hover:bg-white/65 hover:-translate-y-0.5"
               >
-                <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                    QUICK_ICON_STYLES[accent]
-                  }`}
-                >
+                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${QUICK_ICON_STYLES[accent]}`}>
                   <Icon className="h-[17px] w-[17px]" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-[#18211C] group-hover:text-[#265D42]">
-                    {title}
-                  </p>
+                  <p className="truncate text-sm font-semibold text-[#18211C]">{title}</p>
                   <p className="truncate text-xs text-[#78877F]">{desc}</p>
                 </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#98A49E] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2F7552]" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#98A49E]" />
               </Link>
             ))}
           </div>
@@ -592,10 +539,7 @@ export function DashboardPage() {
 
       <HabitModal
         open={modalOpen}
-        onClose={() => {
-          setModalOpen(false);
-          setEditingHabit(null);
-        }}
+        onClose={() => { setModalOpen(false); setEditingHabit(null); }}
         onSave={handleSaveHabit}
         initialHabit={editingHabit}
         defaultDate={todayIso}

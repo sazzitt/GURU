@@ -127,7 +127,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
         className="absolute inset-0 bg-[#18211C]/30 backdrop-blur-[2px]"
         onClick={onClose}
       />
-      <div className="relative z-10 w-full max-w-lg rounded-2xl border border-[#E5EAE7] bg-white p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div className="relative z-10 w-full max-w-lg rounded-[28px] glass-modal p-6 max-h-[92vh] overflow-y-auto">
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h2 className="font-display text-lg font-bold text-[#18211C]">

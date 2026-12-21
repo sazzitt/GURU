@@ -43,6 +43,13 @@ export async function apiRequest(path, options = {}) {
 
   if (!response.ok) {
     const errPayload = data?.error || {};
+    if (!data && response.status >= 500) {
+      throw new ApiError(
+        503,
+        'NETWORK_ERROR',
+        'Backend API is not running on port 4000. Configure server/.env and start it with: cd server && npm run dev'
+      );
+    }
     throw new ApiError(
       response.status,
       errPayload.code || 'REQUEST_FAILED',

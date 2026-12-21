@@ -31,8 +31,10 @@ function ToggleRow({ title, description, checked, onChange }) {
         role="switch"
         aria-checked={checked}
         onClick={onChange}
-        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${
-          checked ? 'bg-[#3D8E66]' : 'bg-[#D5DDD8]'
+        className={`relative h-6 w-11 shrink-0 rounded-full border border-white/60 transition-all cursor-pointer ${
+          checked
+            ? 'bg-gradient-to-r from-[#36B260] to-[#27894A] shadow-[0_0_12px_rgba(52,178,96,0.45)]'
+            : 'bg-white/50 backdrop-blur-md'
         }`}
       >
         <span

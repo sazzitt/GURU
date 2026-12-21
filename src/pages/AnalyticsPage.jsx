@@ -1,263 +1,314 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
-  PolarAngleAxis,
-  PolarGrid,
-  Radar,
-  RadarChart,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
+import { Loader2 } from 'lucide-react';
 import { PageHeader } from '../components/layout/PageHeader.jsx';
 import { Card } from '../components/ui/Card.jsx';
-import { Badge, getPillarBadgeVariant } from '../components/ui/Badge.jsx';
+import { Badge } from '../components/ui/Badge.jsx';
 import { ProgressBar } from '../components/ui/ProgressBar.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
-import { PreviewNotice } from '../components/ui/PreviewNotice.jsx';
-import {
-  ANALYTICS_SERIES,
-  HABIT_BREAKDOWN,
-  PILLAR_RADAR_DATA,
-} from '../data/mockData.js';
+import { analyticsApi } from '../lib/phase7Api.js';
+import { getLocalTodayIso } from '../lib/habitConstants.js';
 
-const RANGES = ['7D', '30D', '90D'];
+function shiftDays(iso, delta) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + delta);
+  return dt.toISOString().slice(0, 10);
+}
+
+function formatDelta(val, suffix = '') {
+  if (val === null || val === undefined) return '—';
+  if (val > 0) return `+${val}${suffix}`;
+  return `${val}${suffix}`;
+}
 
 export function AnalyticsPage() {
-  const [range, setRange] = useState('30D');
-  const dataset = ANALYTICS_SERIES[range];
+  const todayIst = getLocalTodayIso('Asia/Kolkata');
+  const [preset, setPreset] = useState('7D');
+  const [start, setStart] = useState(shiftDays(todayIst, -6));
+  const [end, setEnd] = useState(todayIst);
+  const [report, setReport] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const applyPreset = (p) => {
+    setPreset(p);
+    const days = p === '7D' ? 6 : p === '30D' ? 29 : 89;
+    setEnd(todayIst);
+    setStart(shiftDays(todayIst, -days));
+  };
+
+  const loadReport = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await analyticsApi.getReport(start, end);
+      setReport(data);
+    } catch (err) {
+      setError(err.message || 'Could not load analytics report.');
+    } finally {
+      setLoading(false);
+    }
+  }, [start, end]);
+
+  useEffect(() => {
+    loadReport();
+  }, [loadReport]);
+
+  const series = report?.series || [];
+  const hasAnyActivity = series.some(
+    (d) => d.hasScheduledHabits || d.studyMinutes > 0 || d.workoutCount > 0 || d.aimlSessions > 0 || d.xpEarned > 0
+  );
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Cross-Pillar Insights"
+        eyebrow="Deduplicated Real-Time Reports · Asia/Kolkata"
         title="Analytics"
-        description="Inspect long-term trends across habits, study blocks, physical training, and mental clarity."
-        badge={<Badge variant="sage">Sample Metrics</Badge>}
+        description="Real aggregated metrics from MySQL with date-range filters and period-over-period comparisons."
+        badge={<Badge variant="sage">Live API</Badge>}
         actions={
-          <div className="inline-flex rounded-xl border border-[#E3E9E5] bg-white p-1">
-            {RANGES.map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRange(r)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                  range === r
-                    ? 'bg-[#EFF8F3] text-[#265D42]'
-                    : 'text-[#607067] hover:text-[#18211C]'
-                }`}
-              >
-                {r}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl border border-[#E3E9E5] bg-white p-1">
+              {['7D', '30D', '90D'].map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => applyPreset(r)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                    preset === r ? 'bg-[#EFF8F3] text-[#265D42]' : 'text-[#607067]'
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+            <input
+              type="date"
+              value={start}
+              onChange={(e) => { setPreset('CUSTOM'); setStart(e.target.value); }}
+              className="rounded-xl border border-[#DCE3DF] bg-white px-2.5 py-1.5 text-xs"
+            />
+            <span className="text-xs text-[#78877F]">→</span>
+            <input
+              type="date"
+              value={end}
+              onChange={(e) => { setPreset('CUSTOM'); setEnd(e.target.value); }}
+              className="rounded-xl border border-[#DCE3DF] bg-white px-2.5 py-1.5 text-xs"
+            />
           </div>
         }
       />
 
-      <PreviewNotice />
+      {error && (
+        <div className="rounded-xl border border-[#F3DADA] bg-[#FCF1F1] px-4 py-2.5 text-xs text-[#9A3A3A]">
+          {error}
+        </div>
+      )}
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {dataset.summary.map((kpi) => (
-          <Card key={kpi.label} hover padding="p-5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-[#78877F]">{kpi.label}</p>
-              <Badge variant="sage">{kpi.delta}</Badge>
-            </div>
-            <p className="mt-2 font-display text-2xl font-bold tracking-tight text-[#18211C] tabular-nums">
-              {kpi.value}
-            </p>
-          </Card>
-        ))}
-      </div>
-
-      {/* Main Trend + Radar Balance */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
-          <SectionHeader
-            title={`Consistency Trend (${range})`}
-            subtitle="Overall completion vs target baseline (%)"
-          />
-          <div className="h-[280px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={dataset.trend} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="trendSage" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3D8E66" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#3D8E66" stopOpacity={0.01} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
-                <XAxis
-                  dataKey="period"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#78877F', fontSize: 12 }}
-                />
-                <YAxis
-                  domain={[50, 100]}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#78877F', fontSize: 12 }}
-                  tickFormatter={(v) => `${v}%`}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: '12px',
-                    border: '1px solid #E5EAE7',
-                    fontSize: '12px',
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="overall"
-                  name="Completion %"
-                  stroke="#3D8E66"
-                  strokeWidth={2.5}
-                  fill="url(#trendSage)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="baseline"
-                  name="Baseline %"
-                  stroke="#7C67C4"
-                  strokeDasharray="4 4"
-                  strokeWidth={1.8}
-                  fill="transparent"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+      {loading ? (
+        <Card className="flex items-center justify-center py-20 text-sm text-[#78877F]">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#3D8E66]" /> Aggregating analytics…
         </Card>
-
-        <Card className="lg:col-span-5">
-          <SectionHeader
-            title="Life Pillar Balance"
-            subtitle="Current score vs target benchmark"
-          />
-          <div className="h-[280px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart data={PILLAR_RADAR_DATA} outerRadius="72%">
-                <PolarGrid stroke="#E2E9E4" />
-                <PolarAngleAxis
-                  dataKey="pillar"
-                  tick={{ fill: '#4E5D55', fontSize: 11, fontWeight: 500 }}
-                />
-                <Radar
-                  name="Target"
-                  dataKey="target"
-                  stroke="#7C67C4"
-                  fill="#7C67C4"
-                  fillOpacity={0.08}
-                  strokeDasharray="3 3"
-                />
-                <Radar
-                  name="Current"
-                  dataKey="score"
-                  stroke="#3D8E66"
-                  fill="#3D8E66"
-                  fillOpacity={0.22}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: '12px',
-                    border: '1px solid #E5EAE7',
-                    fontSize: '12px',
-                  }}
-                />
-              </RadarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-      </div>
-
-      {/* Focused Hours Bar + Habit Breakdown Table */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-5">
-          <SectionHeader
-            title="Time by Pillar"
-            subtitle={`Estimated focused hours (${range})`}
-          />
-          <div className="h-[260px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={dataset.hours}
-                layout="vertical"
-                margin={{ top: 4, right: 16, left: 8, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" horizontal={false} />
-                <XAxis
-                  type="number"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#78877F', fontSize: 12 }}
-                  tickFormatter={(v) => `${v}h`}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="pillar"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#43524A', fontSize: 12, fontWeight: 500 }}
-                  width={68}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: '12px',
-                    border: '1px solid #E5EAE7',
-                    fontSize: '12px',
-                  }}
-                  formatter={(v) => [`${v} hrs`, 'Focused Time']}
-                />
-                <Bar dataKey="hours" fill="#467FC0" radius={[0, 8, 8, 0]} barSize={22} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-
-        <Card className="lg:col-span-7">
-          <SectionHeader
-            title="Habit Consistency Breakdown"
-            subtitle="Sample 30-day completion rate per routine"
-          />
-          <div className="space-y-4">
-            {HABIT_BREAKDOWN.map((habit) => (
-              <div key={habit.name} className="space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-[#18211C]">{habit.name}</span>
-                    <Badge variant={getPillarBadgeVariant(habit.pillar)}>
-                      {habit.pillar}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-3 tabular-nums">
-                    <span className="text-[#78877F]">{habit.streak}</span>
-                    <span className="w-9 text-right font-semibold text-[#18211C]">
-                      {habit.rate}%
-                    </span>
-                  </div>
+      ) : (
+        <>
+          {/* Summary KPI Strip with Comparison Deltas */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              {
+                label: 'Habit Completion',
+                value: report?.summary?.completionPct !== null ? `${report.summary.completionPct}%` : '—',
+                delta: formatDelta(report?.comparison?.completionPctDelta, '%'),
+              },
+              {
+                label: 'Study Time',
+                value: `${((report?.summary?.studyMinutes ?? 0) / 60).toFixed(1)}h`,
+                delta: formatDelta(report?.comparison?.studyMinutesDelta, 'm'),
+              },
+              {
+                label: 'Workouts',
+                value: report?.summary?.workouts ?? 0,
+                delta: formatDelta(report?.comparison?.workoutsDelta),
+              },
+              {
+                label: 'AI/ML Sessions',
+                value: report?.summary?.aimlSessions ?? 0,
+                delta: formatDelta(report?.comparison?.aimlSessionsDelta),
+              },
+              {
+                label: 'XP Earned',
+                value: `${report?.summary?.xpEarned ?? 0}`,
+                delta: formatDelta(report?.comparison?.xpEarnedDelta, ' XP'),
+              },
+            ].map((kpi) => (
+              <Card key={kpi.label} hover padding="p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-medium text-[#78877F]">{kpi.label}</p>
+                  <Badge variant="sage">{kpi.delta}</Badge>
                 </div>
-                <ProgressBar
-                  value={habit.rate}
-                  variant={
-                    habit.pillar === 'Mental'
-                      ? 'lavender'
-                      : habit.pillar === 'AI/ML'
-                      ? 'skysoft'
-                      : 'sage'
-                  }
-                  height="h-2"
-                />
-              </div>
+                <p className="mt-2 font-display text-2xl font-bold text-[#18211C] tabular-nums">
+                  {kpi.value}
+                </p>
+              </Card>
             ))}
           </div>
-        </Card>
-      </div>
+
+          {!hasAnyActivity && (
+            <Card className="py-10 text-center text-sm text-[#607067]">
+              No activity recorded in <strong>{start}</strong> → <strong>{end}</strong> yet.
+              Complete habits, workouts, study sessions, or AI/ML lessons to see live charts populate here.
+            </Card>
+          )}
+
+          {/* Habit Completion & XP Trend */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <Card className="lg:col-span-7">
+              <SectionHeader title="Habit Completion (%)" subtitle={`${start} → ${end}`} />
+              <div className="h-[260px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={series} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="anaSage" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#3D8E66" stopOpacity={0.22} />
+                        <stop offset="95%" stopColor="#3D8E66" stopOpacity={0.01} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                    <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                    <Tooltip />
+                    <Area type="monotone" dataKey="habitCompletionPct" name="Completion %" stroke="#3D8E66" strokeWidth={2.5} fill="url(#anaSage)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+
+            <Card className="lg:col-span-5">
+              <SectionHeader title="XP Earned per Day" subtitle="Audited backend XP ledger" />
+              <div className="h-[260px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                    <Tooltip />
+                    <Bar dataKey="xpEarned" name="XP" fill="#7C67C4" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+          </div>
+
+          {/* Study Time, Workouts & AI/ML + Streak History */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <Card className="lg:col-span-6">
+              <SectionHeader title="Study Minutes & Workouts" subtitle="Deduplicated daily session records" />
+              <div className="h-[240px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                    <Tooltip />
+                    <Bar dataKey="studyMinutes" name="Study min" fill="#467FC0" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+
+            <Card className="lg:col-span-6">
+              <SectionHeader
+                title="Streak History"
+                subtitle={`Current: ${report?.summary?.currentStreak ?? 0}d · Longest: ${report?.summary?.longestStreak ?? 0}d`}
+              />
+              <div className="h-[240px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={report?.streakHistory || []} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                    <Tooltip />
+                    <Line type="monotone" dataKey="streak" name="Streak (days)" stroke="#3D8E66" strokeWidth={2.5} dot={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+          </div>
+
+          {/* Weight & Measurement Trends + Semester & AI/ML Progress */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <Card className="lg:col-span-7">
+              <SectionHeader title="Weight & Measurement Trend" subtitle="Logged inside selected date range" />
+              {!report?.measurements?.length ? (
+                <div className="py-12 text-center text-xs text-[#78877F]">
+                  No body measurements logged in this range yet. Add entries under Physical Glow-up.
+                </div>
+              ) : (
+                <div className="h-[240px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={report.measurements} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
+                      <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                      <Tooltip />
+                      <Line type="monotone" dataKey="weightKg" name="Weight (kg)" stroke="#2F7552" strokeWidth={2.5} />
+                      <Line type="monotone" dataKey="waistCm" name="Waist (cm)" stroke="#7C67C4" strokeWidth={2} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </Card>
+
+            <Card className="lg:col-span-5 space-y-5">
+              <SectionHeader title="Long-Term Milestones" subtitle="Task-based real progress" />
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs font-medium">
+                  <span>College Semester Progress</span>
+                  <span className="font-semibold text-[#6651AD] tabular-nums">
+                    {report?.semesterProgress?.progressPct ?? 0}%
+                  </span>
+                </div>
+                <ProgressBar value={report?.semesterProgress?.progressPct ?? 0} variant="lavender" />
+                <p className="text-[11px] text-[#78877F]">
+                  {report?.semesterProgress?.completedTopics ?? 0}/{report?.semesterProgress?.totalTopics ?? 0} topics across {report?.semesterProgress?.subjectsCount ?? 0} subject(s)
+                </p>
+              </div>
+
+              <div className="space-y-2 border-t border-[#EEF2EF] pt-4">
+                <div className="flex justify-between text-xs font-medium">
+                  <span>AI/ML 90-Day Challenge</span>
+                  <span className="font-semibold text-[#3467A3] tabular-nums">
+                    {report?.learningChallengeProgress?.progressPct ?? 0}%
+                  </span>
+                </div>
+                <ProgressBar value={report?.learningChallengeProgress?.progressPct ?? 0} variant="skysoft" />
+                <p className="text-[11px] text-[#78877F]">
+                  {report?.learningChallengeProgress?.completedTasks ?? 0}/{report?.learningChallengeProgress?.totalTasks ?? 0} tasks · {report?.learningChallengeProgress?.completedDays ?? 0}/90 days · {report?.learningChallengeProgress?.status}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-[#ECEFEC] bg-[#FAFBF9] p-3 text-xs text-[#526259]">
+                <strong>vs previous {report?.range?.days ?? 0} day(s):</strong>{' '}
+                {report?.comparison?.previous?.workouts ?? 0} workouts,{' '}
+                {report?.comparison?.previous?.studyMinutes ?? 0} study min,{' '}
+                {report?.comparison?.previous?.xpEarned ?? 0} XP.
+              </div>
+            </Card>
+          </div>
+        </>
+      )}
     </div>
   );
 }

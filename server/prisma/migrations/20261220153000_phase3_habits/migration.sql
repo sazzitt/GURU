@@ -1,8 +1,6 @@
 -- Phase 3: Habit Management, Schedules, Rest Days, Close-Day & Audit Logs
 
 -- Alter habits table
-DROP INDEX `habits_user_id_sort_order_idx` ON `habits`;
-
 ALTER TABLE `habits`
     DROP COLUMN `pillar`,
     DROP COLUMN `is_active`,
@@ -14,6 +12,8 @@ ALTER TABLE `habits`
     ADD COLUMN `archived_date` CHAR(10) NULL AFTER `archived_at`;
 
 CREATE INDEX `habits_user_id_is_archived_sort_order_idx` ON `habits`(`user_id`, `is_archived`, `sort_order`);
+
+DROP INDEX `habits_user_id_sort_order_idx` ON `habits`;
 
 -- Create habit_schedules table
 CREATE TABLE `habit_schedules` (

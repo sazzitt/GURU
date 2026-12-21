@@ -49,6 +49,8 @@ model User {
   assignments        Assignment[]
   exams              Exam[]
   aimlChallenge      AiMlChallenge?
+  calendarEvents     CalendarEvent[]
+  reminders          Reminder[]
 
   @@map("users")
 }
@@ -735,4 +737,51 @@ model AiMlDay {
   @@unique([challengeId, dayNumber])
   @@index([challengeId, phase, dayNumber])
   @@map("aiml_days")
+}
+
+// ===========================================================
+// Phase 7: Calendar Custom Events & Reminders
+// ===========================================================
+
+model CalendarEvent {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  title       String   @db.VarChar(160)
+  description String?  @db.VarChar(500)
+  date        String   @db.Char(10)
+  time        String?  @db.Char(5)
+  category    String   @default("Personal") @db.VarChar(40)
+  color       String   @default("sage") @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@map("calendar_events")
+}
+
+enum ReminderStatus {
+  PENDING
+  COMPLETED
+}
+
+model Reminder {
+  id          String         @id @default(cuid())
+  userId      String         @map("user_id")
+  title       String         @db.VarChar(160)
+  description String?        @db.VarChar(400)
+  remindDate  String         @map("remind_date") @db.Char(10)
+  remindTime  String         @default("09:00") @map("remind_time") @db.Char(5)
+  category    String         @default("Personal") @db.VarChar(40)
+  status      ReminderStatus @default(PENDING)
+  completedAt DateTime?      @map("completed_at")
+  notifiedAt  DateTime?      @map("notified_at")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, remindDate])
+  @@map("reminders")
 }

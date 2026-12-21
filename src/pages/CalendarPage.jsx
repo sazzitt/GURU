@@ -1,166 +1,283 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   CalendarDays,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  FileText,
+  Clock,
+  Edit3,
   Loader2,
-  Lock,
-  Moon,
+  Plus,
+  Trash2,
+  X,
 } from 'lucide-react';
 import { PageHeader } from '../components/layout/PageHeader.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
+import { Button } from '../components/ui/Button.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
-import { historyApi } from '../lib/habitsApi.js';
-import { getCategoryMeta, getLocalTodayIso } from '../lib/habitConstants.js';
+import { calendarApi } from '../lib/phase7Api.js';
+import { getLocalTodayIso } from '../lib/habitConstants.js';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const SOURCE_FILTERS = [
+  { id: 'ALL', label: 'All' },
+  { id: 'workout_plan', label: 'Workout Plan' },
+  { id: 'workout_session', label: 'Workouts' },
+  { id: 'exam', label: 'Exams' },
+  { id: 'assignment', label: 'Assignments' },
+  { id: 'aiml', label: 'AI/ML' },
+  { id: 'custom', label: 'Custom Events' },
+  { id: 'reminder', label: 'Reminders' },
+];
 
-function formatYearMonth(date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+function addDaysIso(iso, delta) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + delta);
+  return dt.toISOString().slice(0, 10);
 }
 
-function getHeatmapBg(day) {
-  if (!day) return 'bg-[#FAFBF9] border-[#ECEFEC]';
-  if (day.isRestDay && day.completionPct === null) return 'bg-[#F5F3FD] border-[#DDD4F7]';
-  if (day.scheduledCount === 0) return 'bg-[#FAFBF9] border-[#ECEFEC]';
-  if (day.completionPct === 100) return 'bg-[#DFF3E7] border-[#9FD3B5]';
-  if (day.completionPct >= 60) return 'bg-[#EFF8F3] border-[#CBE5D6]';
-  if (day.completionPct > 0) return 'bg-[#F7F9F8] border-[#D5DDD8]';
-  return 'bg-white border-[#E7ECE9]';
+function getMonthBounds(anchorIso) {
+  const [y, m] = anchorIso.split('-').map(Number);
+  const first = `${y}-${String(m).padStart(2, '0')}-01`;
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const last = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+  return { start: first, end: last, year: y, monthIdx: m - 1, lastDay };
+}
+
+function getWeekBounds(anchorIso) {
+  const [y, m, d] = anchorIso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const dow = dt.getUTCDay();
+  const start = addDaysIso(anchorIso, -dow);
+  const end = addDaysIso(start, 6);
+  return { start, end };
 }
 
 export function CalendarPage() {
-  const { user } = useAuth();
-  const initialToday = getLocalTodayIso(user?.timezone);
-  const [todayIso, setTodayIso] = useState(initialToday);
-  const [viewDate, setViewDate] = useState(() => {
-    const [y, m] = initialToday.split('-').map(Number);
-    return new Date(y, m - 1, 1);
-  });
-  const [selectedIso, setSelectedIso] = useState(initialToday);
-  const [monthDays, setMonthDays] = useState([]);
-  const [dayDetail, setDayDetail] = useState(null);
-  const [loadingMonth, setLoadingMonth] = useState(true);
-  const [loadingDay, setLoadingDay] = useState(false);
+  const todayIst = getLocalTodayIso('Asia/Kolkata');
+  const [viewMode, setViewMode] = useState('month'); // 'month' | 'week'
+  const [anchorIso, setAnchorIso] = useState(todayIst);
+  const [selectedIso, setSelectedIso] = useState(todayIst);
+  const [sourceFilter, setSourceFilter] = useState('ALL');
+
+  const [feed, setFeed] = useState({ days: [], events: [], today: todayIst });
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const year = viewDate.getFullYear();
-  const monthIdx = viewDate.getMonth();
-  const yearMonth = formatYearMonth(viewDate);
-  const monthLabel = viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  // Custom event modal
+  const [eventModalOpen, setEventModalOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState(null);
+  const [eventForm, setEventForm] = useState({
+    title: '',
+    description: '',
+    date: todayIst,
+    time: '18:00',
+    category: 'Personal',
+    color: 'sage',
+  });
 
-  const loadMonth = useCallback(async () => {
-    setLoadingMonth(true);
+  const bounds = useMemo(
+    () => (viewMode === 'month' ? getMonthBounds(anchorIso) : getWeekBounds(anchorIso)),
+    [viewMode, anchorIso]
+  );
+
+  const loadFeed = useCallback(async () => {
+    setLoading(true);
     setError('');
     try {
-      const data = await historyApi.getCalendar(yearMonth);
-      setMonthDays(data.days || []);
-      if (data.today) setTodayIso(data.today);
+      const res = await calendarApi.getFeed(bounds.start, bounds.end);
+      setFeed(res);
     } catch (err) {
-      setError(err.message || 'Could not load calendar history.');
+      setError(err.message || 'Could not load calendar feed.');
     } finally {
-      setLoadingMonth(false);
+      setLoading(false);
     }
-  }, [yearMonth]);
-
-  const loadDayDetail = useCallback(async (iso) => {
-    setLoadingDay(true);
-    try {
-      const data = await historyApi.getDay(iso);
-      setDayDetail(data);
-    } catch {
-      setDayDetail(null);
-    } finally {
-      setLoadingDay(false);
-    }
-  }, []);
+  }, [bounds.start, bounds.end]);
 
   useEffect(() => {
-    loadMonth();
-  }, [loadMonth]);
+    loadFeed();
+  }, [loadFeed]);
 
-  useEffect(() => {
-    loadDayDetail(selectedIso);
-  }, [selectedIso, loadDayDetail]);
+  const handleNavigate = (dir) => {
+    if (viewMode === 'month') {
+      const [y, m] = anchorIso.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1 + dir, 1));
+      setAnchorIso(dt.toISOString().slice(0, 10));
+    } else {
+      setAnchorIso(addDaysIso(anchorIso, dir * 7));
+    }
+  };
 
-  const dayMap = useMemo(() => {
+  const filteredEvents = useMemo(
+    () =>
+      sourceFilter === 'ALL'
+        ? feed.events || []
+        : (feed.events || []).filter((e) => e.source === sourceFilter),
+    [feed.events, sourceFilter]
+  );
+
+  const eventsByDate = useMemo(() => {
     const map = new Map();
-    for (const d of monthDays) map.set(d.date, d);
+    for (const ev of filteredEvents) {
+      if (!map.has(ev.date)) map.set(ev.date, []);
+      map.get(ev.date).push(ev);
+    }
     return map;
-  }, [monthDays]);
+  }, [filteredEvents]);
 
-  const calendarCells = useMemo(() => {
-    const firstDay = new Date(year, monthIdx, 1).getDay();
-    const totalDays = new Date(year, monthIdx + 1, 0).getDate();
+  const dayMetaMap = useMemo(() => {
+    const map = new Map();
+    for (const d of feed.days || []) map.set(d.date, d);
+    return map;
+  }, [feed.days]);
+
+  const selectedEvents = eventsByDate.get(selectedIso) || [];
+
+  const titleLabel =
+    viewMode === 'month'
+      ? new Date(`${bounds.start}T00:00:00Z`).toLocaleDateString('en-US', {
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'UTC',
+        })
+      : `${bounds.start} → ${bounds.end}`;
+
+  const monthCells = useMemo(() => {
+    if (viewMode !== 'month') return [];
+    const firstDow = new Date(`${bounds.start}T00:00:00Z`).getUTCDay();
     const cells = [];
-    for (let i = 0; i < firstDay; i++) cells.push(null);
-    for (let d = 1; d <= totalDays; d++) cells.push(d);
+    for (let i = 0; i < firstDow; i++) cells.push(null);
+    for (let d = 1; d <= bounds.lastDay; d++) {
+      cells.push(`${bounds.start.slice(0, 7)}-${String(d).padStart(2, '0')}`);
+    }
     return cells;
-  }, [year, monthIdx]);
+  }, [viewMode, bounds]);
 
-  const handlePrevMonth = () => setViewDate(new Date(year, monthIdx - 1, 1));
-  const handleNextMonth = () => setViewDate(new Date(year, monthIdx + 1, 1));
+  const weekCells = useMemo(() => {
+    if (viewMode !== 'week') return [];
+    return Array.from({ length: 7 }, (_, i) => addDaysIso(bounds.start, i));
+  }, [viewMode, bounds.start]);
+
+  const openNewEvent = () => {
+    setEditingEvent(null);
+    setEventForm({
+      title: '',
+      description: '',
+      date: selectedIso,
+      time: '18:00',
+      category: 'Personal',
+      color: 'sage',
+    });
+    setEventModalOpen(true);
+  };
+
+  const openEditEvent = (ev) => {
+    setEditingEvent(ev);
+    setEventForm({
+      title: ev.title,
+      description: ev.description || '',
+      date: ev.date,
+      time: ev.time || '',
+      category: ev.category || 'Personal',
+      color: ev.color || 'sage',
+    });
+    setEventModalOpen(true);
+  };
+
+  const handleSaveEvent = async (e) => {
+    e.preventDefault();
+    const payload = {
+      title: eventForm.title.trim(),
+      description: eventForm.description.trim() || null,
+      date: eventForm.date,
+      time: eventForm.time || null,
+      category: eventForm.category,
+      color: eventForm.color,
+    };
+    if (editingEvent) {
+      await calendarApi.updateEvent(editingEvent.rawId, payload);
+    } else {
+      await calendarApi.createEvent(payload);
+    }
+    setEventModalOpen(false);
+    await loadFeed();
+  };
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Historical Records"
-        title="Calendar & Habit History"
-        description="Accurate day-by-day history based only on habits scheduled on each date. Rest days and closed days are preserved."
-        badge={<Badge variant="sage">Live History API</Badge>}
+        eyebrow="Asia/Kolkata Schedule"
+        title="Calendar"
+        description="Unified month & week view across workouts, exams, assignments, AI/ML sessions, reminders, and custom events."
+        badge={<Badge variant="sage">IST · Live Feed</Badge>}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl border border-[#E3E9E5] bg-white p-1">
+              {['month', 'week'].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setViewMode(m)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize cursor-pointer ${
+                    viewMode === m ? 'bg-[#EFF8F3] text-[#265D42]' : 'text-[#607067]'
+                  }`}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+            <Button size="sm" onClick={openNewEvent}>
+              <Plus className="h-3.5 w-3.5" /> Add Event
+            </Button>
+          </div>
+        }
       />
 
+      {/* Source Filters */}
+      <div className="flex flex-wrap gap-1.5">
+        {SOURCE_FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            onClick={() => setSourceFilter(f.id)}
+            className={`rounded-full border px-3 py-1 text-xs font-medium cursor-pointer ${
+              sourceFilter === f.id
+                ? 'border-[#2F7552] bg-[#EFF8F3] text-[#265D42] font-semibold'
+                : 'border-[#E3E9E5] bg-white text-[#4E5D55]'
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
       {error && (
-        <div className="rounded-xl border border-[#F3DADA] bg-[#FCF1F1] px-4 py-2.5 text-xs font-medium text-[#9A3A3A]">
+        <div className="rounded-xl border border-[#F3DADA] bg-[#FCF1F1] px-4 py-2.5 text-xs text-[#9A3A3A]">
           {error}
         </div>
       )}
 
-      {/* Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-xs text-[#607067]">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded border border-[#9FD3B5] bg-[#DFF3E7]" /> 100% done
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded border border-[#CBE5D6] bg-[#EFF8F3]" /> Partial
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded border border-[#DDD4F7] bg-[#F5F3FD]" /> Rest day
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Lock className="h-3 w-3 text-[#6651AD]" /> Day closed
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <FileText className="h-3 w-3 text-[#467FC0]" /> Has notes
-        </span>
-      </div>
-
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Monthly Grid */}
+        {/* Calendar Grid */}
         <Card className="lg:col-span-8">
-          <div className="mb-5 flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold tracking-tight text-[#18211C]">
-              {monthLabel}
-            </h2>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold text-[#18211C]">{titleLabel}</h2>
             <div className="flex items-center gap-1.5">
+              <Button size="sm" variant="secondary" onClick={() => { setAnchorIso(todayIst); setSelectedIso(todayIst); }}>
+                Today
+              </Button>
               <button
                 type="button"
-                onClick={handlePrevMonth}
-                aria-label="Previous month"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAE7] bg-white text-[#4E5D55] hover:bg-[#F4F7F5] cursor-pointer"
+                onClick={() => handleNavigate(-1)}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAE7] bg-white cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 type="button"
-                onClick={handleNextMonth}
-                aria-label="Next month"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAE7] bg-white text-[#4E5D55] hover:bg-[#F4F7F5] cursor-pointer"
+                onClick={() => handleNavigate(1)}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAE7] bg-white cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -169,62 +286,98 @@ export function CalendarPage() {
 
           <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wider text-[#8B9891]">
             {WEEKDAYS.map((d) => (
-              <div key={d} className="py-1.5">
-                {d}
-              </div>
+              <div key={d} className="py-1">{d}</div>
             ))}
           </div>
 
-          {loadingMonth ? (
+          {loading ? (
             <div className="flex items-center justify-center py-20 text-xs text-[#78877F]">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#3D8E66]" />
-              Loading {monthLabel}…
+              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#3D8E66]" /> Loading calendar…
             </div>
-          ) : (
+          ) : viewMode === 'month' ? (
             <div className="mt-1 grid grid-cols-7 gap-1.5 sm:gap-2">
-              {calendarCells.map((day, idx) => {
-                if (!day) return <div key={`empty-${idx}`} className="aspect-square" />;
-                const iso = `${yearMonth}-${String(day).padStart(2, '0')}`;
-                const info = dayMap.get(iso);
+              {monthCells.map((iso, idx) => {
+                if (!iso) return <div key={`e-${idx}`} className="aspect-square" />;
+                const evs = eventsByDate.get(iso) || [];
+                const meta = dayMetaMap.get(iso);
                 const isSelected = iso === selectedIso;
-                const isToday = iso === todayIso;
-
+                const isToday = iso === todayIst;
                 return (
                   <button
                     key={iso}
                     type="button"
                     onClick={() => setSelectedIso(iso)}
-                    className={`flex aspect-square flex-col items-center justify-between rounded-xl border p-1.5 transition-all cursor-pointer sm:p-2 ${getHeatmapBg(
-                      info
-                    )} ${isSelected ? 'ring-2 ring-[#2F7552] ring-offset-1' : ''} ${
-                      isToday ? 'border-[#2F7552]' : ''
+                    className={`flex min-h-[72px] flex-col justify-between rounded-xl border p-1.5 text-left transition-all cursor-pointer sm:p-2 ${
+                      isSelected
+                        ? 'border-[#2F7552] bg-[#EFF8F3]'
+                        : isToday
+                        ? 'border-[#8BC8A8] bg-white'
+                        : 'border-[#ECEFEC] bg-[#FAFBF9] hover:bg-white'
                     }`}
                   >
                     <div className="flex w-full items-center justify-between">
-                      <span
-                        className={`text-[11px] font-semibold tabular-nums sm:text-xs ${
-                          isToday ? 'text-[#2F7552]' : 'text-[#18211C]'
-                        }`}
-                      >
-                        {day}
+                      <span className="text-xs font-bold tabular-nums text-[#18211C]">
+                        {Number(iso.slice(8))}
                       </span>
-                      <div className="flex items-center gap-0.5">
-                        {info?.isClosed && <Lock className="h-2.5 w-2.5 text-[#6651AD]" />}
-                        {info?.hasNotes && <FileText className="h-2.5 w-2.5 text-[#467FC0]" />}
-                      </div>
-                    </div>
-
-                    <div className="w-full text-center">
-                      {info?.isRestDay && info?.completionPct === null ? (
-                        <Moon className="mx-auto h-3.5 w-3.5 text-[#6651AD]" />
-                      ) : info && info.scheduledCount > 0 && info.completionPct !== null ? (
-                        <span className="text-[10px] font-bold text-[#265D42] tabular-nums sm:text-[11px]">
-                          {info.completionPct}%
+                      {meta?.completionPct !== null && meta?.completionPct !== undefined && (
+                        <span className="text-[10px] font-semibold text-[#2F7552] tabular-nums">
+                          {meta.completionPct}%
                         </span>
-                      ) : (
-                        <span className="text-[10px] text-[#9AA69F]">—</span>
                       )}
                     </div>
+                    <div className="flex flex-wrap gap-1 pt-1">
+                      {evs.slice(0, 3).map((ev) => (
+                        <span
+                          key={ev.id}
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            ev.color === 'lavender'
+                              ? 'bg-[#7C67C4]'
+                              : ev.color === 'skysoft'
+                              ? 'bg-[#467FC0]'
+                              : ev.color === 'amber'
+                              ? 'bg-[#C48B2B]'
+                              : 'bg-[#3D8E66]'
+                          }`}
+                        />
+                      ))}
+                      {evs.length > 3 && (
+                        <span className="text-[9px] font-semibold text-[#78877F]">+{evs.length - 3}</span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-7">
+              {weekCells.map((iso) => {
+                const evs = eventsByDate.get(iso) || [];
+                const meta = dayMetaMap.get(iso);
+                const isSelected = iso === selectedIso;
+                return (
+                  <button
+                    key={iso}
+                    type="button"
+                    onClick={() => setSelectedIso(iso)}
+                    className={`flex min-h-[180px] flex-col gap-1.5 rounded-xl border p-2.5 text-left cursor-pointer ${
+                      isSelected ? 'border-[#2F7552] bg-[#EFF8F3]' : 'border-[#ECEFEC] bg-[#FAFBF9]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between border-b border-[#E5EAE7] pb-1">
+                      <span className="text-xs font-bold tabular-nums">{iso.slice(5)}</span>
+                      {meta?.completionPct != null && (
+                        <span className="text-[10px] font-semibold text-[#2F7552]">{meta.completionPct}%</span>
+                      )}
+                    </div>
+                    {evs.length === 0 ? (
+                      <span className="text-[10px] text-[#98A49E]">Clear</span>
+                    ) : (
+                      evs.map((ev) => (
+                        <div key={ev.id} className="truncate rounded-md bg-white px-1.5 py-1 text-[10px] font-medium text-[#18211C] shadow-xs">
+                          {ev.time ? `${ev.time} ` : ''}{ev.title}
+                        </div>
+                      ))
+                    )}
                   </button>
                 );
               })}
@@ -232,102 +385,129 @@ export function CalendarPage() {
           )}
         </Card>
 
-        {/* Selected Day History Detail */}
-        <Card className="flex flex-col lg:col-span-4">
+        {/* Day Agenda Panel */}
+        <Card className="lg:col-span-4 space-y-4">
           <SectionHeader
             title={selectedIso}
-            subtitle={selectedIso === todayIso ? 'Today' : 'Historical snapshot'}
+            subtitle={selectedIso === todayIst ? 'Today (Asia/Kolkata)' : 'Selected day agenda'}
             right={<CalendarDays className="h-4 w-4 text-[#3D8E66]" />}
           />
-
-          {loadingDay ? (
-            <div className="flex items-center justify-center py-12 text-xs text-[#78877F]">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#3D8E66]" />
-              Loading day…
+          {selectedEvents.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#DCE3DF] bg-[#FAFBF9] p-6 text-center text-xs text-[#78877F]">
+              No items scheduled for {selectedIso}.
             </div>
-          ) : !dayDetail ? (
-            <p className="text-xs text-[#78877F]">Could not load details for {selectedIso}.</p>
           ) : (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                {dayDetail.summary?.isRestDay && <Badge variant="lavender">Rest Day</Badge>}
-                {dayDetail.summary?.isClosed ? (
-                  <Badge variant="neutral">Closed</Badge>
-                ) : (
-                  <Badge variant="sage">Open</Badge>
-                )}
-                <span className="text-xs font-semibold text-[#18211C] tabular-nums">
-                  {dayDetail.summary?.completedCount ?? 0} / {dayDetail.summary?.countedTotal ?? 0}{' '}
-                  counted
-                </span>
-              </div>
-
-              {/* Scheduled Habits Breakdown */}
-              <div>
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#8B9891]">
-                  Scheduled Habits
-                </p>
-                {dayDetail.summary?.habits?.length > 0 ? (
-                  <ul className="space-y-2">
-                    {dayDetail.summary.habits.map((h) => {
-                      const cat = getCategoryMeta(h.category);
-                      return (
-                        <li
-                          key={h.id}
-                          className="flex items-start justify-between gap-2 rounded-xl border border-[#ECEFEC] bg-[#FAFBF9] px-3 py-2 text-xs"
+            <ul className="space-y-2.5">
+              {selectedEvents.map((ev) => (
+                <li key={ev.id} className="rounded-xl border border-[#ECEFEC] bg-[#FAFBF9] p-3 text-xs space-y-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-semibold text-[#18211C]">{ev.title}</p>
+                    <Badge variant={ev.color || 'neutral'}>{ev.source.replace('_', ' ')}</Badge>
+                  </div>
+                  <div className="flex items-center justify-between text-[#607067]">
+                    <span className="inline-flex items-center gap-1">
+                      {ev.time && <Clock className="h-3 w-3" />}
+                      {ev.time ? `${ev.time} · ` : ''}{ev.meta}
+                    </span>
+                    {ev.editable && (
+                      <div className="flex gap-1">
+                        <button type="button" onClick={() => openEditEvent(ev)} className="p-1 hover:text-[#18211C] cursor-pointer">
+                          <Edit3 className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await calendarApi.deleteEvent(ev.rawId);
+                            await loadFeed();
+                          }}
+                          className="p-1 text-[#9A3A3A] cursor-pointer"
                         >
-                          <div className="min-w-0">
-                            <p className="font-medium text-[#18211C]">{h.label}</p>
-                            <div className="mt-1 flex flex-wrap gap-1.5">
-                              <Badge variant={cat.badge}>{cat.label}</Badge>
-                              {h.isArchived && <Badge variant="neutral">Archived later</Badge>}
-                            </div>
-                          </div>
-                          <span className="shrink-0 font-semibold">
-                            {h.dayStatus === 'completed' ? (
-                              <CheckCircle2 className="h-4 w-4 text-[#2F7552]" />
-                            ) : h.dayStatus === 'rest' ? (
-                              <Badge variant="lavender">Rest</Badge>
-                            ) : h.dayStatus === 'missed' ? (
-                              <Badge variant="rose">Missed</Badge>
-                            ) : (
-                              <Badge variant="neutral">Pending</Badge>
-                            )}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  <p className="rounded-xl border border-dashed border-[#DCE3DF] bg-[#FAFBF9] p-4 text-center text-xs text-[#78877F]">
-                    No habits scheduled on this date.
-                  </p>
-                )}
-              </div>
-
-              {/* Notes snapshot */}
-              {(dayDetail.checkIn?.notes || dayDetail.checkIn?.reflection) && (
-                <div className="rounded-xl border border-[#E5EAE7] bg-[#F8FAF9] p-3 text-xs space-y-1.5">
-                  <p className="font-semibold text-[#18211C]">Daily Notes</p>
-                  {dayDetail.checkIn.notes && (
-                    <p className="text-[#4E5D55] whitespace-pre-wrap">{dayDetail.checkIn.notes}</p>
-                  )}
-                  {dayDetail.checkIn.reflection && (
-                    <p className="text-[#607067] italic">“{dayDetail.checkIn.reflection}”</p>
-                  )}
-                </div>
-              )}
-
-              <Link
-                to="/check-in"
-                className="inline-flex w-full items-center justify-center rounded-xl border border-[#DCE3DF] bg-white px-3 py-2 text-xs font-semibold text-[#2F7552] hover:bg-[#EFF8F3]"
-              >
-                Open in Daily Check-in
-              </Link>
-            </div>
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </Card>
       </div>
+
+      {/* Custom Event Modal */}
+      {eventModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-[#18211C]/30 backdrop-blur-[2px]" onClick={() => setEventModalOpen(false)} />
+          <div className="relative z-10 w-full max-w-md rounded-[28px] glass-modal p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="font-display text-base font-bold text-[#18211C]">
+                {editingEvent ? 'Edit Custom Event' : 'New Custom Event'}
+              </h3>
+              <button type="button" onClick={() => setEventModalOpen(false)} className="cursor-pointer">
+                <X className="h-4 w-4 text-[#607067]" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveEvent} className="space-y-3">
+              <input
+                required
+                placeholder="Event title"
+                value={eventForm.title}
+                onChange={(e) => setEventForm((p) => ({ ...p, title: e.target.value }))}
+                className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-sm"
+              />
+              <div className="grid grid-cols-2 gap-2.5">
+                <input
+                  type="date"
+                  required
+                  value={eventForm.date}
+                  onChange={(e) => setEventForm((p) => ({ ...p, date: e.target.value }))}
+                  className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                />
+                <input
+                  type="time"
+                  value={eventForm.time}
+                  onChange={(e) => setEventForm((p) => ({ ...p, time: e.target.value }))}
+                  className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <select
+                  value={eventForm.category}
+                  onChange={(e) => setEventForm((p) => ({ ...p, category: e.target.value }))}
+                  className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                >
+                  <option value="Personal">Personal</option>
+                  <option value="Fitness">Fitness</option>
+                  <option value="Mental">Mental</option>
+                  <option value="Academic">Academic</option>
+                  <option value="AI_ML">AI/ML</option>
+                </select>
+                <select
+                  value={eventForm.color}
+                  onChange={(e) => setEventForm((p) => ({ ...p, color: e.target.value }))}
+                  className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                >
+                  <option value="sage">Green</option>
+                  <option value="lavender">Lavender</option>
+                  <option value="skysoft">Blue</option>
+                  <option value="amber">Amber</option>
+                </select>
+              </div>
+              <textarea
+                rows={2}
+                placeholder="Notes (optional)"
+                value={eventForm.description}
+                onChange={(e) => setEventForm((p) => ({ ...p, description: e.target.value }))}
+                className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+              />
+              <div className="flex justify-end gap-2 pt-1">
+                <Button variant="secondary" onClick={() => setEventModalOpen(false)}>Cancel</Button>
+                <Button type="submit">{editingEvent ? 'Save Changes' : 'Create Event'}</Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

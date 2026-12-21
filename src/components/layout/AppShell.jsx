@@ -1,17 +1,23 @@
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar.jsx';
 import { MobileBottomNav, MobileTopBar } from './MobileNav.jsx';
+import { ReminderNotifier } from '../reminders/ReminderNotifier.jsx';
 
 export function AppShell() {
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#18211C] lg:flex">
-      <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <MobileTopBar />
-        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pt-5 pb-24 sm:px-6 sm:pt-7 lg:px-10 lg:py-8">
-          <Outlet />
-        </main>
-        <MobileBottomNav />
+    <div className="relative min-h-screen text-[#16201B] lg:flex">
+      {/* Ambient frosted glass environment backdrop */}
+      <div className="glass-backdrop" aria-hidden="true" />
+      <ReminderNotifier />
+      <div className="relative z-10 flex min-h-screen w-full lg:flex">
+        <Sidebar />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <MobileTopBar />
+          <main className="mx-auto w-full max-w-[1340px] flex-1 px-4 pt-5 pb-28 sm:px-6 sm:pt-7 lg:px-8 lg:py-6">
+            <Outlet />
+          </main>
+          <MobileBottomNav />
+        </div>
       </div>
     </div>
   );

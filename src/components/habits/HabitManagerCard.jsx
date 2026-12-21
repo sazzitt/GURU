@@ -65,10 +65,10 @@ export function HabitManagerCard({
           <button
             type="button"
             onClick={() => setCategoryFilter('ALL')}
-            className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+            className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer ${
               categoryFilter === 'ALL'
-                ? 'border-[#2F7552] bg-[#EFF8F3] text-[#265D42] font-semibold'
-                : 'border-[#E3E9E5] bg-white text-[#4E5D55] hover:bg-[#F4F7F5]'
+                ? 'glass-pill-active font-semibold'
+                : 'border-white/65 bg-white/45 text-[#3D4E45] hover:bg-white/72 backdrop-blur-md'
             }`}
           >
             All
@@ -78,10 +78,10 @@ export function HabitManagerCard({
               key={cat.value}
               type="button"
               onClick={() => setCategoryFilter(cat.value)}
-              className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer ${
                 categoryFilter === cat.value
-                  ? 'border-[#2F7552] bg-[#EFF8F3] text-[#265D42] font-semibold'
-                  : 'border-[#E3E9E5] bg-white text-[#4E5D55] hover:bg-[#F4F7F5]'
+                  ? 'glass-pill-active font-semibold'
+                  : 'border-white/65 bg-white/45 text-[#3D4E45] hover:bg-white/72 backdrop-blur-md'
               }`}
             >
               {cat.label}
@@ -149,16 +149,16 @@ export function HabitManagerCard({
             return (
               <li
                 key={habit.id}
-                className={`group flex items-start gap-3 rounded-xl border px-3.5 py-3 transition-all ${
+                className={`group flex items-start gap-3 rounded-2xl border px-3.5 py-3 backdrop-blur-md transition-all ${
                   habit.isArchived
-                    ? 'border-[#E7ECE9] bg-[#F5F7F6] opacity-80'
+                    ? 'border-white/50 bg-white/30 opacity-80'
                     : habit.completed
-                    ? 'border-[#DCEFE4] bg-[#F6FBF8]'
+                    ? 'border-white/75 bg-[#E6F8ED]/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
                     : excused
-                    ? 'border-[#E2DAF7] bg-[#F9F7FE]'
+                    ? 'border-white/75 bg-[#F1ECFE]/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
                     : offSchedule
-                    ? 'border-[#ECEFEC] bg-[#FAFBF9]'
-                    : 'border-[#E8ECEA] bg-white hover:border-[#D3DDD7]'
+                    ? 'border-white/50 bg-white/35'
+                    : 'border-white/62 bg-white/46 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] hover:border-white/85 hover:bg-white/66'
                 }`}
               >
                 <button

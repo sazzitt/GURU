@@ -670,6 +670,10 @@ export function createMockPrisma() {
     })(),
     aiMlDay: makeCollection((c) => `${c.challengeId}:${c.dayNumber}`),
 
+    // Phase 7: Calendar custom events & Reminders
+    calendarEvent: makeCollection(),
+    reminder: makeCollection(),
+
     _debug: { users, habits, schedules, habitLogs, checkIns, auditLogs, xpTransactions, userAchievements },
   };
 

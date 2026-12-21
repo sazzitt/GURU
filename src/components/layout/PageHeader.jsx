@@ -4,7 +4,7 @@ export function PageHeader({ eyebrow, title, description, actions, badge }) {
       <div className="min-w-0">
         {eyebrow && (
           <div className="mb-1.5 flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#3D8E66]">
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#1F753F]">
               {eyebrow}
             </p>
             {badge}

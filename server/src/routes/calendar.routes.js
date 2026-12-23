@@ -47,6 +47,7 @@ export function createCalendarRouter({ prisma, requireAuth }) {
         habits,
         habitLogs,
         checkIns,
+        hackathons,
       ] = await Promise.all([
         prisma.workoutPlan.findMany({ where: { userId: req.user.id } }),
         prisma.workoutSession.findMany({
@@ -77,6 +78,9 @@ export function createCalendarRouter({ prisma, requireAuth }) {
         }),
         prisma.dailyCheckIn.findMany({
           where: { userId: req.user.id, date: { gte: start, lte: end } },
+        }),
+        prisma.hackathon.findMany({
+          where: { userId: req.user.id },
         }),
       ]);
 
@@ -205,6 +209,38 @@ export function createCalendarRouter({ prisma, requireAuth }) {
           meta: rem.status,
           editable: false,
         });
+      }
+
+      // 8. Hackathon registration deadlines & event dates
+      for (const h of hackathons || []) {
+        if (h.registrationDeadline && h.registrationDeadline >= start && h.registrationDeadline <= end) {
+          pushEvent({
+            id: `hackathon-reg:${h.id}`,
+            rawId: h.id,
+            source: 'hackathon',
+            date: h.registrationDeadline,
+            time: h.registrationTime || null,
+            title: `Hackathon Reg: ${h.name}`,
+            category: 'AI_ML',
+            color: h.status === 'WON' ? 'sage' : h.status === 'ELIMINATED' ? 'lavender' : 'amber',
+            meta: h.status === 'WON' && h.resultRank ? `Won · ${h.resultRank}` : h.status === 'ELIMINATED' && h.eliminatedRound ? `Out in ${h.eliminatedRound}` : `Deadline · ${h.status}`,
+            editable: false,
+          });
+        }
+        if (h.eventDate && h.eventDate >= start && h.eventDate <= end && h.eventDate !== h.registrationDeadline) {
+          pushEvent({
+            id: `hackathon-event:${h.id}`,
+            rawId: h.id,
+            source: 'hackathon',
+            date: h.eventDate,
+            time: null,
+            title: `Hackathon: ${h.name}`,
+            category: 'AI_ML',
+            color: 'skysoft',
+            meta: `${h.mode}${h.location ? ` · ${h.location}` : ''}`,
+            editable: false,
+          });
+        }
       }
 
       // Daily habit completion summary per day

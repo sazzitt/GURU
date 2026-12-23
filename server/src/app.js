@@ -21,6 +21,7 @@ import { createAiMlRouter } from './routes/aiml.routes.js';
 import { createCalendarRouter } from './routes/calendar.routes.js';
 import { createRemindersRouter } from './routes/reminders.routes.js';
 import { createAnalyticsRouter } from './routes/analytics.routes.js';
+import { createHackathonsRouter } from './routes/hackathons.routes.js';
 
 export function createApp({ prisma, env, photoStorageRoot }) {
   const app = express();
@@ -66,6 +67,7 @@ export function createApp({ prisma, env, photoStorageRoot }) {
   v1.use('/calendar', createCalendarRouter({ prisma, requireAuth }));
   v1.use('/reminders', createRemindersRouter({ prisma, requireAuth }));
   v1.use('/analytics', createAnalyticsRouter({ prisma, requireAuth }));
+  v1.use('/hackathons', createHackathonsRouter({ prisma, requireAuth }));
 
   app.use('/api/v1', v1);
 

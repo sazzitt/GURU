@@ -21,6 +21,7 @@ import {
   Flame,
   GraduationCap,
   Plus,
+  Rocket,
   SunMedium,
   Trash2,
 } from 'lucide-react';
@@ -60,6 +61,7 @@ const QUICK_LINKS = [
   { to: '/mental', title: 'Mental Growth', desc: 'Mood, reading & journal', icon: Brain, accent: 'lavender' },
   { to: '/college', title: 'College & Semester', desc: 'Syllabus, timer & exams', icon: GraduationCap, accent: 'lavender' },
   { to: '/ai-ml', title: 'AI/ML Challenge', desc: '90-day structured track', icon: Cpu, accent: 'skysoft' },
+  { to: '/hackathons', title: 'Hackathons', desc: 'Deadlines, rounds & ranks', icon: Rocket, accent: 'sage' },
   { to: '/calendar', title: 'Calendar & Events', desc: 'Month & week IST schedule', icon: CalendarDays, accent: 'skysoft' },
 ];
 

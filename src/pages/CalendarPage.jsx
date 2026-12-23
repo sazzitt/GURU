@@ -26,6 +26,7 @@ const SOURCE_FILTERS = [
   { id: 'exam', label: 'Exams' },
   { id: 'assignment', label: 'Assignments' },
   { id: 'aiml', label: 'AI/ML' },
+  { id: 'hackathon', label: 'Hackathons' },
   { id: 'custom', label: 'Custom Events' },
   { id: 'reminder', label: 'Reminders' },
 ];

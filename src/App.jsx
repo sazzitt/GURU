@@ -8,6 +8,7 @@ import { PhysicalGlowUpPage } from './pages/PhysicalGlowUpPage.jsx';
 import { MentalGrowthPage } from './pages/MentalGrowthPage.jsx';
 import { CollegeSemesterPage } from './pages/CollegeSemesterPage.jsx';
 import { AiMlChallengePage } from './pages/AiMlChallengePage.jsx';
+import { HackathonsPage } from './pages/HackathonsPage.jsx';
 import { StreaksAchievementsPage } from './pages/StreaksAchievementsPage.jsx';
 import { CalendarPage } from './pages/CalendarPage.jsx';
 import { AnalyticsPage } from './pages/AnalyticsPage.jsx';
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="/mental" element={<MentalGrowthPage />} />
           <Route path="/college" element={<CollegeSemesterPage />} />
           <Route path="/ai-ml" element={<AiMlChallengePage />} />
+          <Route path="/hackathons" element={<HackathonsPage />} />
           <Route path="/achievements" element={<StreaksAchievementsPage />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />

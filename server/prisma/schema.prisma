@@ -51,6 +51,7 @@ model User {
   aimlChallenge      AiMlChallenge?
   calendarEvents     CalendarEvent[]
   reminders          Reminder[]
+  hackathons         Hackathon[]
 
   @@map("users")
 }
@@ -784,4 +785,52 @@ model Reminder {
 
   @@index([userId, status, remindDate])
   @@map("reminders")
+}
+
+// ===========================================================
+// Hackathons Tracker
+// ===========================================================
+
+enum HackathonMode {
+  ONLINE
+  OFFLINE
+  HYBRID
+}
+
+enum HackathonStatus {
+  UPCOMING
+  REGISTERED
+  IN_PROGRESS
+  WON
+  FINALIST
+  ELIMINATED
+  WITHDRAWN
+}
+
+model Hackathon {
+  id                   String          @id @default(cuid())
+  userId               String          @map("user_id")
+  name                 String          @db.VarChar(180)
+  organizer            String?         @db.VarChar(140)
+  mode                 HackathonMode   @default(ONLINE)
+  location             String?         @db.VarChar(140)
+  teamName             String?         @map("team_name") @db.VarChar(120)
+  registrationDeadline String          @map("registration_deadline") @db.Char(10)
+  registrationTime     String?         @map("registration_time") @db.Char(5)
+  eventDate            String?         @map("event_date") @db.Char(10)
+  registrationUrl      String?         @map("registration_url") @db.VarChar(500)
+  status               HackathonStatus @default(UPCOMING)
+  resultRank           String?         @map("result_rank") @db.VarChar(80)
+  eliminatedRound      String?         @map("eliminated_round") @db.VarChar(100)
+  prize                String?         @db.VarChar(120)
+  resultNote           String?         @map("result_note") @db.VarChar(600)
+  rounds               Json
+  notes                String?         @db.Text
+  createdAt            DateTime        @default(now()) @map("created_at")
+  updatedAt            DateTime        @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, registrationDeadline])
+  @@map("hackathons")
 }

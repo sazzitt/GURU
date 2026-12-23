@@ -10,6 +10,7 @@ import {
   BarChart3,
   Settings,
   LogIn,
+  Rocket,
 } from 'lucide-react';
 
 export const NAV_GROUPS = [
@@ -29,6 +30,7 @@ export const NAV_GROUPS = [
       { to: '/mental', label: 'Mental Growth', shortLabel: 'Mental', icon: Brain },
       { to: '/college', label: 'College & Semester', shortLabel: 'College', icon: GraduationCap },
       { to: '/ai-ml', label: 'AI/ML 90-Day', shortLabel: 'AI/ML', icon: Cpu },
+      { to: '/hackathons', label: 'Hackathons', shortLabel: 'Hacks', icon: Rocket },
     ],
   },
   {

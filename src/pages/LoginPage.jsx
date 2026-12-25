@@ -146,7 +146,7 @@ export function LoginPage() {
           <div className="card-surface rounded-[32px] p-7 sm:p-9">
             {/* Mode Switcher */}
             {canRegister && (
-              <div className="mb-6 grid grid-cols-2 rounded-full border border-white/70 bg-white/40 p-1 backdrop-blur-md">
+              <div className="mb-6 grid grid-cols-2 rounded-full border border-white/44 bg-white/16 p-1 backdrop-blur-md">
                 <button
                   type="button"
                   onClick={() => {
@@ -192,7 +192,7 @@ export function LoginPage() {
             </div>
 
             {!authStatus.apiReachable && (
-              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#F4E3C5] bg-[#FDF6EB] px-3.5 py-2.5 text-xs text-[#8E5A16]">
+              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-white/46 bg-[#FDF6EB]/36 backdrop-blur-md px-3.5 py-2.5 text-xs text-[#603507]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   Backend API is not running on port 4000. Configure MySQL in{' '}
@@ -221,7 +221,7 @@ export function LoginPage() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Aarav Sharma"
-                      className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] py-2.5 pl-10 pr-3.5 text-sm text-[#18211C] placeholder:text-[#98A49E] focus:border-[#3D8E66] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3D8E66]/15"
+                      className="w-full rounded-xl border border-white/44 bg-white/14 py-2.5 pl-10 pr-3.5 text-sm text-[#0E1812] placeholder:text-[#2F4036]/70 focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none focus:ring-2 focus:ring-[#34A85D]/18"
                     />
                   </div>
                 </div>
@@ -244,7 +244,7 @@ export function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] py-2.5 pl-10 pr-3.5 text-sm text-[#18211C] placeholder:text-[#98A49E] focus:border-[#3D8E66] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3D8E66]/15"
+                    className="w-full rounded-xl border border-white/44 bg-white/14 py-2.5 pl-10 pr-3.5 text-sm text-[#0E1812] placeholder:text-[#2F4036]/70 focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none focus:ring-2 focus:ring-[#34A85D]/18"
                   />
                 </div>
               </div>
@@ -266,7 +266,7 @@ export function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={mode === 'register' ? 'At least 8 chars, letters & numbers' : '••••••••'}
-                    className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] py-2.5 pl-10 pr-3.5 text-sm text-[#18211C] placeholder:text-[#98A49E] focus:border-[#3D8E66] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3D8E66]/15"
+                    className="w-full rounded-xl border border-white/44 bg-white/14 py-2.5 pl-10 pr-3.5 text-sm text-[#0E1812] placeholder:text-[#2F4036]/70 focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none focus:ring-2 focus:ring-[#34A85D]/18"
                   />
                 </div>
               </div>
@@ -274,7 +274,7 @@ export function LoginPage() {
               {errorMsg && (
                 <div
                   role="alert"
-                  className="space-y-1 rounded-xl border border-[#F3DADA] bg-[#FCF1F1] px-3.5 py-2.5 text-xs text-[#9A3A3A]"
+                  className="space-y-1 rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/42 backdrop-blur-md px-3.5 py-2.5 text-xs text-[#6D1B1B]"
                 >
                   <div className="flex items-start gap-2">
                     <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />

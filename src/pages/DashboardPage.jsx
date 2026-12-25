@@ -477,7 +477,7 @@ export function DashboardPage() {
               {reminders.slice(0, 6).map((rem) => {
                 const done = rem.status === 'COMPLETED';
                 return (
-                  <li key={rem.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#ECEFEC] bg-[#FAFBF9] px-3 py-2 text-xs">
+                  <li key={rem.id} className="glass-tile flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs">
                     <button
                       type="button"
                       onClick={async () => {

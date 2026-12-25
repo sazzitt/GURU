@@ -48,6 +48,10 @@ export function createCalendarRouter({ prisma, requireAuth }) {
         habitLogs,
         checkIns,
         hackathons,
+        physicalChecks,
+        mentalChecks,
+        collegeChecks,
+        studySessions,
       ] = await Promise.all([
         prisma.workoutPlan.findMany({ where: { userId: req.user.id } }),
         prisma.workoutSession.findMany({
@@ -82,6 +86,26 @@ export function createCalendarRouter({ prisma, requireAuth }) {
         prisma.hackathon.findMany({
           where: { userId: req.user.id },
         }),
+        prisma.physicalDailyCheck?.findMany
+          ? prisma.physicalDailyCheck.findMany({
+              where: { userId: req.user.id, checkDate: { gte: start, lte: end } },
+            })
+          : [],
+        prisma.dailyMentalCheck?.findMany
+          ? prisma.dailyMentalCheck.findMany({
+              where: { userId: req.user.id, checkDate: { gte: start, lte: end } },
+            })
+          : [],
+        prisma.dailyCollegeCheck?.findMany
+          ? prisma.dailyCollegeCheck.findMany({
+              where: { userId: req.user.id, checkDate: { gte: start, lte: end } },
+            })
+          : [],
+        prisma.studySession?.findMany
+          ? prisma.studySession.findMany({
+              where: { userId: req.user.id, date: { gte: start, lte: end } },
+            })
+          : [],
       ]);
 
       const events = [];
@@ -243,7 +267,122 @@ export function createCalendarRouter({ prisma, requireAuth }) {
         }
       }
 
-      // Daily habit completion summary per day
+      // 9. Physical Glow-up daily checks
+      const physicalCheckByDate = new Map(physicalChecks.map((r) => [r.checkDate, r]));
+      const planByDow = new Map(workoutPlans.map((p) => [p.dayOfWeek, p]));
+      for (const pc of physicalChecks) {
+        const dow = getDayOfWeekUtc(pc.checkDate);
+        const isRest = Boolean(planByDow.get(dow)?.isRestDay);
+        const total = isRest ? 2 : 3;
+        const done =
+          (isRest ? 0 : pc.workoutDone ? 1 : 0) +
+          (pc.proteinDone ? 1 : 0) +
+          (pc.waterDone ? 1 : 0);
+        const items = [
+          !isRest && pc.workoutDone ? 'Workout' : null,
+          pc.proteinDone ? 'Protein' : null,
+          pc.waterDone ? 'Water' : null,
+        ].filter(Boolean);
+        pushEvent({
+          id: `physical:${pc.checkDate}`,
+          source: 'physical_check',
+          date: pc.checkDate,
+          time: null,
+          title: `Physical: ${done}/${total} done`,
+          category: 'Fitness',
+          color: done === total ? 'sage' : 'amber',
+          meta: items.length > 0 ? items.join(' · ') : 'No ticks saved yet',
+          editable: false,
+        });
+      }
+
+      // 10. Mental Growth daily checks
+      const mentalCheckByDate = new Map(mentalChecks.map((r) => [r.checkDate, r]));
+      for (const mc of mentalChecks) {
+        const isSun = getDayOfWeekUtc(mc.checkDate) === 0;
+        const total = isSun ? 7 : 6;
+        const done =
+          (mc.moodDone ? 1 : 0) +
+          (mc.meditationDone ? 1 : 0) +
+          (mc.readingDone ? 1 : 0) +
+          (mc.speakingDone ? 1 : 0) +
+          (mc.screenFreeDone ? 1 : 0) +
+          (mc.screenLimitKept ? 1 : 0) +
+          (isSun && mc.reflectionDone ? 1 : 0);
+        pushEvent({
+          id: `mental:${mc.checkDate}`,
+          source: 'mental_check',
+          date: mc.checkDate,
+          time: null,
+          title: `Mental: ${done}/${total} done`,
+          category: 'Mental',
+          color: done === total ? 'sage' : 'lavender',
+          meta: done > 0 ? 'Self-reflection ticks saved' : 'No ticks saved yet',
+          editable: false,
+        });
+      }
+
+      // 11. College & Semester daily checks + study sessions
+      const collegeCheckByDate = new Map(collegeChecks.map((r) => [r.checkDate, r]));
+      for (const cc of collegeChecks) {
+        const done =
+          (cc.studiedDone ? 1 : 0) +
+          (cc.lecturesDone ? 1 : 0) +
+          (cc.revisionDone ? 1 : 0) +
+          (cc.assignmentDone ? 1 : 0);
+        const items = [
+          cc.studiedDone ? 'Studied' : null,
+          cc.lecturesDone ? 'Lectures' : null,
+          cc.revisionDone ? 'Revised' : null,
+          cc.assignmentDone ? 'Assignment' : null,
+        ].filter(Boolean);
+        pushEvent({
+          id: `college:${cc.checkDate}`,
+          source: 'college_check',
+          date: cc.checkDate,
+          time: null,
+          title: `College: ${done}/4 done`,
+          category: 'Academic',
+          color: done === 4 ? 'sage' : 'skysoft',
+          meta: items.length > 0 ? items.join(' · ') : 'No ticks saved yet',
+          editable: false,
+        });
+      }
+      for (const ss of studySessions) {
+        pushEvent({
+          id: `study:${ss.id}`,
+          source: 'study_session',
+          date: ss.date,
+          time: null,
+          title: `Study Session: ${ss.durationMins} min`,
+          category: 'Academic',
+          color: 'skysoft',
+          meta: ss.notes || ss.mode || 'Study log',
+          editable: false,
+        });
+      }
+
+      // 12. Daily Check-in status markers (Rest Day / Closed Day)
+      for (const ci of checkIns) {
+        if (!ci.isRestDay && ci.status !== 'CLOSED') continue;
+        pushEvent({
+          id: `checkin:${ci.date}`,
+          source: 'check_in',
+          date: ci.date,
+          time: null,
+          title: ci.isRestDay && ci.status === 'CLOSED'
+            ? 'Rest Day · Closed'
+            : ci.isRestDay
+            ? 'Rest / Recovery Day'
+            : 'Day Closed',
+          category: 'Personal',
+          color: ci.isRestDay ? 'lavender' : 'sage',
+          meta: ci.status === 'CLOSED' ? 'Locked in history' : 'Fitness excused',
+          editable: false,
+        });
+      }
+
+      // Daily habit + combined pillar completion summary per day
       const logsByDate = new Map();
       for (const l of habitLogs) {
         if (!logsByDate.has(l.date)) logsByDate.set(l.date, new Map());
@@ -259,9 +398,49 @@ export function createCalendarRouter({ prisma, requireAuth }) {
           checkIn: ci,
           isoDate,
         });
+
+        // Fallback to combined pillar tick % when no legacy habits are counted on that date
+        let completionPct = sum.completionPct;
+        const pc = physicalCheckByDate.get(isoDate);
+        const mc = mentalCheckByDate.get(isoDate);
+        const cc = collegeCheckByDate.get(isoDate);
+        if (pc || mc || cc) {
+          const dow = getDayOfWeekUtc(isoDate);
+          const isRest = Boolean(planByDow.get(dow)?.isRestDay);
+          const isSun = dow === 0;
+          let pDone = 0;
+          let pTot = 0;
+          if (pc) {
+            pTot += isRest ? 2 : 3;
+            pDone += (isRest ? 0 : pc.workoutDone ? 1 : 0) + (pc.proteinDone ? 1 : 0) + (pc.waterDone ? 1 : 0);
+          }
+          if (mc) {
+            pTot += isSun ? 7 : 6;
+            pDone +=
+              (mc.moodDone ? 1 : 0) +
+              (mc.meditationDone ? 1 : 0) +
+              (mc.readingDone ? 1 : 0) +
+              (mc.speakingDone ? 1 : 0) +
+              (mc.screenFreeDone ? 1 : 0) +
+              (mc.screenLimitKept ? 1 : 0) +
+              (isSun && mc.reflectionDone ? 1 : 0);
+          }
+          if (cc) {
+            pTot += 4;
+            pDone +=
+              (cc.studiedDone ? 1 : 0) +
+              (cc.lecturesDone ? 1 : 0) +
+              (cc.revisionDone ? 1 : 0) +
+              (cc.assignmentDone ? 1 : 0);
+          }
+          if (pTot > 0 && completionPct === null) {
+            completionPct = Math.round((pDone / pTot) * 100);
+          }
+        }
+
         return {
           date: isoDate,
-          completionPct: sum.completionPct,
+          completionPct,
           completedCount: sum.completedCount,
           countedTotal: sum.countedTotal,
           isRestDay: sum.isRestDay,

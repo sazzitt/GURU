@@ -14,6 +14,7 @@ import { PageHeader } from '../components/layout/PageHeader.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
+import { CheckboxRow } from '../components/ui/CheckboxRow.jsx';
 import { ProgressBar } from '../components/ui/ProgressBar.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 import { mentalApi } from '../lib/growthApi.js';
@@ -37,7 +38,336 @@ const TABS = [
   { id: 'reflection', label: 'Weekly Reflection' },
 ];
 
+function formatReadableKolkataDate(isoDate) {
+  if (!isoDate) return '';
+  const dt = new Date(`${isoDate}T12:00:00Z`);
+  return dt.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  });
+}
+
+function isPositiveWholeNumber(raw) {
+  const str = String(raw ?? '').trim();
+  if (!/^\d+$/.test(str)) return false;
+  const n = Number(str);
+  return Number.isSafeInteger(n) && n > 0;
+}
+
 export function MentalGrowthPage() {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [editingGoals, setEditingGoals] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const [stateData, setStateData] = useState(null);
+
+  // Setup goal inputs
+  const [screenLimitMin, setScreenLimitMin] = useState('150');
+  const [readingTargetMin, setReadingTargetMin] = useState('20');
+  const [meditationTargetMin, setMeditationTargetMin] = useState('10');
+  const [speakingTargetMin, setSpeakingTargetMin] = useState('15');
+
+  // Today checklist states
+  const [moodDone, setMoodDone] = useState(false);
+  const [meditationDone, setMeditationDone] = useState(false);
+  const [readingDone, setReadingDone] = useState(false);
+  const [speakingDone, setSpeakingDone] = useState(false);
+  const [screenFreeDone, setScreenFreeDone] = useState(false);
+  const [screenLimitKept, setScreenLimitKept] = useState(false);
+  const [reflectionDone, setReflectionDone] = useState(false);
+
+  const applyServerState = useCallback((data) => {
+    setStateData(data);
+    if (data.goals) {
+      setScreenLimitMin(String(data.goals.screen_limit_min ?? 150));
+      setReadingTargetMin(String(data.goals.reading_target_min ?? 20));
+      setMeditationTargetMin(String(data.goals.meditation_target_min ?? 10));
+      setSpeakingTargetMin(String(data.goals.speaking_target_min ?? 15));
+    }
+    if (data.today_checks) {
+      setMoodDone(Boolean(data.today_checks.mood_done));
+      setMeditationDone(Boolean(data.today_checks.meditation_done));
+      setReadingDone(Boolean(data.today_checks.reading_done));
+      setSpeakingDone(Boolean(data.today_checks.speaking_done));
+      setScreenFreeDone(Boolean(data.today_checks.screen_free_done));
+      setScreenLimitKept(Boolean(data.today_checks.screen_limit_kept));
+      setReflectionDone(Boolean(data.today_checks.reflection_done));
+    }
+  }, []);
+
+  const loadState = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await mentalApi.getState();
+      applyServerState(data);
+    } catch (err) {
+      setError(err.message || 'Could not load Mental Growth state.');
+    } finally {
+      setLoading(false);
+    }
+  }, [applyServerState]);
+
+  useEffect(() => {
+    loadState();
+  }, [loadState]);
+
+  const handleSaveGoals = async (e) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+
+    if (!isPositiveWholeNumber(screenLimitMin)) {
+      setError('Daily screen-time limit must be a positive whole number.');
+      return;
+    }
+    if (!isPositiveWholeNumber(readingTargetMin)) {
+      setError('Reading minutes per day must be a positive whole number.');
+      return;
+    }
+    if (!isPositiveWholeNumber(meditationTargetMin)) {
+      setError('Meditation minutes per day must be a positive whole number.');
+      return;
+    }
+    if (!isPositiveWholeNumber(speakingTargetMin)) {
+      setError('English speaking practice minutes per day must be a positive whole number.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const updated = await mentalApi.saveSetup({
+        screen_limit_min: Number(screenLimitMin),
+        reading_target_min: Number(readingTargetMin),
+        meditation_target_min: Number(meditationTargetMin),
+        speaking_target_min: Number(speakingTargetMin),
+      });
+      applyServerState(updated);
+      setEditingGoals(false);
+    } catch (err) {
+      setError(err.message || 'Could not save your goals.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveToday = async (e) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    setSaving(true);
+    try {
+      const updated = await mentalApi.saveToday({
+        mood_done: moodDone,
+        meditation_done: meditationDone,
+        reading_done: readingDone,
+        speaking_done: speakingDone,
+        screen_free_done: screenFreeDone,
+        screen_limit_kept: screenLimitKept,
+        reflection_done: reflectionDone,
+      });
+      applyServerState(updated);
+      setNotice('Saved for today.');
+      setTimeout(() => setNotice(''), 3000);
+    } catch (err) {
+      setError(err.message || 'Could not save today’s checklist.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const showSetup = !stateData?.setup_complete || editingGoals;
+  const todayInfo = stateData?.today;
+  const isSunday = Boolean(todayInfo?.is_sunday);
+  const goals = stateData?.goals || {
+    screen_limit_min: 150,
+    reading_target_min: 20,
+    meditation_target_min: 10,
+    speaking_target_min: 15,
+  };
+  const streak = stateData?.streak ?? 0;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Pillar 02 · Clarity, Practice & Reflection"
+        title="Mental Growth"
+        description="A simple self-reflection checklist for daily clarity and practice (self-reflection tool, not a clinical tool)."
+        badge={<Badge variant="lavender">MySQL Connected</Badge>}
+      />
+
+      {loading ? (
+        <Card className="flex items-center justify-center py-16 text-sm text-white/70">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#C4B5FF]" /> Loading Mental Growth…
+        </Card>
+      ) : showSetup ? (
+        <Card>
+          <SectionHeader
+            title="Set Up Your Goals"
+            subtitle="Choose simple daily targets for self-reflection — not a clinical tool."
+          />
+
+          <form onSubmit={handleSaveGoals} className="space-y-4">
+            <label className="block space-y-1.5 text-xs font-semibold text-white/88">
+              <span>Daily screen-time limit (minutes)</span>
+              <input
+                type="number"
+                step="1"
+                min="1"
+                value={screenLimitMin}
+                onChange={(e) => setScreenLimitMin(e.target.value)}
+                className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm tabular-nums"
+              />
+            </label>
+
+            <label className="block space-y-1.5 text-xs font-semibold text-white/88">
+              <span>Reading (minutes per day)</span>
+              <input
+                type="number"
+                step="1"
+                min="1"
+                value={readingTargetMin}
+                onChange={(e) => setReadingTargetMin(e.target.value)}
+                className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm tabular-nums"
+              />
+            </label>
+
+            <label className="block space-y-1.5 text-xs font-semibold text-white/88">
+              <span>Meditation (minutes per day)</span>
+              <input
+                type="number"
+                step="1"
+                min="1"
+                value={meditationTargetMin}
+                onChange={(e) => setMeditationTargetMin(e.target.value)}
+                className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm tabular-nums"
+              />
+            </label>
+
+            <label className="block space-y-1.5 text-xs font-semibold text-white/88">
+              <span>English speaking practice (minutes per day)</span>
+              <input
+                type="number"
+                step="1"
+                min="1"
+                value={speakingTargetMin}
+                onChange={(e) => setSpeakingTargetMin(e.target.value)}
+                className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm tabular-nums"
+              />
+            </label>
+
+            {error && (
+              <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 px-4 py-2.5 text-xs font-medium text-[#FFA3A3]">
+                {error}
+              </div>
+            )}
+
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Saving…' : 'Save My Goals'}
+            </Button>
+          </form>
+        </Card>
+      ) : (
+        <Card>
+          <SectionHeader
+            title="Today"
+            subtitle={
+              todayInfo
+                ? `${todayInfo.day_name} · ${formatReadableKolkataDate(todayInfo.date)}`
+                : ''
+            }
+            right={
+              <button
+                type="button"
+                onClick={() => {
+                  setError('');
+                  setNotice('');
+                  setEditingGoals(true);
+                }}
+                className="text-xs font-semibold text-[#8CF5B2] hover:underline cursor-pointer"
+              >
+                Edit goals
+              </button>
+            }
+          />
+
+          <form onSubmit={handleSaveToday} className="space-y-4">
+            <div className="space-y-2.5">
+              <CheckboxRow
+                checked={moodDone}
+                onToggle={() => setMoodDone((prev) => !prev)}
+                label="Checked in with my mood"
+              />
+              <CheckboxRow
+                checked={meditationDone}
+                onToggle={() => setMeditationDone((prev) => !prev)}
+                label={`Meditated — ${goals.meditation_target_min} min`}
+              />
+              <CheckboxRow
+                checked={readingDone}
+                onToggle={() => setReadingDone((prev) => !prev)}
+                label={`Read — ${goals.reading_target_min} min`}
+              />
+              <CheckboxRow
+                checked={speakingDone}
+                onToggle={() => setSpeakingDone((prev) => !prev)}
+                label={`English speaking practice — ${goals.speaking_target_min} min`}
+              />
+              <CheckboxRow
+                checked={screenFreeDone}
+                onToggle={() => setScreenFreeDone((prev) => !prev)}
+                label="Kept screen-free wind-down"
+              />
+              <CheckboxRow
+                checked={screenLimitKept}
+                onToggle={() => setScreenLimitKept((prev) => !prev)}
+                label={`Stayed under screen-time limit (${goals.screen_limit_min} min)`}
+              />
+              {isSunday && (
+                <CheckboxRow
+                  checked={reflectionDone}
+                  onToggle={() => setReflectionDone((prev) => !prev)}
+                  label="Weekly reflection written"
+                />
+              )}
+            </div>
+
+            {error && (
+              <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 px-4 py-2.5 text-xs font-medium text-[#FFA3A3]">
+                {error}
+              </div>
+            )}
+
+            {notice && (
+              <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#289652]/24 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#8CF5B2]">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>{notice}</span>
+              </div>
+            )}
+
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Saving…' : 'Save Today'}
+            </Button>
+
+            <p className="text-xs text-white/76">
+              Streak: {streak} {streak === 1 ? 'day' : 'days'}
+            </p>
+            <p className="text-xs text-white/65">
+              Self-reflection tool only — not a clinical tool.
+            </p>
+          </form>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+// Preserved legacy 5-tab view (intentionally not rendered in the simplified two-state flow)
+export function LegacyMentalGrowthTabs() {
   const today = getLocalTodayIso('Asia/Kolkata');
   const currentWeek = getIsoWeekKeyClient(today);
 

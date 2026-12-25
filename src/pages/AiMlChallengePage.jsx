@@ -138,7 +138,7 @@ export function AiMlChallengePage() {
                 value={pauseReason}
                 onChange={(e) => setPauseReason(e.target.value)}
                 placeholder="Pause reason"
-                className="hidden rounded-xl border border-white/44 bg-white/14 px-3 py-1.5 text-xs sm:block"
+                className="hidden rounded-xl border border-white/34 bg-white/7 px-3 py-1.5 text-xs sm:block"
               />
               <Button
                 variant="secondary"
@@ -156,13 +156,13 @@ export function AiMlChallengePage() {
       />
 
       {error && (
-        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/42 backdrop-blur-md px-4 py-2.5 text-xs font-medium text-[#6D1B1B]">
+        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/22 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#6D1B1B]">
           {error}
         </div>
       )}
 
       {isPaused && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-white/46 bg-[#FDF6EB]/32 backdrop-blur-md px-4 py-3 text-xs text-[#603507]">
+        <div className="flex items-center gap-2.5 rounded-xl border border-white/46 bg-[#FDF6EB]/16 backdrop-blur-sm px-4 py-3 text-xs text-[#603507]">
           <Pause className="h-4 w-4 shrink-0" />
           <span>
             Challenge is paused ({challenge.pauseReason || 'Exam break'}). Historical progress is preserved and missed-day counters are frozen.
@@ -192,7 +192,7 @@ export function AiMlChallengePage() {
           <ProgressRing
             value={metrics?.taskCompletionPct ?? 0}
             color="#467FC0"
-            trackColor="rgba(208, 234, 255, 0.24)"
+            trackColor="rgba(208, 234, 255, 0.13)"
             size={120}
             sublabel="Completed"
           />
@@ -226,8 +226,8 @@ export function AiMlChallengePage() {
             onClick={() => setFilterPhase(tab.id)}
             className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               filterPhase === tab.id
-                ? 'border-[#467FC0]/58 bg-[#E6F2FE]/32 text-[#163D6B] backdrop-blur-md'
-                : 'border-white/42 bg-white/14 text-[#1A261F] backdrop-blur-md hover:bg-white/28'
+                ? 'border-[#467FC0]/50 bg-[#E6F2FE]/16 text-[#113259] backdrop-blur-sm'
+                : 'border-white/32 bg-white/7 text-[#131F18] backdrop-blur-sm hover:bg-white/18'
             }`}
           >
             {tab.label}
@@ -256,12 +256,12 @@ export function AiMlChallengePage() {
                       onClick={() => selectDay(d)}
                       className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                         active
-                          ? 'border-[#467FC0]/58 bg-[#E6F2FE]/28 backdrop-blur-md'
+                          ? 'border-[#467FC0]/50 bg-[#E6F2FE]/14 backdrop-blur-sm'
                           : d.completed
-                          ? 'border-white/44 bg-[#E5F7EC]/24 backdrop-blur-md'
+                          ? 'border-white/34 bg-[#E5F7EC]/12 backdrop-blur-sm'
                           : missed
-                          ? 'border-white/44 bg-[#FDF6EB]/28 backdrop-blur-md'
-                          : 'border-white/38 bg-white/12 backdrop-blur-md hover:bg-white/24'
+                          ? 'border-white/34 bg-[#FDF6EB]/14 backdrop-blur-sm'
+                          : 'border-white/28 bg-white/6 backdrop-blur-sm hover:bg-white/14'
                       }`}
                     >
                       <div className="min-w-0">
@@ -332,8 +332,8 @@ export function AiMlChallengePage() {
                   }}
                   className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition-colors cursor-pointer ${
                     task.completed
-                      ? 'border-white/44 bg-[#E5F7EC]/22 text-[#324D3F] line-through'
-                      : 'border-white/38 bg-white/12 text-[#0E1812]'
+                      ? 'border-white/34 bg-[#E5F7EC]/12 text-[#1F3A2C] line-through'
+                      : 'border-white/28 bg-white/6 text-[#0B150F]'
                   }`}
                 >
                   <span
@@ -379,14 +379,14 @@ export function AiMlChallengePage() {
                   placeholder="Link title"
                   value={newResource.label}
                   onChange={(e) => setNewResource((p) => ({ ...p, label: e.target.value }))}
-                  className="rounded-lg border border-white/44 bg-white/14 px-2.5 py-1.5 text-xs"
+                  className="rounded-lg border border-white/34 bg-white/7 px-2.5 py-1.5 text-xs"
                 />
                 <input
                   type="url"
                   placeholder="https://..."
                   value={newResource.url}
                   onChange={(e) => setNewResource((p) => ({ ...p, url: e.target.value }))}
-                  className="flex-1 rounded-lg border border-white/44 bg-white/14 px-2.5 py-1.5 text-xs"
+                  className="flex-1 rounded-lg border border-white/34 bg-white/7 px-2.5 py-1.5 text-xs"
                 />
                 <Button size="sm" variant="secondary" type="submit">
                   <Plus className="h-3.5 w-3.5" /> Add
@@ -404,7 +404,7 @@ export function AiMlChallengePage() {
                   max={600}
                   value={dayMins}
                   onChange={(e) => setDayMins(e.target.value)}
-                  className="w-20 rounded-lg border border-white/44 bg-white/14 px-2.5 py-1 text-xs tabular-nums"
+                  className="w-20 rounded-lg border border-white/34 bg-white/7 px-2.5 py-1 text-xs tabular-nums"
                 />
               </div>
               <textarea
@@ -412,7 +412,7 @@ export function AiMlChallengePage() {
                 value={dayNotes}
                 onChange={(e) => setDayNotes(e.target.value)}
                 placeholder="Write code takeaways, edge cases, or summary notes..."
-                className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
               />
               <Button
                 size="sm"
@@ -444,7 +444,7 @@ export function AiMlChallengePage() {
                 setSelectedDayNum(m.dayNumber);
               }}
               className={`flex items-center justify-between gap-2 rounded-xl border p-3 text-left text-xs cursor-pointer ${
-                m.completed ? 'border-white/46 bg-[#E5F7EC]/24 backdrop-blur-md' : 'border-white/38 bg-white/12 backdrop-blur-md'
+                m.completed ? 'border-white/36 bg-[#E5F7EC]/12 backdrop-blur-sm' : 'border-white/28 bg-white/6 backdrop-blur-sm'
               }`}
             >
               <div>

@@ -3,7 +3,7 @@ export function ProgressRing({
   size = 112,
   strokeWidth = 9,
   color = '#2FA858',
-  trackColor = 'rgba(255, 255, 255, 0.36)',
+  trackColor = 'rgba(255, 255, 255, 0.22)',
   label,
   sublabel,
 }) {

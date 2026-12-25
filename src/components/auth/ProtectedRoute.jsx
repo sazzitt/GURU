@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { NatureBackground } from '../layout/NatureBackground.jsx';
 
 export function ProtectedRoute() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -9,7 +10,7 @@ export function ProtectedRoute() {
   if (isLoading) {
     return (
       <div className="relative flex min-h-screen flex-col items-center justify-center px-4">
-        <div className="glass-backdrop" aria-hidden="true" />
+        <NatureBackground />
         <div className="card-surface relative z-10 flex flex-col items-center rounded-[28px] px-10 py-8">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#36B260] to-[#27894A] text-white shadow-md animate-pulse">
             <Sparkles className="h-5 w-5" />

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/Button.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
+import { NatureBackground } from '../components/layout/NatureBackground.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const HIGHLIGHTS = [
@@ -74,7 +75,7 @@ export function LoginPage() {
 
   return (
     <div className="relative min-h-screen lg:grid lg:grid-cols-12">
-      <div className="glass-backdrop" aria-hidden="true" />
+      <NatureBackground />
       {/* Left Frosted Glass Brand Panel */}
       <div className="relative z-10 hidden flex-col justify-between p-8 lg:col-span-6 lg:flex lg:p-10">
         <div className="card-surface flex h-full flex-col justify-between rounded-[32px] p-10">

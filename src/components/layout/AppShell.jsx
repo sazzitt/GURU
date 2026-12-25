@@ -2,12 +2,13 @@ import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar.jsx';
 import { MobileBottomNav, MobileTopBar } from './MobileNav.jsx';
 import { ReminderNotifier } from '../reminders/ReminderNotifier.jsx';
+import { NatureBackground } from './NatureBackground.jsx';
 
 export function AppShell() {
   return (
     <div className="relative min-h-screen text-[#16201B] lg:flex">
-      {/* Ambient frosted glass environment backdrop */}
-      <div className="glass-backdrop" aria-hidden="true" />
+      {/* Looping nature video backdrop behind frosted glass */}
+      <NatureBackground />
       <ReminderNotifier />
       <div className="relative z-10 flex min-h-screen w-full lg:flex">
         <Sidebar />

@@ -34,7 +34,7 @@ function ToggleRow({ title, description, checked, onChange }) {
         className={`relative h-6 w-11 shrink-0 rounded-full border border-white/60 transition-all cursor-pointer ${
           checked
             ? 'bg-gradient-to-r from-[#36B260] to-[#27894A] shadow-[0_0_12px_rgba(52,178,96,0.45)]'
-            : 'bg-white/50 backdrop-blur-md'
+            : 'bg-white/22 backdrop-blur-md'
         }`}
       >
         <span
@@ -158,14 +158,14 @@ export function SettingsPage() {
       />
 
       {saveMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#DCEFE4] bg-[#EFF8F3] px-4 py-2.5 text-xs font-medium text-[#265D42]">
+        <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#E5F7EC]/28 backdrop-blur-md px-4 py-2.5 text-xs font-medium text-[#0F4222]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{saveMessage}</span>
         </div>
       )}
 
       {errorMessage && (
-        <div className="rounded-xl border border-[#F3DADA] bg-[#FCF1F1] px-4 py-2.5 text-xs font-medium text-[#9A3A3A]">
+        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/42 backdrop-blur-md px-4 py-2.5 text-xs font-medium text-[#6D1B1B]">
           {errorMessage}
         </div>
       )}
@@ -202,7 +202,7 @@ export function SettingsPage() {
                   type="text"
                   value={profileForm.fullName}
                   onChange={(e) => setProfileForm((p) => ({ ...p, fullName: e.target.value }))}
-                  className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-sm text-[#18211C] focus:border-[#3D8E66] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none"
                 />
               </div>
               <div>
@@ -211,7 +211,7 @@ export function SettingsPage() {
                   type="text"
                   value={profileForm.timezone}
                   onChange={(e) => setProfileForm((p) => ({ ...p, timezone: e.target.value }))}
-                  className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-sm text-[#18211C] focus:border-[#3D8E66] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -220,7 +220,7 @@ export function SettingsPage() {
                   type="text"
                   value={profileForm.role}
                   onChange={(e) => setProfileForm((p) => ({ ...p, role: e.target.value }))}
-                  className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-sm text-[#18211C] focus:border-[#3D8E66] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -230,7 +230,7 @@ export function SettingsPage() {
                   value={profileForm.vision}
                   onChange={(e) => setProfileForm((p) => ({ ...p, vision: e.target.value }))}
                   placeholder="Write your core 2027 direction…"
-                  className="w-full resize-none rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-sm text-[#18211C] focus:border-[#3D8E66] focus:bg-white focus:outline-none"
+                  className="w-full resize-none rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none"
                 />
               </div>
             </div>

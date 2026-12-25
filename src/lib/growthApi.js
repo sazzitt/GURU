@@ -3,6 +3,11 @@ import { apiRequest, ApiError } from './api.js';
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 
 export const physicalApi = {
+  // Simple two-state setup & today checklist
+  getState: () => apiRequest('/physical/state'),
+  saveSetup: (payload) => apiRequest('/physical/setup', { method: 'POST', body: payload }),
+  saveToday: (payload) => apiRequest('/physical/today', { method: 'POST', body: payload }),
+
   // Weekly planner
   getPlans: () => apiRequest('/physical/plans'),
   savePlan: (dayOfWeek, payload) =>
@@ -74,6 +79,11 @@ export const physicalApi = {
 };
 
 export const mentalApi = {
+  // Simple two-state setup & today checklist
+  getState: () => apiRequest('/mental/state'),
+  saveSetup: (payload) => apiRequest('/mental/setup', { method: 'POST', body: payload }),
+  saveToday: (payload) => apiRequest('/mental/today', { method: 'POST', body: payload }),
+
   // Mood
   getMoods: () => apiRequest('/mental/moods'),
   saveMood: (date, payload) =>

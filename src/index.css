@@ -334,6 +334,92 @@ textarea:focus {
   font-weight: 600 !important;
 }
 
+/* =====================================================================
+ * "QUIET PRECISION" — Apple / Rolex / Linear optical motion tokens
+ * Single-take weighted inertia, zero flashy gimmicks.
+ * ===================================================================== */
+
+@keyframes qpHeroSettle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes qpHeroMedia {
+  0% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@keyframes qpAuthSettle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.978);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes qpFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes qpGlassSheen {
+  0% { transform: translate3d(-130%, 0, 0) skewX(-20deg); opacity: 0; }
+  22% { opacity: 0.55; }
+  80% { opacity: 0.35; }
+  100% { transform: translate3d(260%, 0, 0) skewX(-20deg); opacity: 0; }
+}
+
+.qp-hero-settle {
+  animation: qpHeroSettle 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.qp-hero-media {
+  animation: qpHeroMedia 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.qp-auth-settle {
+  animation: qpAuthSettle 0.95s cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
+}
+
+.qp-fade-up {
+  animation: qpFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both;
+}
+
+.qp-glass-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 50%,
+    transparent 100%
+  );
+  animation: qpGlassSheen 1.25s cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .glass-backdrop::before,
   .glass-backdrop::after {
@@ -341,5 +427,18 @@ textarea:focus {
   }
   .card-surface-hover:hover {
     transform: none;
+  }
+  .qp-hero-settle,
+  .qp-hero-media,
+  .qp-auth-settle,
+  .qp-fade-up,
+  .qp-glass-sheen::after {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .qp-glass-sheen::after {
+    display: none;
   }
 }

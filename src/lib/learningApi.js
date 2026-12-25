@@ -1,6 +1,11 @@
 import { apiRequest } from './api.js';
 
 export const collegeApi = {
+  // Simple two-state setup & today checklist
+  getState: () => apiRequest('/college/state'),
+  saveSetup: (payload) => apiRequest('/college/setup', { method: 'POST', body: payload }),
+  saveToday: (payload) => apiRequest('/college/today', { method: 'POST', body: payload }),
+
   getOverview: () => apiRequest('/college/overview'),
 
   createSemester: (payload) => apiRequest('/college/semesters', { method: 'POST', body: payload }),

@@ -1,10 +1,10 @@
 import { Card } from './Card.jsx';
 
 const ACCENT_ICON_BG = {
-  sage: 'bg-[#E5F7EC]/80 text-[#1F7A41] border border-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
-  lavender: 'bg-[#F0EBFE]/80 text-[#5B42B0] border border-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
-  skysoft: 'bg-[#E6F2FE]/80 text-[#2A66AA] border border-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
-  neutral: 'bg-white/60 text-[#3D4E45] border border-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
+  sage: 'bg-[#E5F7EC]/30 text-[#0F4222] border border-white/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]',
+  lavender: 'bg-[#F0EBFE]/30 text-[#34216F] border border-white/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]',
+  skysoft: 'bg-[#E6F2FE]/30 text-[#163D6B] border border-white/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]',
+  neutral: 'bg-white/18 text-[#1A261F] border border-white/44 shadow-[inset_0_1px_0_rgba(255,255,255,0.50)]',
 };
 
 export function StatCard({

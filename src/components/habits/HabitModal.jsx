@@ -158,7 +158,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="e.g., 45 min strength training"
-              className="w-full rounded-xl border border-white/44 bg-white/14 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none focus:ring-2 focus:ring-[#34A85D]/18"
+              className="w-full rounded-xl border border-white/34 bg-white/7 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none focus:ring-2 focus:ring-[#34A85D]/18"
             />
           </div>
 
@@ -170,7 +170,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
               <select
                 value={category}
                 onChange={(e) => handleCategoryChange(e.target.value)}
-                className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none"
+                className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
               >
                 {HABIT_CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value}>
@@ -188,7 +188,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                 value={timeLabel}
                 onChange={(e) => setTimeLabel(e.target.value)}
                 placeholder="07:00 AM or Anytime"
-                className="w-full rounded-xl border border-white/44 bg-white/14 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none"
+                className="w-full rounded-xl border border-white/34 bg-white/7 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
               />
             </div>
           </div>
@@ -202,15 +202,15 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Short cue or target definition"
-              className="w-full rounded-xl border border-white/44 bg-white/14 px-3.5 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none"
+              className="w-full rounded-xl border border-white/34 bg-white/7 px-3.5 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
             />
           </div>
 
           {/* Schedule Builder */}
-          <div className="space-y-3 rounded-xl border border-white/42 bg-white/12 backdrop-blur-md p-4">
+          <div className="space-y-3 rounded-xl border border-white/32 bg-white/6 backdrop-blur-sm p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold text-[#3F4E46]">Schedule</p>
-              <div className="inline-flex rounded-lg border border-white/44 bg-white/14 p-0.5 backdrop-blur-md">
+              <div className="inline-flex rounded-lg border border-white/34 bg-white/7 p-0.5 backdrop-blur-md">
                 {['DAILY', 'WEEKLY', 'CUSTOM'].map((type) => (
                   <button
                     key={type}
@@ -218,7 +218,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                     onClick={() => setScheduleType(type)}
                     className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                       scheduleType === type
-                        ? 'bg-[#E5F7EC]/38 text-[#0F4222]'
+                        ? 'bg-[#E5F7EC]/20 text-[#0C381C]'
                         : 'text-[#607067] hover:text-[#18211C]'
                     }`}
                   >
@@ -241,8 +241,8 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                         onClick={() => toggleDay(day.value)}
                         className={`rounded-lg border py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                           active
-                            ? 'border-[#34A85D]/60 bg-[#E5F7EC]/34 text-[#0F4222]'
-                            : 'border-white/42 bg-white/14 text-[#1E2C24]'
+                            ? 'border-[#34A85D]/50 bg-[#E5F7EC]/18 text-[#0C381C]'
+                            : 'border-white/32 bg-white/7 text-[#16231B]'
                         }`}
                       >
                         {day.short}
@@ -261,8 +261,8 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                     onClick={() => setCustomMode('interval')}
                     className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                       customMode === 'interval'
-                        ? 'border-[#467FC0]/60 bg-[#E6F2FE]/34 text-[#163D6B]'
-                        : 'border-white/42 bg-white/14 text-[#1E2C24]'
+                        ? 'border-[#467FC0]/50 bg-[#E6F2FE]/18 text-[#113259]'
+                        : 'border-white/32 bg-white/7 text-[#16231B]'
                     }`}
                   >
                     Every N days
@@ -272,8 +272,8 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                     onClick={() => setCustomMode('days')}
                     className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                       customMode === 'days'
-                        ? 'border-[#467FC0]/60 bg-[#E6F2FE]/34 text-[#163D6B]'
-                        : 'border-white/42 bg-white/14 text-[#1E2C24]'
+                        ? 'border-[#467FC0]/50 bg-[#E6F2FE]/18 text-[#113259]'
+                        : 'border-white/32 bg-white/7 text-[#16231B]'
                     }`}
                   >
                     Specific days
@@ -289,7 +289,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                       max={90}
                       value={intervalDays}
                       onChange={(e) => setIntervalDays(e.target.value)}
-                      className="w-16 rounded-lg border border-white/44 bg-white/14 px-2.5 py-1.5 text-center font-semibold text-[#0E1812] tabular-nums"
+                      className="w-16 rounded-lg border border-white/34 bg-white/7 px-2.5 py-1.5 text-center font-semibold text-[#0E1812] tabular-nums"
                     />
                     <span>day(s) starting from start date</span>
                   </div>
@@ -304,8 +304,8 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                           onClick={() => toggleDay(day.value)}
                           className={`rounded-lg border py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                             active
-                              ? 'border-[#467FC0]/60 bg-[#E6F2FE]/34 text-[#163D6B]'
-                              : 'border-white/42 bg-white/14 text-[#1E2C24]'
+                              ? 'border-[#467FC0]/50 bg-[#E6F2FE]/18 text-[#113259]'
+                              : 'border-white/32 bg-white/7 text-[#16231B]'
                           }`}
                         >
                           {day.short}
@@ -326,7 +326,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full rounded-lg border border-white/44 bg-white/14 px-2.5 py-1.5 text-xs text-[#0E1812]"
+                  className="w-full rounded-lg border border-white/34 bg-white/7 px-2.5 py-1.5 text-xs text-[#0E1812]"
                 />
               </div>
               <label className="flex items-center gap-2 self-end pb-1.5 text-xs text-[#4E5D55] cursor-pointer">

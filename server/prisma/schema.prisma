@@ -22,11 +22,15 @@ model User {
   habits    Habit[]
   habitLogs HabitLog[]
   checkIns        DailyCheckIn[]
+  checkinProfile  CheckinProfile?
+  simpleCheckins  SimpleDailyCheckin[]
   auditLogs       AuditLog[]
   xpTransactions  XpTransaction[]
   achievements    UserAchievement[]
 
   workoutPlans    WorkoutPlan[]
+  physicalProfile PhysicalProfile?
+  dailyChecks     PhysicalDailyCheck[]
   workoutSessions WorkoutSession[]
   measurements    BodyMeasurement[]
   nutritionLogs   NutritionLog[]
@@ -35,6 +39,8 @@ model User {
   progressPhotos  ProgressPhoto[]
 
   moodLogs           MoodLog[]
+  mentalProfile      MentalProfile?
+  dailyMentalChecks  DailyMentalCheck[]
   meditationLogs     MeditationLog[]
   readingBooks       ReadingBook[]
   speakingLogs       SpeakingLog[]
@@ -43,6 +49,7 @@ model User {
   weeklyReflections  WeeklyReflection[]
 
   semesters          Semester[]
+  dailyCollegeChecks DailyCollegeCheck[]
   subjects           Subject[]
   attendanceRecords  AttendanceRecord[]
   studySessions      StudySession[]
@@ -179,6 +186,33 @@ model DailyCheckIn {
   @@map("daily_check_ins")
 }
 
+model CheckinProfile {
+  userId         String   @id @map("user_id")
+  sleepGoalHours Float    @default(7.0) @map("sleep_goal_hours")
+  setupComplete  Boolean  @default(false) @map("setup_complete")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("checkin_profile")
+}
+
+model SimpleDailyCheckin {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  checkinDate String   @map("checkin_date") @db.Char(10)
+  plannedDone Boolean  @default(false) @map("planned_done")
+  sleepDone   Boolean  @default(false) @map("sleep_done")
+  waterDone   Boolean  @default(false) @map("water_done")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, checkinDate])
+  @@index([userId, checkinDate])
+  @@map("daily_checkin")
+}
+
 model AuditLog {
   id         String   @id @default(cuid())
   userId     String   @map("user_id")
@@ -259,6 +293,36 @@ model WorkoutPlan {
 
   @@unique([userId, dayOfWeek])
   @@map("workout_plans")
+}
+
+model PhysicalProfile {
+  userId         String   @id @map("user_id")
+  heightCm       Float    @map("height_cm")
+  weightKg       Float    @map("weight_kg")
+  proteinTargetG Int      @default(120) @map("protein_target_g")
+  waterTargetL   Float    @default(3.0) @map("water_target_l")
+  setupComplete  Boolean  @default(false) @map("setup_complete")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("physical_profile")
+}
+
+model PhysicalDailyCheck {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  checkDate   String   @map("check_date") @db.Char(10)
+  workoutDone Boolean  @default(false) @map("workout_done")
+  proteinDone Boolean  @default(false) @map("protein_done")
+  waterDone   Boolean  @default(false) @map("water_done")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, checkDate])
+  @@index([userId, checkDate])
+  @@map("daily_check")
 }
 
 model WorkoutSession {
@@ -418,6 +482,40 @@ model MoodLog {
   @@map("mood_logs")
 }
 
+model MentalProfile {
+  userId              String   @id @map("user_id")
+  screenLimitMin      Int      @default(150) @map("screen_limit_min")
+  readingTargetMin    Int      @default(20) @map("reading_target_min")
+  meditationTargetMin Int      @default(10) @map("meditation_target_min")
+  speakingTargetMin   Int      @default(15) @map("speaking_target_min")
+  setupComplete       Boolean  @default(false) @map("setup_complete")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("mental_profile")
+}
+
+model DailyMentalCheck {
+  id              String   @id @default(cuid())
+  userId          String   @map("user_id")
+  checkDate       String   @map("check_date") @db.Char(10)
+  moodDone        Boolean  @default(false) @map("mood_done")
+  meditationDone  Boolean  @default(false) @map("meditation_done")
+  readingDone     Boolean  @default(false) @map("reading_done")
+  speakingDone    Boolean  @default(false) @map("speaking_done")
+  screenFreeDone  Boolean  @default(false) @map("screen_free_done")
+  screenLimitKept Boolean  @default(false) @map("screen_limit_kept")
+  reflectionDone  Boolean  @default(false) @map("reflection_done")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, checkDate])
+  @@index([userId, checkDate])
+  @@map("daily_mental_check")
+}
+
 model MeditationLog {
   id           String   @id @default(cuid())
   userId       String   @map("user_id")
@@ -534,21 +632,40 @@ model WeeklyReflection {
 // ===========================================================
 
 model Semester {
-  id        String    @id @default(cuid())
-  userId    String    @map("user_id")
-  name      String    @db.VarChar(120)
-  startDate String?   @map("start_date") @db.Char(10)
-  endDate   String?   @map("end_date") @db.Char(10)
-  targetGpa Float?    @map("target_gpa")
-  isActive  Boolean   @default(true) @map("is_active")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
+  id             String    @id @default(cuid())
+  userId         String    @map("user_id")
+  name           String    @db.VarChar(120)
+  startDate      String?   @map("start_date") @db.Char(10)
+  endDate        String?   @map("end_date") @db.Char(10)
+  targetGpa      Float?    @map("target_gpa")
+  dailyTargetMin Int       @default(60) @map("daily_target_min")
+  setupComplete  Boolean   @default(false) @map("setup_complete")
+  isActive       Boolean   @default(true) @map("is_active")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   subjects Subject[]
 
   @@index([userId, isActive])
   @@map("semesters")
+}
+
+model DailyCollegeCheck {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  checkDate      String   @map("check_date") @db.Char(10)
+  studiedDone    Boolean  @default(false) @map("studied_done")
+  lecturesDone   Boolean  @default(false) @map("lectures_done")
+  revisionDone   Boolean  @default(false) @map("revision_done")
+  assignmentDone Boolean  @default(false) @map("assignment_done")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, checkDate])
+  @@index([userId, checkDate])
+  @@map("daily_college_check")
 }
 
 model Subject {

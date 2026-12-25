@@ -170,7 +170,7 @@ export function HackathonsPage() {
             className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
               filter === t.id
                 ? 'glass-pill-active'
-                : 'border-white/44 bg-white/16 text-[#1A261F] backdrop-blur-md hover:bg-white/32'
+                : 'border-white/34 bg-white/8 text-[#131F18] backdrop-blur-sm hover:bg-white/18'
             }`}
           >
             {t.label}
@@ -179,7 +179,7 @@ export function HackathonsPage() {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-[#F3DADA]/65 bg-[#FCF1F1]/45 backdrop-blur-md px-4 py-2.5 text-xs text-[#6D1B1B]">
+        <div className="rounded-2xl border border-[#F3DADA]/65 bg-[#FCF1F1]/22 backdrop-blur-sm px-4 py-2.5 text-xs text-[#6D1B1B]">
           {error}
         </div>
       )}
@@ -254,7 +254,7 @@ export function HackathonsPage() {
                           setModalOpen(true);
                         }}
                         title="Edit / Update Result"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/18 border border-white/46 backdrop-blur-md text-[#1E2C24] hover:bg-white/38 cursor-pointer"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/8 border border-white/34 backdrop-blur-sm text-[#1E2C24] hover:bg-white/38 cursor-pointer"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                       </button>
@@ -262,7 +262,7 @@ export function HackathonsPage() {
                         type="button"
                         onClick={() => handleDelete(h.id)}
                         title="Delete hackathon"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/18 border border-white/46 backdrop-blur-md text-[#7F1D1D] hover:bg-[#FCF1F1]/45 cursor-pointer"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/8 border border-white/34 backdrop-blur-sm text-[#7F1D1D] hover:bg-[#FCF1F1]/45 cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -274,10 +274,10 @@ export function HackathonsPage() {
                     <div
                       className={`glass-tile rounded-2xl p-3 text-xs ${
                         h.status === 'WON'
-                          ? 'bg-[#E2F7E9]/32 text-[#0F4222]'
+                          ? 'bg-[#E2F7E9]/16 text-[#0C381C]'
                           : h.status === 'FINALIST'
-                          ? 'bg-[#EFE9FE]/32 text-[#34216F]'
-                          : 'bg-[#FDECEC]/36 text-[#6D1B1B]'
+                          ? 'bg-[#EFE9FE]/16 text-[#2C1A62]'
+                          : 'bg-[#FDECEC]/18 text-[#5E1616]'
                       }`}
                     >
                       <div className="flex items-center gap-2 font-bold">
@@ -324,10 +324,10 @@ export function HackathonsPage() {
                           key={r.id}
                           className={`inline-flex items-center gap-1 rounded-full border border-white/70 px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-sm ${
                             r.status === 'CLEARED'
-                              ? 'bg-[#E2F7E9]/36 text-[#0F4222]'
+                              ? 'bg-[#E2F7E9]/18 text-[#0C381C]'
                               : r.status === 'OUT'
-                              ? 'bg-[#FDECEC]/40 text-[#6D1B1B]'
-                              : 'bg-white/18 text-[#1E2C24]'
+                              ? 'bg-[#FDECEC]/20 text-[#5E1616]'
+                              : 'bg-white/9 text-[#16231B]'
                           }`}
                         >
                           {r.status === 'CLEARED' && <CheckCircle2 className="h-3 w-3" />}

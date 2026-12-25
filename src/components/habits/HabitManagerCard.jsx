@@ -68,7 +68,7 @@ export function HabitManagerCard({
             className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer ${
               categoryFilter === 'ALL'
                 ? 'glass-pill-active font-semibold'
-                : 'border-white/65 bg-white/45 text-[#3D4E45] hover:bg-white/72 backdrop-blur-md'
+                : 'border-white/55 bg-white/26 text-[#25332B] hover:bg-white/48 backdrop-blur-md'
             }`}
           >
             All
@@ -81,7 +81,7 @@ export function HabitManagerCard({
               className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer ${
                 categoryFilter === cat.value
                   ? 'glass-pill-active font-semibold'
-                  : 'border-white/65 bg-white/45 text-[#3D4E45] hover:bg-white/72 backdrop-blur-md'
+                  : 'border-white/55 bg-white/26 text-[#25332B] hover:bg-white/48 backdrop-blur-md'
               }`}
             >
               {cat.label}
@@ -151,14 +151,14 @@ export function HabitManagerCard({
                 key={habit.id}
                 className={`group flex items-start gap-3 rounded-2xl border px-3.5 py-3 backdrop-blur-md transition-all ${
                   habit.isArchived
-                    ? 'border-white/50 bg-white/30 opacity-80'
+                    ? 'border-white/40 bg-white/18 opacity-75'
                     : habit.completed
-                    ? 'border-white/75 bg-[#E6F8ED]/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
+                    ? 'border-white/58 bg-[#E6F8ED]/38 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]'
                     : excused
-                    ? 'border-white/75 bg-[#F1ECFE]/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
+                    ? 'border-white/58 bg-[#F1ECFE]/38 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]'
                     : offSchedule
-                    ? 'border-white/50 bg-white/35'
-                    : 'border-white/62 bg-white/46 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] hover:border-white/85 hover:bg-white/66'
+                    ? 'border-white/40 bg-white/20'
+                    : 'border-white/48 bg-white/24 shadow-[inset_0_1px_0_rgba(255,255,255,0.58)] hover:border-white/75 hover:bg-white/42'
                 }`}
               >
                 <button

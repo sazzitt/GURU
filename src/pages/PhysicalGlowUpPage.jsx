@@ -18,6 +18,7 @@ import { PageHeader } from '../components/layout/PageHeader.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
+import { CheckboxRow } from '../components/ui/CheckboxRow.jsx';
 import { ProgressBar } from '../components/ui/ProgressBar.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 import { physicalApi } from '../lib/growthApi.js';
@@ -31,7 +32,400 @@ const TABS = [
   { id: 'photos', label: 'Photos & Compare' },
 ];
 
+const SIMPLE_WEEKDAYS = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+function createEmptyWeekPlan() {
+  return SIMPLE_WEEKDAYS.map((day_name, idx) => ({
+    day_of_week: idx,
+    day_name,
+    title: '',
+    is_rest: false,
+  }));
+}
+
+function formatReadableKolkataDate(isoDate) {
+  if (!isoDate) return '';
+  const dt = new Date(`${isoDate}T12:00:00Z`);
+  return dt.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  });
+}
+
 export function PhysicalGlowUpPage() {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [editingPlan, setEditingPlan] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const [stateData, setStateData] = useState(null);
+
+  // Setup form state
+  const [heightCm, setHeightCm] = useState('');
+  const [weightKg, setWeightKg] = useState('');
+  const [proteinTargetG, setProteinTargetG] = useState('120');
+  const [waterTargetL, setWaterTargetL] = useState('3');
+  const [weekPlan, setWeekPlan] = useState(createEmptyWeekPlan);
+
+  // Today checklist state
+  const [workoutDone, setWorkoutDone] = useState(false);
+  const [proteinDone, setProteinDone] = useState(false);
+  const [waterDone, setWaterDone] = useState(false);
+
+  const applyServerState = useCallback((data) => {
+    setStateData(data);
+    if (data.profile) {
+      setHeightCm(String(data.profile.height_cm ?? ''));
+      setWeightKg(String(data.profile.weight_kg ?? ''));
+      setProteinTargetG(String(data.profile.protein_target_g ?? 120));
+      setWaterTargetL(String(data.profile.water_target_l ?? 3));
+    }
+    if (Array.isArray(data.weekly_plan) && data.weekly_plan.length === 7) {
+      setWeekPlan(
+        data.weekly_plan.map((d) => ({
+          day_of_week: d.day_of_week,
+          day_name: d.day_name || SIMPLE_WEEKDAYS[d.day_of_week],
+          title: d.is_rest ? '' : d.title || '',
+          is_rest: Boolean(d.is_rest),
+        }))
+      );
+    }
+    if (data.today_checks) {
+      setWorkoutDone(Boolean(data.today_checks.workout_done));
+      setProteinDone(Boolean(data.today_checks.protein_done));
+      setWaterDone(Boolean(data.today_checks.water_done));
+    }
+  }, []);
+
+  const loadState = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await physicalApi.getState();
+      applyServerState(data);
+    } catch (err) {
+      setError(err.message || 'Could not load Physical Glow-up state.');
+    } finally {
+      setLoading(false);
+    }
+  }, [applyServerState]);
+
+  useEffect(() => {
+    loadState();
+  }, [loadState]);
+
+  const handleDayChange = (dayIndex, patch) => {
+    setWeekPlan((prev) =>
+      prev.map((row) =>
+        row.day_of_week === dayIndex ? { ...row, ...patch } : row
+      )
+    );
+  };
+
+  const handleSaveSetup = async (e) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+
+    const h = Number(heightCm);
+    const w = Number(weightKg);
+    const p = Number(proteinTargetG);
+    const wa = Number(waterTargetL);
+
+    if (!Number.isFinite(h) || h <= 0) {
+      setError('Height (cm) must be a positive number.');
+      return;
+    }
+    if (!Number.isFinite(w) || w <= 0) {
+      setError('Weight (kg) must be a positive number.');
+      return;
+    }
+    if (!Number.isFinite(p) || p <= 0) {
+      setError('Daily protein target (g) must be a positive number.');
+      return;
+    }
+    if (!Number.isFinite(wa) || wa <= 0) {
+      setError('Daily water target (L) must be a positive number.');
+      return;
+    }
+
+    for (const day of weekPlan) {
+      if (!day.is_rest && !day.title.trim()) {
+        setError(`Please enter a workout title for ${day.day_name} or tick Rest.`);
+        return;
+      }
+    }
+
+    setSaving(true);
+    try {
+      const updated = await physicalApi.saveSetup({
+        height_cm: h,
+        weight_kg: w,
+        protein_target_g: Math.round(p),
+        water_target_l: wa,
+        weekly_plan: weekPlan.map((d) => ({
+          day_of_week: d.day_of_week,
+          title: d.is_rest ? '' : d.title.trim(),
+          is_rest: d.is_rest,
+        })),
+      });
+      applyServerState(updated);
+      setEditingPlan(false);
+    } catch (err) {
+      setError(err.message || 'Could not save your plan.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveToday = async (e) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    setSaving(true);
+    try {
+      const updated = await physicalApi.saveToday({
+        workout_done: workoutDone,
+        protein_done: proteinDone,
+        water_done: waterDone,
+      });
+      applyServerState(updated);
+      setNotice('Saved for today.');
+      setTimeout(() => setNotice(''), 3000);
+    } catch (err) {
+      setError(err.message || 'Could not save today’s checklist.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const showSetup = !stateData?.setup_complete || editingPlan;
+  const todayInfo = stateData?.today;
+  const todayPlan =
+    stateData?.weekly_plan?.find((d) => d.day_of_week === todayInfo?.day_of_week) || null;
+  const savedProtein = stateData?.profile?.protein_target_g ?? 120;
+  const savedWater = stateData?.profile?.water_target_l ?? 3;
+  const streak = stateData?.streak ?? 0;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Pillar 01 · Body, Nutrition & Consistency"
+        title="Physical Glow-up"
+        description="Simple setup and daily checklist for your workouts, protein, and hydration (not medical advice)."
+        badge={<Badge variant="sage">MySQL Connected</Badge>}
+      />
+
+      {loading ? (
+        <Card className="flex items-center justify-center py-16 text-sm text-white/70">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#7CF0A6]" /> Loading Physical Glow-up…
+        </Card>
+      ) : showSetup ? (
+        <Card>
+          <SectionHeader
+            title="Set Up Your Plan"
+            subtitle="Enter your targets and 7-day exercise plan once (not medical advice)."
+          />
+
+          <form onSubmit={handleSaveSetup} className="space-y-5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="block space-y-1.5 text-xs font-semibold text-white/88">
+                <span>Height (cm)</span>
+                <input
+                  type="number"
+                  step="any"
+                  min="1"
+                  value={heightCm}
+                  onChange={(e) => setHeightCm(e.target.value)}
+                  placeholder="e.g., 175"
+                  className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm tabular-nums"
+                />
+              </label>
+
+              <label className="block space-y-1.5 text-xs font-semibold text-white/88">
+                <span>Weight (kg)</span>
+                <input
+                  type="number"
+                  step="any"
+                  min="1"
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(e.target.value)}
+                  placeholder="e.g., 70"
+                  className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm tabular-nums"
+                />
+              </label>
+
+              <label className="block space-y-1.5 text-xs font-semibold text-white/88">
+                <span>Daily protein target (g)</span>
+                <input
+                  type="number"
+                  step="any"
+                  min="1"
+                  value={proteinTargetG}
+                  onChange={(e) => setProteinTargetG(e.target.value)}
+                  className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm tabular-nums"
+                />
+              </label>
+
+              <label className="block space-y-1.5 text-xs font-semibold text-white/88">
+                <span>Daily water target (L)</span>
+                <input
+                  type="number"
+                  step="any"
+                  min="0.1"
+                  value={waterTargetL}
+                  onChange={(e) => setWaterTargetL(e.target.value)}
+                  className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm tabular-nums"
+                />
+              </label>
+            </div>
+
+            <div className="space-y-2.5">
+              <p className="text-xs font-semibold text-white/88">7-day exercise plan</p>
+              <div className="space-y-2">
+                {weekPlan.map((day) => (
+                  <div
+                    key={day.day_of_week}
+                    className="flex flex-col gap-2 rounded-xl border border-white/28 bg-white/10 backdrop-blur-sm p-3 sm:flex-row sm:items-center"
+                  >
+                    <span className="w-24 shrink-0 text-xs font-semibold text-white">
+                      {day.day_name}
+                    </span>
+                    <input
+                      type="text"
+                      disabled={day.is_rest}
+                      value={day.title}
+                      onChange={(e) =>
+                        handleDayChange(day.day_of_week, { title: e.target.value })
+                      }
+                      placeholder={
+                        day.is_rest
+                          ? 'Rest day'
+                          : 'e.g., Push: chest, shoulders, triceps'
+                      }
+                      className="flex-1 rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm disabled:opacity-50"
+                    />
+                    <label className="flex shrink-0 items-center gap-2 text-xs text-white/84 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={day.is_rest}
+                        onChange={(e) =>
+                          handleDayChange(day.day_of_week, {
+                            is_rest: e.target.checked,
+                            ...(e.target.checked ? { title: '' } : {}),
+                          })
+                        }
+                        className="accent-[#3D8E66]"
+                      />
+                      <span>Rest</span>
+                    </label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {error && (
+              <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 px-4 py-2.5 text-xs font-medium text-[#FFA3A3]">
+                {error}
+              </div>
+            )}
+
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Saving…' : 'Save My Plan'}
+            </Button>
+          </form>
+        </Card>
+      ) : (
+        <Card>
+          <SectionHeader
+            title="Today"
+            subtitle={
+              todayInfo
+                ? `${todayInfo.day_name} · ${formatReadableKolkataDate(todayInfo.date)}`
+                : ''
+            }
+            right={
+              <button
+                type="button"
+                onClick={() => {
+                  setError('');
+                  setNotice('');
+                  setEditingPlan(true);
+                }}
+                className="text-xs font-semibold text-[#8CF5B2] hover:underline cursor-pointer"
+              >
+                Edit plan
+              </button>
+            }
+          />
+
+          <form onSubmit={handleSaveToday} className="space-y-4">
+            <div className="space-y-2.5">
+              <CheckboxRow
+                checked={workoutDone}
+                onToggle={() => setWorkoutDone((prev) => !prev)}
+                label={
+                  todayPlan?.is_rest
+                    ? 'Rested well'
+                    : todayPlan?.title || "Today's workout"
+                }
+                sublabel={todayPlan?.is_rest ? 'Rest day' : undefined}
+              />
+              <CheckboxRow
+                checked={proteinDone}
+                onToggle={() => setProteinDone((prev) => !prev)}
+                label={`Hit protein target (${savedProtein} g)`}
+              />
+              <CheckboxRow
+                checked={waterDone}
+                onToggle={() => setWaterDone((prev) => !prev)}
+                label={`Hit water target (${savedWater} L)`}
+              />
+            </div>
+
+            {error && (
+              <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 px-4 py-2.5 text-xs font-medium text-[#FFA3A3]">
+                {error}
+              </div>
+            )}
+
+            {notice && (
+              <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#289652]/24 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#8CF5B2]">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>{notice}</span>
+              </div>
+            )}
+
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Saving…' : 'Save Today'}
+            </Button>
+
+            <p className="text-xs text-white/76">
+              Streak: {streak} {streak === 1 ? 'day' : 'days'}
+            </p>
+            <p className="text-xs text-white/65">
+              For personal tracking only (not medical advice).
+            </p>
+          </form>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+// Preserved legacy 5-tab view (intentionally not rendered in the simplified two-state flow)
+export function LegacyPhysicalGlowUpTabs() {
   const today = getLocalTodayIso('Asia/Kolkata');
   const currentMonth = today.slice(0, 7);
   const prevMonthDate = new Date(`${currentMonth}-01T00:00:00Z`);

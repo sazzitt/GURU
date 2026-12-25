@@ -38,6 +38,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useGamificationToast } from '../context/GamificationToastContext.jsx';
 import { habitsApi } from '../lib/habitsApi.js';
 import { gamificationApi } from '../lib/gamificationApi.js';
+import { dashboardApi } from '../lib/dashboardApi.js';
 import { analyticsApi, remindersApi } from '../lib/phase7Api.js';
 import { getLocalTodayIso } from '../lib/habitConstants.js';
 import { USER_PREVIEW } from '../data/mockData.js';
@@ -71,7 +72,359 @@ const QUICK_ICON_STYLES = {
   skysoft: 'bg-[#3C86CE]/26 border border-white/36 text-[#A6D8FF] backdrop-blur-sm',
 };
 
+const PILLAR_QUICK_LINKS = [
+  { to: '/physical', title: 'Physical Glow-up', desc: 'Workouts, protein & water', icon: Dumbbell, accent: 'sage' },
+  { to: '/mental', title: 'Mental Growth', desc: 'Mood, practice & reading', icon: Brain, accent: 'lavender' },
+  { to: '/college', title: 'College & Semester', desc: 'Study, lectures & exams', icon: GraduationCap, accent: 'lavender' },
+  { to: '/ai-ml', title: 'AI/ML 90-Day', desc: 'Structured daily ML track', icon: Cpu, accent: 'skysoft' },
+  { to: '/hackathons', title: 'Hackathons', desc: 'Deadlines, rounds & ranks', icon: Rocket, accent: 'sage' },
+  { to: '/calendar', title: 'Calendar', desc: 'All pillars in one view', icon: CalendarDays, accent: 'skysoft' },
+];
+
 export function DashboardPage() {
+  const { user } = useAuth();
+  const firstName = user?.fullName?.trim().split(/\s+/)[0] || USER_PREVIEW.firstName;
+
+  const [dashSummary, setDashSummary] = useState(null);
+  const [gamification, setGamification] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const [dRes, gRes] = await Promise.all([
+          dashboardApi.getSummary(),
+          gamificationApi.getOverview().catch(() => null),
+        ]);
+        if (!active) return;
+        setDashSummary(dRes);
+        if (gRes) setGamification(gRes);
+      } catch (err) {
+        if (!active) return;
+        setError(err.message || 'Could not load dashboard summary.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const now = new Date();
+  const greeting = getGreeting(now.getHours());
+  const formattedDate = now.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  });
+
+  const allSetupComplete = Boolean(dashSummary?.all_setup_complete);
+  const setupFlags = dashSummary?.setup || { physical: false, mental: false, college: false };
+  const pillars = dashSummary?.pillars;
+  const ringPct = dashSummary?.ring_pct ?? 0;
+
+  // Link to first pillar with unticked items, or Daily Check-in if all done
+  let nextCheckInTo = '/check-in';
+  if (pillars) {
+    if (pillars.physical.done < pillars.physical.total) nextCheckInTo = '/physical';
+    else if (pillars.mental.done < pillars.mental.total) nextCheckInTo = '/mental';
+    else if (pillars.college.done < pillars.college.total) nextCheckInTo = '/college';
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow={`${formattedDate} · IST`}
+        title={`${greeting}, ${firstName}`}
+        description="Your daily transformation overview across Physical Glow-up, Mental Growth, and College & Semester."
+        badge={<Badge variant="sage">Live Synced</Badge>}
+        actions={
+          <>
+            <Link
+              to="/check-in"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#34B861]/82 to-[#228246]/82 border border-[#9CF4BA]/48 backdrop-blur-md px-4 py-2 text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(30,130,68,0.52),inset_0_1px_0_rgba(255,255,255,0.36)] hover:from-[#3BC96B]/92 hover:to-[#27944F]/92"
+            >
+              <SunMedium className="h-4 w-4" /> Daily Check-in
+            </Link>
+            <Link
+              to="/analytics"
+              className="inline-flex items-center gap-2 rounded-full border border-white/38 bg-[#101E17]/38 backdrop-blur-md px-4 py-2 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:bg-white/22 hover:border-white/58"
+            >
+              Analytics
+            </Link>
+          </>
+        }
+      />
+
+      {error && (
+        <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 px-4 py-2.5 text-xs font-medium text-[#FFA3A3]">
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <Card className="flex items-center justify-center py-16 text-sm text-white/70">
+          Loading dashboard…
+        </Card>
+      ) : !allSetupComplete ? (
+        <Card tint="sage" className="space-y-4">
+          <SectionHeader
+            title="Get started"
+            subtitle="Set up these three areas once. After that you only tick things off each day."
+          />
+          <div className="space-y-2.5">
+            {[
+              {
+                key: 'physical',
+                done: setupFlags.physical,
+                to: '/physical',
+                label: 'Physical Glow-up — Height, weight, protein, water, 7-day plan',
+                icon: Dumbbell,
+                accent: 'sage',
+              },
+              {
+                key: 'mental',
+                done: setupFlags.mental,
+                to: '/mental',
+                label: 'Mental Growth — Daily goals',
+                icon: Brain,
+                accent: 'lavender',
+              },
+              {
+                key: 'college',
+                done: setupFlags.college,
+                to: '/college',
+                label: 'College & Semester — Semester and subjects',
+                icon: GraduationCap,
+                accent: 'lavender',
+              },
+            ].map(({ key, done, to, label, icon: Icon, accent }) => (
+              <Link
+                key={key}
+                to={to}
+                className="glass-tile group flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5 transition-all hover:bg-white/16 hover:-translate-y-0.5"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${QUICK_ICON_STYLES[accent]}`}>
+                    <Icon className="h-[17px] w-[17px]" />
+                  </div>
+                  <span className="text-sm font-medium text-white">{label}</span>
+                </div>
+                <Badge variant={done ? 'sage' : 'neutral'} className="shrink-0">
+                  {done ? 'Done' : 'Set up'}
+                </Badge>
+              </Link>
+            ))}
+          </div>
+        </Card>
+      ) : (
+        <>
+          {/* Top Hero Row */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <Card tint="sage" className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center lg:col-span-6">
+              <div className="min-w-0 flex-1 space-y-2.5">
+                <Badge variant="sage" dot>
+                  Today’s Completion
+                </Badge>
+                <div className="space-y-1 text-sm text-white/86">
+                  <p>
+                    <span className="font-semibold text-white">Physical Glow-up:</span>{' '}
+                    {pillars.physical.done} of {pillars.physical.total} done
+                  </p>
+                  <p>
+                    <span className="font-semibold text-white">Mental Growth:</span>{' '}
+                    {pillars.mental.done} of {pillars.mental.total} done
+                  </p>
+                  <p>
+                    <span className="font-semibold text-white">College &amp; Semester:</span>{' '}
+                    {pillars.college.done} of {pillars.college.total} done
+                  </p>
+                </div>
+                <Link
+                  to={nextCheckInTo}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7CF0A6]"
+                >
+                  Open today’s check-in <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+              <div className="flex shrink-0 items-center justify-center sm:pr-2">
+                <ProgressRing
+                  value={ringPct}
+                  label={`${ringPct}%`}
+                  size={124}
+                  strokeWidth={10}
+                  color="#3D8E66"
+                  trackColor="rgba(255, 255, 255, 0.18)"
+                  sublabel="Complete"
+                />
+              </div>
+            </Card>
+
+            <Card hover tint="sage" className="flex flex-col justify-between gap-4 lg:col-span-3">
+              <div className="flex items-start justify-between">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#289652]/28 text-[#8CF5B2] border border-[#7CF0A6]/42">
+                  <Flame className="h-5 w-5" />
+                </div>
+                <Badge variant="sage">
+                  {gamification ? `Lv.${gamification.xp.level} · ${gamification.xp.totalXp} XP` : 'IST'}
+                </Badge>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-white/70">Current Streak</p>
+                <p className="mt-1 font-display text-3xl font-bold text-white tabular-nums">
+                  {dashSummary?.current_streak ?? 0}{' '}
+                  <span className="text-base font-medium text-white/70">days</span>
+                </p>
+              </div>
+            </Card>
+
+            <Card hover tint="lavender" className="flex flex-col justify-between gap-4 lg:col-span-3">
+              <div className="flex items-start justify-between">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#7C63D1]/28 text-[#DDD4FF] border border-[#CFC2FF]/42">
+                  <Award className="h-5 w-5" />
+                </div>
+                <Link to="/achievements">
+                  <Badge variant="lavender">
+                    {gamification
+                      ? `${gamification.achievements.filter((a) => a.unlocked).length}/${gamification.achievements.length} badges`
+                      : 'Badges'}
+                  </Badge>
+                </Link>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-white/70">Longest Streak</p>
+                <p className="mt-1 font-display text-3xl font-bold text-white tabular-nums">
+                  {dashSummary?.longest_streak ?? 0}{' '}
+                  <span className="text-base font-medium text-white/70">days</span>
+                </p>
+                <p className="mt-1.5 text-xs text-white/76">Asia/Kolkata local dates.</p>
+              </div>
+            </Card>
+          </div>
+
+          {/* All Pillars Completion */}
+          <Card>
+            <SectionHeader
+              title="All Pillars Completion"
+              subtitle="Live progress across every active area"
+            />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Link
+                to="/physical"
+                className="glass-tile space-y-2 rounded-2xl p-4 transition-all hover:bg-white/16 hover:-translate-y-0.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-white">Physical Glow-up</span>
+                  <Badge variant="sage">{pillars.physical.pct ?? 0}%</Badge>
+                </div>
+                <ProgressBar value={pillars.physical.pct ?? 0} variant="sage" />
+                <p className="text-xs text-white/72">
+                  {pillars.physical.done} of {pillars.physical.total} done today
+                  {pillars.physical.is_rest_day ? ' (Rest day)' : ''}
+                </p>
+              </Link>
+
+              <Link
+                to="/mental"
+                className="glass-tile space-y-2 rounded-2xl p-4 transition-all hover:bg-white/16 hover:-translate-y-0.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-white">Mental Growth</span>
+                  <Badge variant="lavender">{pillars.mental.pct ?? 0}%</Badge>
+                </div>
+                <ProgressBar value={pillars.mental.pct ?? 0} variant="lavender" />
+                <p className="text-xs text-white/72">
+                  {pillars.mental.done} of {pillars.mental.total} done today
+                </p>
+              </Link>
+
+              <Link
+                to="/college"
+                className="glass-tile space-y-2 rounded-2xl p-4 transition-all hover:bg-white/16 hover:-translate-y-0.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-white">College &amp; Semester</span>
+                  <Badge variant="skysoft">{pillars.college.pct ?? 0}%</Badge>
+                </div>
+                <ProgressBar value={pillars.college.pct ?? 0} variant="skysoft" />
+                <p className="text-xs text-white/72">
+                  {pillars.college.done} of {pillars.college.total} done today
+                </p>
+              </Link>
+
+              {pillars.aiml && (
+                <Link
+                  to="/ai-ml"
+                  className="glass-tile space-y-2 rounded-2xl p-4 transition-all hover:bg-white/16 hover:-translate-y-0.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-white">AI/ML 90-Day</span>
+                    <Badge variant="skysoft">{pillars.aiml.pct}%</Badge>
+                  </div>
+                  <ProgressBar value={pillars.aiml.pct} variant="skysoft" />
+                  <p className="text-xs text-white/72">
+                    {pillars.aiml.started
+                      ? `${pillars.aiml.completed_days} / ${pillars.aiml.total_days} days · ${pillars.aiml.completed_tasks}/${pillars.aiml.total_tasks} tasks`
+                      : 'Not started yet'}
+                  </p>
+                </Link>
+              )}
+
+              {pillars.hackathons && (
+                <Link
+                  to="/hackathons"
+                  className="glass-tile space-y-2 rounded-2xl p-4 transition-all hover:bg-white/16 hover:-translate-y-0.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-white">Hackathons</span>
+                    <Badge variant="sage">{pillars.hackathons.won} won</Badge>
+                  </div>
+                  <ProgressBar value={pillars.hackathons.pct} variant="sage" />
+                  <p className="text-xs text-white/72">
+                    {pillars.hackathons.total} tracked · {pillars.hackathons.upcoming} upcoming
+                  </p>
+                </Link>
+              )}
+            </div>
+          </Card>
+
+          {/* Quick Navigation */}
+          <Card>
+            <SectionHeader title="Quick Navigation" subtitle="Jump straight into any pillar or calendar" />
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {PILLAR_QUICK_LINKS.map(({ to, title, desc, icon: Icon, accent }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  className="glass-tile group flex items-center gap-3 rounded-2xl p-3 transition-all hover:bg-white/16 hover:-translate-y-0.5"
+                >
+                  <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${QUICK_ICON_STYLES[accent]}`}>
+                    <Icon className="h-[17px] w-[17px]" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-white">{title}</p>
+                    <p className="truncate text-xs text-white/70">{desc}</p>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-white/65" />
+                </Link>
+              ))}
+            </div>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Preserved legacy dashboard (habits, weekly activity, reminders, summary cards) — not rendered in default view
+export function LegacyDashboardView() {
   const { user } = useAuth();
   const { notifyGamification } = useGamificationToast();
   const todayIso = getLocalTodayIso('Asia/Kolkata');

@@ -246,9 +246,9 @@ export function DailyCheckInPage() {
           {/* Left Main Column */}
           <div className="space-y-4 lg:col-span-8">
             {/* Rest Day Toggle */}
-            <Card className="flex flex-wrap items-center justify-between gap-4 bg-[#FAF9FE] border-[#E5DDF8]">
+            <Card tint="lavender" className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEAFA] text-[#6651AD]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/60 bg-[#EFEAFA]/50 backdrop-blur-md text-[#5A42A6]">
                   <Moon className="h-5 w-5" />
                 </div>
                 <div>
@@ -291,10 +291,10 @@ export function DailyCheckInPage() {
                         type="button"
                         disabled={!isEditable}
                         onClick={() => setForm((prev) => ({ ...prev, mood }))}
-                        className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-all cursor-pointer disabled:opacity-60 ${
+                        className={`rounded-full border px-4 py-1.5 text-xs font-medium backdrop-blur-md transition-all cursor-pointer disabled:opacity-60 ${
                           active
-                            ? 'border-[#3D8E66] bg-[#EFF8F3] text-[#265D42] font-semibold'
-                            : 'border-[#E3E9E5] bg-white text-[#4E5D55] hover:border-[#C7D6CD]'
+                            ? 'border-[#34A85D]/65 bg-[#E5F7EC]/58 text-[#134D29] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]'
+                            : 'border-white/55 bg-white/26 text-[#25332B] hover:bg-white/46'
                         }`}
                       >
                         {mood}
@@ -320,10 +320,10 @@ export function DailyCheckInPage() {
                         type="button"
                         disabled={!isEditable}
                         onClick={() => setForm((prev) => ({ ...prev, energy: level }))}
-                        className={`rounded-xl border py-2.5 text-sm font-semibold tabular-nums transition-all cursor-pointer disabled:opacity-60 ${
+                        className={`rounded-xl border py-2.5 text-sm font-semibold tabular-nums backdrop-blur-md transition-all cursor-pointer disabled:opacity-60 ${
                           form.energy >= level
-                            ? 'border-[#D5CBF5] bg-[#F5F3FD] text-[#59449E]'
-                            : 'border-[#E8ECEA] bg-white text-[#98A49E]'
+                            ? 'border-[#CFC1F5]/70 bg-[#EDE6FE]/48 text-[#46308D] shadow-[inset_0_1px_0_rgba(255,255,255,0.68)]'
+                            : 'border-white/50 bg-white/22 text-[#3F4F46] hover:bg-white/38'
                         }`}
                       >
                         {level}
@@ -352,14 +352,14 @@ export function DailyCheckInPage() {
                     value={form.intention}
                     onChange={(e) => setForm((prev) => ({ ...prev, intention: e.target.value }))}
                     placeholder="What matters most today?"
-                    className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3.5 py-2.5 text-sm text-[#18211C] focus:border-[#3D8E66] focus:bg-white focus:outline-none disabled:opacity-70"
+                    className="w-full rounded-xl border border-white/55 bg-white/28 px-3.5 py-2.5 text-sm text-[#16201B] focus:border-[#34A85D]/70 focus:bg-white/55 focus:outline-none disabled:opacity-70"
                   />
                 </div>
                 <div className="space-y-2">
                   <p className="text-xs font-semibold text-[#3F4E46]">Top 3 non-negotiables</p>
                   {form.priorities.map((val, idx) => (
                     <div key={idx} className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EFF8F3] font-display text-xs font-bold text-[#2F7552]">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/60 bg-[#E5F7EC]/48 font-display text-xs font-bold text-[#134D29] backdrop-blur-sm">
                         {idx + 1}
                       </span>
                       <input
@@ -368,7 +368,7 @@ export function DailyCheckInPage() {
                         value={val}
                         onChange={(e) => updatePriority(idx, e.target.value)}
                         placeholder={`Priority ${idx + 1}`}
-                        className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3.5 py-2 text-sm text-[#18211C] focus:border-[#3D8E66] focus:bg-white focus:outline-none disabled:opacity-70"
+                        className="w-full rounded-xl border border-white/55 bg-white/28 px-3.5 py-2 text-sm text-[#16201B] focus:border-[#34A85D]/70 focus:bg-white/55 focus:outline-none disabled:opacity-70"
                       />
                     </div>
                   ))}
@@ -394,7 +394,7 @@ export function DailyCheckInPage() {
                     value={form.notes}
                     onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
                     placeholder="Free-form log for workouts, study progress, or blockers…"
-                    className="w-full resize-none rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3.5 py-2.5 text-sm text-[#18211C] focus:border-[#3D8E66] focus:bg-white focus:outline-none disabled:opacity-70"
+                    className="w-full resize-none rounded-xl border border-white/55 bg-white/28 px-3.5 py-2.5 text-sm text-[#16201B] focus:border-[#34A85D]/70 focus:bg-white/55 focus:outline-none disabled:opacity-70"
                   />
                 </div>
                 <div>
@@ -407,7 +407,7 @@ export function DailyCheckInPage() {
                     disabled={!isEditable}
                     value={form.gratitude}
                     onChange={(e) => setForm((prev) => ({ ...prev, gratitude: e.target.value }))}
-                    className="w-full resize-none rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3.5 py-2.5 text-sm text-[#18211C] focus:border-[#7C67C4] focus:bg-white focus:outline-none disabled:opacity-70"
+                    className="w-full resize-none rounded-xl border border-white/55 bg-white/28 px-3.5 py-2.5 text-sm text-[#16201B] focus:border-[#7C67C4]/70 focus:bg-white/55 focus:outline-none disabled:opacity-70"
                   />
                 </div>
                 <div>
@@ -420,7 +420,7 @@ export function DailyCheckInPage() {
                     disabled={!isEditable}
                     value={form.reflection}
                     onChange={(e) => setForm((prev) => ({ ...prev, reflection: e.target.value }))}
-                    className="w-full resize-none rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3.5 py-2.5 text-sm text-[#18211C] focus:border-[#467FC0] focus:bg-white focus:outline-none disabled:opacity-70"
+                    className="w-full resize-none rounded-xl border border-white/55 bg-white/28 px-3.5 py-2.5 text-sm text-[#16201B] focus:border-[#467FC0]/70 focus:bg-white/55 focus:outline-none disabled:opacity-70"
                   />
                 </div>
               </div>
@@ -440,7 +440,7 @@ export function DailyCheckInPage() {
                   size={130}
                   strokeWidth={10}
                   color={summary?.isRestDay ? '#7C67C4' : '#3D8E66'}
-                  trackColor={summary?.isRestDay ? '#F0ECFB' : '#E8F2EC'}
+                  trackColor={summary?.isRestDay ? 'rgba(235, 226, 255, 0.38)' : 'rgba(255, 255, 255, 0.38)'}
                   sublabel="Scheduled"
                 />
               </div>
@@ -567,7 +567,7 @@ export function DailyCheckInPage() {
                   {auditLogs.map((log) => (
                     <li
                       key={log.id}
-                      className="rounded-xl border border-[#ECEFEC] bg-[#FAFBF9] px-3 py-2 text-xs"
+                      className="glass-tile rounded-xl px-3 py-2 text-xs"
                     >
                       <p className="font-medium text-[#18211C]">{log.summary}</p>
                       <p className="mt-0.5 text-[11px] text-[#78877F]">

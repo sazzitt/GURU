@@ -36,7 +36,7 @@ export function MobileTopBar() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open navigation menu"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/46 bg-white/18 text-[#0E1812] backdrop-blur-md hover:bg-white/36 cursor-pointer"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/36 bg-white/8 text-[#0B150F] backdrop-blur-sm hover:bg-white/22 cursor-pointer"
         >
           <Menu className="h-[18px] w-[18px]" />
         </button>
@@ -58,7 +58,7 @@ export function MobileTopBar() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close navigation menu"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/46 bg-white/22 text-[#1E2C24] hover:bg-white/42 cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/36 bg-white/12 text-[#16231B] hover:bg-white/26 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -84,7 +84,7 @@ export function MobileTopBar() {
                                 `flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                                   isActive
                                     ? 'glass-pill-active font-semibold'
-                                    : 'text-[#202E26] hover:bg-white/22'
+                                    : 'text-[#16231B] hover:bg-white/12'
                                 }`
                               }
                             >
@@ -109,7 +109,7 @@ export function MobileTopBar() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-white/48 bg-white/20 px-3 py-2 text-xs font-semibold text-[#1E2C24] hover:bg-white/38 cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-white/38 bg-white/10 px-3 py-2 text-xs font-semibold text-[#16231B] hover:bg-white/24 cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Sign out

@@ -66,9 +66,9 @@ const QUICK_LINKS = [
 ];
 
 const QUICK_ICON_STYLES = {
-  sage: 'bg-[#EFF8F3] text-[#2F7552]',
-  lavender: 'bg-[#F5F3FD] text-[#6651AD]',
-  skysoft: 'bg-[#F0F6FC] text-[#3467A3]',
+  sage: 'bg-[#E5F7EC]/30 border border-white/46 text-[#0F4222] backdrop-blur-md',
+  lavender: 'bg-[#F0EBFE]/30 border border-white/46 text-[#34216F] backdrop-blur-md',
+  skysoft: 'bg-[#E6F2FE]/30 border border-white/46 text-[#163D6B] backdrop-blur-md',
 };
 
 export function DashboardPage() {
@@ -184,13 +184,13 @@ export function DashboardPage() {
           <>
               <Link
                 to="/check-in"
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#36B260] to-[#27894A] border border-white/30 px-4 py-2 text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(39,137,74,0.55),inset_0_1px_0_rgba(255,255,255,0.35)] hover:from-[#2FA156] hover:to-[#227A41]"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#36B260]/80 to-[#27894A]/80 border border-white/38 backdrop-blur-md px-4 py-2 text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(39,137,74,0.52),inset_0_1px_0_rgba(255,255,255,0.40)] hover:from-[#2FA156]/92 hover:to-[#227A41]/92"
               >
                 <SunMedium className="h-4 w-4" /> Daily Check-in
               </Link>
               <Link
                 to="/analytics"
-                className="inline-flex items-center gap-2 rounded-full border border-white/75 bg-white/55 backdrop-blur-md px-4 py-2 text-sm font-medium text-[#16201B] hover:bg-white/80"
+                className="inline-flex items-center gap-2 rounded-full border border-white/46 bg-white/16 backdrop-blur-md px-4 py-2 text-sm font-medium text-[#0E1812] hover:bg-white/34"
               >
                 Analytics
               </Link>
@@ -451,19 +451,19 @@ export function DashboardPage() {
               placeholder="New reminder..."
               value={remForm.title}
               onChange={(e) => setRemForm((p) => ({ ...p, title: e.target.value }))}
-              className="col-span-12 rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-1.5 text-xs sm:col-span-5"
+              className="col-span-12 rounded-xl border border-white/44 bg-white/14 px-3 py-1.5 text-xs sm:col-span-5"
             />
             <input
               type="date"
               value={remForm.remindDate}
               onChange={(e) => setRemForm((p) => ({ ...p, remindDate: e.target.value }))}
-              className="col-span-5 rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-2 py-1.5 text-xs sm:col-span-3"
+              className="col-span-5 rounded-xl border border-white/44 bg-white/14 px-2 py-1.5 text-xs sm:col-span-3"
             />
             <input
               type="time"
               value={remForm.remindTime}
               onChange={(e) => setRemForm((p) => ({ ...p, remindTime: e.target.value }))}
-              className="col-span-4 rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-2 py-1.5 text-xs sm:col-span-2"
+              className="col-span-4 rounded-xl border border-white/44 bg-white/14 px-2 py-1.5 text-xs sm:col-span-2"
             />
             <Button type="submit" size="sm" className="col-span-3 sm:col-span-2">
               <Plus className="h-3.5 w-3.5" />
@@ -487,7 +487,7 @@ export function DashboardPage() {
                       }}
                       className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
                     >
-                      <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${done ? 'border-[#3D8E66] bg-[#3D8E66] text-white' : 'border-[#CBD5CF] bg-white'}`}>
+                      <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${done ? 'border-[#3D8E66] bg-[#3D8E66] text-white' : 'border-white/55 bg-white/22'}`}>
                         {done && <Check className="h-3 w-3" />}
                       </span>
                       <div className="min-w-0">
@@ -523,7 +523,7 @@ export function DashboardPage() {
               <Link
                 key={to}
                 to={to}
-                className="glass-tile group flex items-center gap-3 rounded-2xl p-3 transition-all hover:bg-white/65 hover:-translate-y-0.5"
+                className="glass-tile group flex items-center gap-3 rounded-2xl p-3 transition-all hover:bg-white/28 hover:-translate-y-0.5"
               >
                 <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${QUICK_ICON_STYLES[accent]}`}>
                   <Icon className="h-[17px] w-[17px]" />

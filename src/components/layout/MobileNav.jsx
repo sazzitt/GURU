@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, X, Sparkles } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
+import { BrandLogo } from '../ui/BrandLogo.jsx';
 import { MOBILE_BOTTOM_NAV, NAV_GROUPS } from './navConfig.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
@@ -19,9 +20,7 @@ export function MobileTopBar() {
     <>
       <header className="sticky top-3 z-30 mx-3 mt-3 flex items-center justify-between rounded-2xl glass-sidebar px-4 py-2.5 lg:hidden">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#36B260] to-[#27894A] text-white shadow-sm">
-            <Sparkles className="h-4 w-4" strokeWidth={2.2} />
-          </div>
+          <BrandLogo size={34} />
           <div className="flex items-baseline gap-1.5">
             <span className="font-display text-sm font-extrabold tracking-tight text-white">
               LEVEL UP

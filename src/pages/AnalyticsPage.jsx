@@ -81,14 +81,14 @@ export function AnalyticsPage() {
         badge={<Badge variant="sage">Live API</Badge>}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-white/44 bg-white/14 backdrop-blur-md p-1">
+            <div className="inline-flex rounded-xl border border-white/34 bg-white/7 backdrop-blur-md p-1">
               {['7D', '30D', '90D'].map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => applyPreset(r)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                    preset === r ? 'bg-[#E5F7EC]/36 text-[#0F4222]' : 'text-[#202E26]'
+                    preset === r ? 'bg-[#E5F7EC]/18 text-[#0C381C]' : 'text-[#202E26]'
                   }`}
                 >
                   {r}
@@ -99,21 +99,21 @@ export function AnalyticsPage() {
               type="date"
               value={start}
               onChange={(e) => { setPreset('CUSTOM'); setStart(e.target.value); }}
-              className="rounded-xl border border-white/44 bg-white/14 px-2.5 py-1.5 text-xs"
+              className="rounded-xl border border-white/34 bg-white/7 px-2.5 py-1.5 text-xs"
             />
             <span className="text-xs text-[#78877F]">→</span>
             <input
               type="date"
               value={end}
               onChange={(e) => { setPreset('CUSTOM'); setEnd(e.target.value); }}
-              className="rounded-xl border border-white/44 bg-white/14 px-2.5 py-1.5 text-xs"
+              className="rounded-xl border border-white/34 bg-white/7 px-2.5 py-1.5 text-xs"
             />
           </div>
         }
       />
 
       {error && (
-        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/42 backdrop-blur-md px-4 py-2.5 text-xs text-[#6D1B1B]">
+        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/22 backdrop-blur-sm px-4 py-2.5 text-xs text-[#6D1B1B]">
           {error}
         </div>
       )}
@@ -299,7 +299,7 @@ export function AnalyticsPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-white/38 bg-white/12 backdrop-blur-md p-3 text-xs text-[#1E2C24]">
+              <div className="rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm p-3 text-xs text-[#1E2C24]">
                 <strong>vs previous {report?.range?.days ?? 0} day(s):</strong>{' '}
                 {report?.comparison?.previous?.workouts ?? 0} workouts,{' '}
                 {report?.comparison?.previous?.studyMinutes ?? 0} study min,{' '}

@@ -6,10 +6,10 @@ const BAR_COLORS = {
 };
 
 const TRACK_COLORS = {
-  sage: 'bg-white/25 border border-white/45',
-  lavender: 'bg-white/25 border border-white/45',
-  skysoft: 'bg-white/25 border border-white/45',
-  ink: 'bg-white/22 border border-white/40',
+  sage: 'bg-white/15 border border-white/35',
+  lavender: 'bg-white/15 border border-white/35',
+  skysoft: 'bg-white/15 border border-white/35',
+  ink: 'bg-white/12 border border-white/30',
 };
 
 export function ProgressBar({ value = 0, variant = 'sage', height = 'h-2.5', className = '' }) {

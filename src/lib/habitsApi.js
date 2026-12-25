@@ -67,6 +67,12 @@ export const checkInsApi = {
   },
 };
 
+export const checkinSimpleApi = {
+  getState: () => apiRequest('/checkin/state'),
+  saveSetup: (payload) => apiRequest('/checkin/setup', { method: 'POST', body: payload }),
+  saveToday: (payload) => apiRequest('/checkin/today', { method: 'POST', body: payload }),
+};
+
 export const historyApi = {
   getCalendar(month) {
     return apiRequest(`/history/calendar?month=${encodeURIComponent(month)}`);

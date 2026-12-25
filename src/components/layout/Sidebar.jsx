@@ -104,7 +104,7 @@ export function Sidebar() {
               onClick={handleLogout}
               title="Sign out"
               aria-label="Sign out"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/55 border border-white/70 text-[#45564D] transition-colors hover:bg-white/85 hover:text-[#16201B] cursor-pointer"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/30 border border-white/55 text-[#2C3B33] backdrop-blur-md transition-colors hover:bg-white/60 hover:text-[#121C16] cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>

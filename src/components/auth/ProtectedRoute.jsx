@@ -15,10 +15,10 @@ export function ProtectedRoute() {
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#36B260] to-[#27894A] text-white shadow-md animate-pulse">
             <Sparkles className="h-5 w-5" />
           </div>
-          <p className="mt-4 font-display text-sm font-semibold text-[#16201B]">
+          <p className="mt-4 font-display text-sm font-semibold text-white">
             Verifying session…
           </p>
-          <p className="mt-1 text-xs text-[#5B6B62]">LEVEL UP 2027</p>
+          <p className="mt-1 text-xs text-white/78">LEVEL UP 2027</p>
         </div>
       </div>
     );

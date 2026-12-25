@@ -23,9 +23,9 @@ import { gamificationApi } from '../lib/gamificationApi.js';
 import { getCategoryMeta } from '../lib/habitConstants.js';
 
 const BADGE_ICON_STYLES = {
-  sage: 'bg-[#E5F7EC]/16 border border-white/36 text-[#0C381C] backdrop-blur-sm',
-  lavender: 'bg-[#F0EBFE]/16 border border-white/36 text-[#2C1A62] backdrop-blur-sm',
-  skysoft: 'bg-[#E6F2FE]/16 border border-white/36 text-[#113259] backdrop-blur-sm',
+  sage: 'bg-[#289652]/26 border border-white/36 text-[#8CF5B2] backdrop-blur-sm',
+  lavender: 'bg-[#7C63D1]/26 border border-white/36 text-[#DDD4FF] backdrop-blur-sm',
+  skysoft: 'bg-[#3C86CE]/26 border border-white/36 text-[#A6D8FF] backdrop-blur-sm',
 };
 
 const XP_RULE_ROWS = [
@@ -78,8 +78,8 @@ export function StreaksAchievementsPage() {
           title="Streaks & Achievements"
           description="Server-verified XP ledger, Asia/Kolkata streaks, and unlocked achievements."
         />
-        <Card className="flex items-center justify-center py-20 text-sm text-[#78877F]">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#3D8E66]" />
+        <Card className="flex items-center justify-center py-20 text-sm text-white/70">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#7CF0A6]" />
           Loading XP, streaks, and badges…
         </Card>
       </div>
@@ -127,24 +127,24 @@ export function StreaksAchievementsPage() {
       />
 
       {error && (
-        <div className="rounded-xl border border-[#F3DADA] bg-[#FCF1F1] px-4 py-2.5 text-xs font-medium text-[#9A3A3A]">
+        <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 px-4 py-2.5 text-xs font-medium text-[#FFA3A3]">
           {error}
         </div>
       )}
 
       {/* Unseen achievement notification banner */}
       {unseenAchievements.length > 0 && (
-        <Card className="border-[#D5CBF5] bg-[#F8F6FE]">
+        <Card tint="lavender">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAE4FA] text-[#6651AD]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAE4FA] text-[#CFC2FF]">
                 <Trophy className="h-5 w-5" />
               </div>
               <div>
-                <p className="font-display text-sm font-bold text-[#2E2554]">
+                <p className="font-display text-sm font-bold text-[#DDD4FF]">
                   New Achievement{unseenAchievements.length > 1 ? 's' : ''} Unlocked!
                 </p>
-                <p className="mt-0.5 text-xs text-[#59449E]">
+                <p className="mt-0.5 text-xs text-[#CFC2FF]">
                   {unseenAchievements.map((a) => a.title).join(' · ')}
                 </p>
               </div>
@@ -201,18 +201,18 @@ export function StreaksAchievementsPage() {
               title={`Level ${xp.level} Progress`}
               subtitle="Every 250 XP advances your level"
               right={
-                <span className="text-xs font-semibold text-[#2F7552] tabular-nums">
+                <span className="text-xs font-semibold text-[#7CF0A6] tabular-nums">
                   {xp.progressPct}%
                 </span>
               }
             />
             <ProgressBar value={xp.progressPct} variant="sage" height="h-3" />
-            <p className="mt-2 text-xs text-[#607067] tabular-nums">
+            <p className="mt-2 text-xs text-white/76 tabular-nums">
               {xp.xpIntoLevel} / {xp.xpForNextLevel} XP toward Level {xp.level + 1}
             </p>
           </div>
 
-          <div className="border-t border-[#EEF2EF] pt-4">
+          <div className="border-t border-white/18 pt-4">
             <SectionHeader
               title={`Weekly Target (${xp.weekKey})`}
               subtitle="Earn a one-time +50 XP bonus for 5 active days in an ISO week"
@@ -233,12 +233,12 @@ export function StreaksAchievementsPage() {
           <SectionHeader
             title="XP Reward Schedule"
             subtitle="Awarded once per unique activity by the backend"
-            right={<Target className="h-4 w-4 text-[#3D8E66]" />}
+            right={<Target className="h-4 w-4 text-[#7CF0A6]" />}
           />
           <ul className="divide-y divide-[#EEF2EF] text-xs">
             {XP_RULE_ROWS.map((rule) => (
               <li key={rule.label} className="flex items-center justify-between gap-2 py-2.5">
-                <span className="text-[#43524A]">{rule.label}</span>
+                <span className="text-white/86">{rule.label}</span>
                 <Badge variant={rule.badge}>+{rule.xp} XP</Badge>
               </li>
             ))}
@@ -259,7 +259,7 @@ export function StreaksAchievementsPage() {
               hover
               className={`flex flex-col justify-between gap-4 ${
                 item.unseen
-                  ? 'border-[#C9BDE8]/52 bg-[#F0EBFE]/12'
+                  ? 'border-[#C9BDE8]/52 bg-[#7C63D1]/22'
                   : item.unlocked
                   ? ''
                   : 'opacity-80'
@@ -270,7 +270,7 @@ export function StreaksAchievementsPage() {
                   className={`flex h-11 w-11 items-center justify-center rounded-xl ${
                     item.unlocked
                       ? BADGE_ICON_STYLES[item.accent]
-                      : 'bg-white/8 border border-white/30 text-[#203127]'
+                      : 'bg-white/12 border border-white/30 text-white/90'
                   }`}
                 >
                   {item.unlocked ? (
@@ -285,19 +285,19 @@ export function StreaksAchievementsPage() {
               </div>
 
               <div>
-                <h3 className="font-display text-base font-semibold text-[#18211C]">
+                <h3 className="font-display text-base font-semibold text-white">
                   {item.title}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#607067]">{item.description}</p>
+                <p className="mt-1 text-xs leading-relaxed text-white/76">{item.description}</p>
                 {item.unlockedAt && (
-                  <p className="mt-1.5 text-[11px] text-[#78877F]">
+                  <p className="mt-1.5 text-[11px] text-white/70">
                     Unlocked {new Date(item.unlockedAt).toLocaleDateString()}
                   </p>
                 )}
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-medium text-[#78877F] tabular-nums">
+                <div className="flex items-center justify-between text-[11px] font-medium text-white/70 tabular-nums">
                   <span>{item.category}</span>
                   <span>
                     {item.progress} / {item.target}
@@ -322,14 +322,14 @@ export function StreaksAchievementsPage() {
             subtitle="Schedule-aware · Rest days bridge Fitness habits"
           />
           {habitStreaks.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#78877F]">
+            <p className="py-6 text-center text-xs text-white/70">
               Create active habits on the Dashboard to start tracking individual streaks.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[380px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#EEF2EF] text-[11px] font-semibold uppercase tracking-wider text-[#8B9891]">
+                  <tr className="border-b border-white/18 text-[11px] font-semibold uppercase tracking-wider text-white/68">
                     <th className="pb-2 pr-3">Habit</th>
                     <th className="pb-2 pr-3">Current</th>
                     <th className="pb-2 text-right">Longest</th>
@@ -341,7 +341,7 @@ export function StreaksAchievementsPage() {
                     return (
                       <tr key={row.habitId}>
                         <td className="py-2.5 pr-3">
-                          <p className="font-medium text-[#18211C]">{row.label}</p>
+                          <p className="font-medium text-white">{row.label}</p>
                           <div className="mt-1 flex flex-wrap gap-1.5">
                             <Badge variant={cat.badge}>{cat.label}</Badge>
                             {row.isRestProtected && (
@@ -349,10 +349,10 @@ export function StreaksAchievementsPage() {
                             )}
                           </div>
                         </td>
-                        <td className="py-2.5 pr-3 font-display text-sm font-bold text-[#2F7552] tabular-nums">
+                        <td className="py-2.5 pr-3 font-display text-sm font-bold text-[#7CF0A6] tabular-nums">
                           {row.current}d
                         </td>
-                        <td className="py-2.5 text-right font-semibold text-[#4E5D55] tabular-nums">
+                        <td className="py-2.5 text-right font-semibold text-white/84 tabular-nums">
                           {row.longest}d
                         </td>
                       </tr>
@@ -370,7 +370,7 @@ export function StreaksAchievementsPage() {
             subtitle="Unique rewards enforced by database constraints"
           />
           {recentXp.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#78877F]">
+            <p className="py-6 text-center text-xs text-white/70">
               Complete a habit or save today’s check-in to earn your first XP reward.
             </p>
           ) : (
@@ -378,11 +378,11 @@ export function StreaksAchievementsPage() {
               {recentXp.map((tx) => (
                 <li
                   key={tx.id}
-                  className="flex items-start justify-between gap-3 rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm px-3 py-2.5 text-xs"
+                  className="flex items-start justify-between gap-3 rounded-xl border border-white/28 bg-white/10 backdrop-blur-sm px-3 py-2.5 text-xs"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium text-[#18211C]">{tx.description}</p>
-                    <p className="mt-0.5 text-[11px] text-[#78877F]">
+                    <p className="font-medium text-white">{tx.description}</p>
+                    <p className="mt-0.5 text-[11px] text-white/70">
                       {tx.date} · {tx.sourceType}
                     </p>
                   </div>

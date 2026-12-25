@@ -81,14 +81,14 @@ export function AnalyticsPage() {
         badge={<Badge variant="sage">Live API</Badge>}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-white/34 bg-white/7 backdrop-blur-md p-1">
+            <div className="inline-flex rounded-xl border border-white/34 bg-white/12 backdrop-blur-md p-1">
               {['7D', '30D', '90D'].map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => applyPreset(r)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                    preset === r ? 'bg-[#E5F7EC]/18 text-[#0C381C]' : 'text-[#202E26]'
+                    preset === r ? 'bg-[#289652]/28 text-[#8CF5B2]' : 'text-white/90'
                   }`}
                 >
                   {r}
@@ -99,28 +99,28 @@ export function AnalyticsPage() {
               type="date"
               value={start}
               onChange={(e) => { setPreset('CUSTOM'); setStart(e.target.value); }}
-              className="rounded-xl border border-white/34 bg-white/7 px-2.5 py-1.5 text-xs"
+              className="rounded-xl border border-white/34 bg-white/12 px-2.5 py-1.5 text-xs"
             />
-            <span className="text-xs text-[#78877F]">→</span>
+            <span className="text-xs text-white/70">→</span>
             <input
               type="date"
               value={end}
               onChange={(e) => { setPreset('CUSTOM'); setEnd(e.target.value); }}
-              className="rounded-xl border border-white/34 bg-white/7 px-2.5 py-1.5 text-xs"
+              className="rounded-xl border border-white/34 bg-white/12 px-2.5 py-1.5 text-xs"
             />
           </div>
         }
       />
 
       {error && (
-        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/22 backdrop-blur-sm px-4 py-2.5 text-xs text-[#6D1B1B]">
+        <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 backdrop-blur-sm px-4 py-2.5 text-xs text-[#FFC9C9]">
           {error}
         </div>
       )}
 
       {loading ? (
-        <Card className="flex items-center justify-center py-20 text-sm text-[#78877F]">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#3D8E66]" /> Aggregating analytics…
+        <Card className="flex items-center justify-center py-20 text-sm text-white/70">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#7CF0A6]" /> Aggregating analytics…
         </Card>
       ) : (
         <>
@@ -155,10 +155,10 @@ export function AnalyticsPage() {
             ].map((kpi) => (
               <Card key={kpi.label} hover padding="p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11px] font-medium text-[#78877F]">{kpi.label}</p>
+                  <p className="text-[11px] font-medium text-white/70">{kpi.label}</p>
                   <Badge variant="sage">{kpi.delta}</Badge>
                 </div>
-                <p className="mt-2 font-display text-2xl font-bold text-[#18211C] tabular-nums">
+                <p className="mt-2 font-display text-2xl font-bold text-white tabular-nums">
                   {kpi.value}
                 </p>
               </Card>
@@ -166,7 +166,7 @@ export function AnalyticsPage() {
           </div>
 
           {!hasAnyActivity && (
-            <Card className="py-10 text-center text-sm text-[#607067]">
+            <Card className="py-10 text-center text-sm text-white/76">
               No activity recorded in <strong>{start}</strong> → <strong>{end}</strong> yet.
               Complete habits, workouts, study sessions, or AI/ML lessons to see live charts populate here.
             </Card>
@@ -185,11 +185,11 @@ export function AnalyticsPage() {
                         <stop offset="95%" stopColor="#3D8E66" stopOpacity={0.01} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
-                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
-                    <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.14)" vertical={false} />
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.74)', fontSize: 11 }} />
+                    <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.74)', fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
                     <Tooltip />
-                    <Area type="monotone" dataKey="habitCompletionPct" name="Completion %" stroke="#3D8E66" strokeWidth={2.5} fill="url(#anaSage)" />
+                    <Area type="monotone" dataKey="habitCompletionPct" name="Completion %" stroke="#5CE68E" strokeWidth={2.5} fill="url(#anaSage)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -200,9 +200,9 @@ export function AnalyticsPage() {
               <div className="h-[260px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
-                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.14)" vertical={false} />
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.74)', fontSize: 11 }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.74)', fontSize: 11 }} />
                     <Tooltip />
                     <Bar dataKey="xpEarned" name="XP" fill="#7C67C4" radius={[6, 6, 0, 0]} />
                   </BarChart>
@@ -218,9 +218,9 @@ export function AnalyticsPage() {
               <div className="h-[240px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
-                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.14)" vertical={false} />
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.74)', fontSize: 11 }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.74)', fontSize: 11 }} />
                     <Tooltip />
                     <Bar dataKey="studyMinutes" name="Study min" fill="#467FC0" radius={[6, 6, 0, 0]} />
                   </BarChart>
@@ -236,11 +236,11 @@ export function AnalyticsPage() {
               <div className="h-[240px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={report?.streakHistory || []} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
-                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.14)" vertical={false} />
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.74)', fontSize: 11 }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.74)', fontSize: 11 }} />
                     <Tooltip />
-                    <Line type="monotone" dataKey="streak" name="Streak (days)" stroke="#3D8E66" strokeWidth={2.5} dot={false} />
+                    <Line type="monotone" dataKey="streak" name="Streak (days)" stroke="#5CE68E" strokeWidth={2.5} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -252,19 +252,19 @@ export function AnalyticsPage() {
             <Card className="lg:col-span-7">
               <SectionHeader title="Weight & Measurement Trend" subtitle="Logged inside selected date range" />
               {!report?.measurements?.length ? (
-                <div className="py-12 text-center text-xs text-[#78877F]">
+                <div className="py-12 text-center text-xs text-white/70">
                   No body measurements logged in this range yet. Add entries under Physical Glow-up.
                 </div>
               ) : (
                 <div className="h-[240px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={report.measurements} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
-                      <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.14)" vertical={false} />
+                      <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.74)', fontSize: 11 }} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.74)', fontSize: 11 }} />
                       <Tooltip />
-                      <Line type="monotone" dataKey="weightKg" name="Weight (kg)" stroke="#2F7552" strokeWidth={2.5} />
-                      <Line type="monotone" dataKey="waistCm" name="Waist (cm)" stroke="#7C67C4" strokeWidth={2} />
+                      <Line type="monotone" dataKey="weightKg" name="Weight (kg)" stroke="#5CE68E" strokeWidth={2.5} />
+                      <Line type="monotone" dataKey="waistCm" name="Waist (cm)" stroke="#B8A3FF" strokeWidth={2} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -276,30 +276,30 @@ export function AnalyticsPage() {
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-medium">
                   <span>College Semester Progress</span>
-                  <span className="font-semibold text-[#6651AD] tabular-nums">
+                  <span className="font-semibold text-[#CFC2FF] tabular-nums">
                     {report?.semesterProgress?.progressPct ?? 0}%
                   </span>
                 </div>
                 <ProgressBar value={report?.semesterProgress?.progressPct ?? 0} variant="lavender" />
-                <p className="text-[11px] text-[#78877F]">
+                <p className="text-[11px] text-white/70">
                   {report?.semesterProgress?.completedTopics ?? 0}/{report?.semesterProgress?.totalTopics ?? 0} topics across {report?.semesterProgress?.subjectsCount ?? 0} subject(s)
                 </p>
               </div>
 
-              <div className="space-y-2 border-t border-[#EEF2EF] pt-4">
+              <div className="space-y-2 border-t border-white/18 pt-4">
                 <div className="flex justify-between text-xs font-medium">
                   <span>AI/ML 90-Day Challenge</span>
-                  <span className="font-semibold text-[#3467A3] tabular-nums">
+                  <span className="font-semibold text-[#8CC8FF] tabular-nums">
                     {report?.learningChallengeProgress?.progressPct ?? 0}%
                   </span>
                 </div>
                 <ProgressBar value={report?.learningChallengeProgress?.progressPct ?? 0} variant="skysoft" />
-                <p className="text-[11px] text-[#78877F]">
+                <p className="text-[11px] text-white/70">
                   {report?.learningChallengeProgress?.completedTasks ?? 0}/{report?.learningChallengeProgress?.totalTasks ?? 0} tasks · {report?.learningChallengeProgress?.completedDays ?? 0}/90 days · {report?.learningChallengeProgress?.status}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm p-3 text-xs text-[#1E2C24]">
+              <div className="rounded-xl border border-white/28 bg-white/10 backdrop-blur-sm p-3 text-xs text-white/90">
                 <strong>vs previous {report?.range?.days ?? 0} day(s):</strong>{' '}
                 {report?.comparison?.previous?.workouts ?? 0} workouts,{' '}
                 {report?.comparison?.previous?.studyMinutes ?? 0} study min,{' '}

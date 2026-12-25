@@ -66,9 +66,9 @@ const QUICK_LINKS = [
 ];
 
 const QUICK_ICON_STYLES = {
-  sage: 'bg-[#E5F7EC]/16 border border-white/36 text-[#0C381C] backdrop-blur-sm',
-  lavender: 'bg-[#F0EBFE]/16 border border-white/36 text-[#2C1A62] backdrop-blur-sm',
-  skysoft: 'bg-[#E6F2FE]/16 border border-white/36 text-[#113259] backdrop-blur-sm',
+  sage: 'bg-[#289652]/26 border border-white/36 text-[#8CF5B2] backdrop-blur-sm',
+  lavender: 'bg-[#7C63D1]/26 border border-white/36 text-[#DDD4FF] backdrop-blur-sm',
+  skysoft: 'bg-[#3C86CE]/26 border border-white/36 text-[#A6D8FF] backdrop-blur-sm',
 };
 
 export function DashboardPage() {
@@ -184,13 +184,13 @@ export function DashboardPage() {
           <>
               <Link
                 to="/check-in"
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#36B260]/68 to-[#27894A]/68 border border-white/36 backdrop-blur-md px-4 py-2 text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(39,137,74,0.46),inset_0_1px_0_rgba(255,255,255,0.42)] hover:from-[#2FA156]/84 hover:to-[#227A41]/84"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#34B861]/82 to-[#228246]/82 border border-[#9CF4BA]/48 backdrop-blur-md px-4 py-2 text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(30,130,68,0.52),inset_0_1px_0_rgba(255,255,255,0.36)] hover:from-[#3BC96B]/92 hover:to-[#27944F]/92"
               >
                 <SunMedium className="h-4 w-4" /> Daily Check-in
               </Link>
               <Link
                 to="/analytics"
-                className="inline-flex items-center gap-2 rounded-full border border-white/36 bg-white/8 backdrop-blur-sm px-4 py-2 text-sm font-medium text-[#0B150F] hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-full border border-white/38 bg-[#101E17]/38 backdrop-blur-md px-4 py-2 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:bg-white/22 hover:border-white/58"
               >
                 Analytics
               </Link>
@@ -205,17 +205,17 @@ export function DashboardPage() {
             <Badge variant={summary.isRestDay ? 'lavender' : 'sage'} dot>
               {summary.isRestDay ? 'Rest Day Active' : 'Today’s Completion'}
             </Badge>
-            <h2 className="font-display text-xl font-bold tracking-tight text-[#18211C]">
+            <h2 className="font-display text-xl font-bold tracking-tight text-white">
               {summary.countedTotal === 0
                 ? summary.isRestDay
                   ? 'No counted workouts today'
                   : 'No habits scheduled today'
                 : `${summary.completedCount} of ${summary.countedTotal} scheduled complete`}
             </h2>
-            <p className="text-sm leading-relaxed text-[#607067]">
+            <p className="text-sm leading-relaxed text-white/76">
               Only scheduled habits count toward today’s completion. Rest days excuse Fitness habits.
             </p>
-            <Link to="/check-in" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F7552]">
+            <Link to="/check-in" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7CF0A6]">
               Open check-in &amp; close day <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -234,7 +234,7 @@ export function DashboardPage() {
 
         <Card hover tint="sage" className="flex flex-col justify-between gap-4 lg:col-span-3">
           <div className="flex items-start justify-between">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E5F7EC]/85 text-[#1F7A41] border border-white/75">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#289652]/28 text-[#8CF5B2] border border-[#7CF0A6]/42">
               <Flame className="h-5 w-5" />
             </div>
             <Badge variant="sage">
@@ -242,12 +242,12 @@ export function DashboardPage() {
             </Badge>
           </div>
           <div>
-            <p className="text-xs font-medium text-[#78877F]">Current Streak</p>
-            <p className="mt-1 font-display text-3xl font-bold text-[#18211C] tabular-nums">
+            <p className="text-xs font-medium text-white/70">Current Streak</p>
+            <p className="mt-1 font-display text-3xl font-bold text-white tabular-nums">
               {gamification?.streaks?.checkIn?.current ?? 0}{' '}
-              <span className="text-base font-medium text-[#78877F]">days</span>
+              <span className="text-base font-medium text-white/70">days</span>
             </p>
-            <p className="mt-1.5 text-xs text-[#607067]">
+            <p className="mt-1.5 text-xs text-white/76">
               Workout streak: {gamification?.streaks?.workout?.current ?? 0}d (rest-safe)
             </p>
           </div>
@@ -255,7 +255,7 @@ export function DashboardPage() {
 
         <Card hover tint="lavender" className="flex flex-col justify-between gap-4 lg:col-span-3">
           <div className="flex items-start justify-between">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F0EBFE]/85 text-[#5B42B0] border border-white/75">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#7C63D1]/28 text-[#DDD4FF] border border-[#CFC2FF]/42">
               <Award className="h-5 w-5" />
             </div>
             <Link to="/achievements">
@@ -267,12 +267,12 @@ export function DashboardPage() {
             </Link>
           </div>
           <div>
-            <p className="text-xs font-medium text-[#78877F]">Longest Streak</p>
-            <p className="mt-1 font-display text-3xl font-bold text-[#18211C] tabular-nums">
+            <p className="text-xs font-medium text-white/70">Longest Streak</p>
+            <p className="mt-1 font-display text-3xl font-bold text-white tabular-nums">
               {gamification?.streaks?.checkIn?.longest ?? 0}{' '}
-              <span className="text-base font-medium text-[#78877F]">days</span>
+              <span className="text-base font-medium text-white/70">days</span>
             </p>
-            <p className="mt-1.5 text-xs text-[#607067]">Asia/Kolkata local dates.</p>
+            <p className="mt-1.5 text-xs text-white/76">Asia/Kolkata local dates.</p>
           </div>
         </Card>
       </div>
@@ -316,32 +316,32 @@ export function DashboardPage() {
                     <stop offset="95%" stopColor="#3D8E66" stopOpacity={0.01} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ECF0ED" vertical={false} />
-                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} />
-                <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: '#78877F', fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.14)" vertical={false} />
+                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.74)', fontSize: 11 }} />
+                <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.74)', fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
                 <Tooltip />
-                <Area type="monotone" dataKey="habitCompletionPct" name="Completion %" stroke="#3D8E66" strokeWidth={2.5} fill="url(#dashSageFill)" />
+                <Area type="monotone" dataKey="habitCompletionPct" name="Completion %" stroke="#5CE68E" strokeWidth={2.5} fill="url(#dashSageFill)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-3 border-t border-[#EEF2EF] pt-4">
+          <div className="mt-4 grid grid-cols-3 gap-3 border-t border-white/18 pt-4">
             <div>
-              <p className="text-[11px] font-medium text-[#78877F]">Avg. Completion</p>
-              <p className="mt-0.5 font-display text-lg font-bold text-[#18211C] tabular-nums">
+              <p className="text-[11px] font-medium text-white/70">Avg. Completion</p>
+              <p className="mt-0.5 font-display text-lg font-bold text-white tabular-nums">
                 {analytics?.summary?.completionPct !== null && analytics?.summary?.completionPct !== undefined
                   ? `${analytics.summary.completionPct}%`
                   : '—'}
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-medium text-[#78877F]">Study Time</p>
-              <p className="mt-0.5 font-display text-lg font-bold text-[#6651AD] tabular-nums">
+              <p className="text-[11px] font-medium text-white/70">Study Time</p>
+              <p className="mt-0.5 font-display text-lg font-bold text-[#CFC2FF] tabular-nums">
                 {((analytics?.summary?.studyMinutes ?? 0) / 60).toFixed(1)}h
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-medium text-[#78877F]">7D XP</p>
-              <p className="mt-0.5 font-display text-lg font-bold text-[#2F7552] tabular-nums">
+              <p className="text-[11px] font-medium text-white/70">7D XP</p>
+              <p className="mt-0.5 font-display text-lg font-bold text-[#7CF0A6] tabular-nums">
                 +{analytics?.summary?.xpEarned ?? 0}
               </p>
             </div>
@@ -354,36 +354,36 @@ export function DashboardPage() {
         <Card hover tint="sage" className="flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E5F7EC]/85 text-[#1F7A41] border border-white/75">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#289652]/28 text-[#8CF5B2] border border-[#7CF0A6]/42">
                 <Dumbbell className="h-[18px] w-[18px]" />
               </div>
               <div>
-                <h3 className="font-display text-sm font-semibold text-[#18211C]">Workouts (7D)</h3>
-                <p className="text-[11px] text-[#78877F]">Real logged sessions</p>
+                <h3 className="font-display text-sm font-semibold text-white">Workouts (7D)</h3>
+                <p className="text-[11px] text-white/70">Real logged sessions</p>
               </div>
             </div>
-            <Link to="/physical" className="text-xs font-medium text-[#2F7552] hover:underline">Open</Link>
+            <Link to="/physical" className="text-xs font-medium text-[#7CF0A6] hover:underline">Open</Link>
           </div>
-          <p className="font-display text-2xl font-bold text-[#18211C] tabular-nums">
-            {analytics?.summary?.workouts ?? 0} <span className="text-xs font-medium text-[#78877F]">sessions</span>
+          <p className="font-display text-2xl font-bold text-white tabular-nums">
+            {analytics?.summary?.workouts ?? 0} <span className="text-xs font-medium text-white/70">sessions</span>
           </p>
         </Card>
 
         <Card hover tint="lavender" className="flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F0EBFE]/85 text-[#5B42B0] border border-white/75">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7C63D1]/28 text-[#DDD4FF] border border-[#CFC2FF]/42">
                 <GraduationCap className="h-[18px] w-[18px]" />
               </div>
               <div>
-                <h3 className="font-display text-sm font-semibold text-[#18211C]">Semester Progress</h3>
-                <p className="text-[11px] text-[#78877F]">Topic-based completion</p>
+                <h3 className="font-display text-sm font-semibold text-white">Semester Progress</h3>
+                <p className="text-[11px] text-white/70">Topic-based completion</p>
               </div>
             </div>
-            <Link to="/college" className="text-xs font-medium text-[#6651AD] hover:underline">Open</Link>
+            <Link to="/college" className="text-xs font-medium text-[#CFC2FF] hover:underline">Open</Link>
           </div>
           <div className="space-y-1.5">
-            <p className="font-display text-2xl font-bold text-[#18211C] tabular-nums">
+            <p className="font-display text-2xl font-bold text-white tabular-nums">
               {analytics?.semesterProgress?.progressPct ?? 0}%
             </p>
             <ProgressBar value={analytics?.semesterProgress?.progressPct ?? 0} variant="lavender" />
@@ -393,20 +393,20 @@ export function DashboardPage() {
         <Card hover tint="skysoft" className="flex flex-col justify-between gap-4 md:col-span-2 xl:col-span-1">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E6F2FE]/85 text-[#2A66AA] border border-white/75">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#3C86CE]/28 text-[#A6D8FF] border border-[#8CC8FF]/42">
                 <Cpu className="h-[18px] w-[18px]" />
               </div>
               <div>
-                <h3 className="font-display text-sm font-semibold text-[#18211C]">AI/ML 90-Day</h3>
-                <p className="text-[11px] text-[#78877F]">Task-based progress</p>
+                <h3 className="font-display text-sm font-semibold text-white">AI/ML 90-Day</h3>
+                <p className="text-[11px] text-white/70">Task-based progress</p>
               </div>
             </div>
-            <Link to="/ai-ml" className="text-xs font-medium text-[#3467A3] hover:underline">Open</Link>
+            <Link to="/ai-ml" className="text-xs font-medium text-[#8CC8FF] hover:underline">Open</Link>
           </div>
           <div className="space-y-1.5">
-            <p className="font-display text-2xl font-bold text-[#18211C] tabular-nums">
+            <p className="font-display text-2xl font-bold text-white tabular-nums">
               {analytics?.learningChallengeProgress?.progressPct ?? 0}%{' '}
-              <span className="text-xs font-medium text-[#78877F]">
+              <span className="text-xs font-medium text-white/70">
                 ({analytics?.learningChallengeProgress?.completedDays ?? 0}/90 days)
               </span>
             </p>
@@ -451,19 +451,19 @@ export function DashboardPage() {
               placeholder="New reminder..."
               value={remForm.title}
               onChange={(e) => setRemForm((p) => ({ ...p, title: e.target.value }))}
-              className="col-span-12 rounded-xl border border-white/34 bg-white/7 px-3 py-1.5 text-xs sm:col-span-5"
+              className="col-span-12 rounded-xl border border-white/34 bg-white/12 px-3 py-1.5 text-xs sm:col-span-5"
             />
             <input
               type="date"
               value={remForm.remindDate}
               onChange={(e) => setRemForm((p) => ({ ...p, remindDate: e.target.value }))}
-              className="col-span-5 rounded-xl border border-white/34 bg-white/7 px-2 py-1.5 text-xs sm:col-span-3"
+              className="col-span-5 rounded-xl border border-white/34 bg-white/12 px-2 py-1.5 text-xs sm:col-span-3"
             />
             <input
               type="time"
               value={remForm.remindTime}
               onChange={(e) => setRemForm((p) => ({ ...p, remindTime: e.target.value }))}
-              className="col-span-4 rounded-xl border border-white/34 bg-white/7 px-2 py-1.5 text-xs sm:col-span-2"
+              className="col-span-4 rounded-xl border border-white/34 bg-white/12 px-2 py-1.5 text-xs sm:col-span-2"
             />
             <Button type="submit" size="sm" className="col-span-3 sm:col-span-2">
               <Plus className="h-3.5 w-3.5" />
@@ -471,7 +471,7 @@ export function DashboardPage() {
           </form>
 
           {reminders.length === 0 ? (
-            <p className="py-4 text-center text-xs text-[#78877F]">No reminders yet — add one above.</p>
+            <p className="py-4 text-center text-xs text-white/70">No reminders yet — add one above.</p>
           ) : (
             <ul className="space-y-2">
               {reminders.slice(0, 6).map((rem) => {
@@ -487,14 +487,14 @@ export function DashboardPage() {
                       }}
                       className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
                     >
-                      <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${done ? 'border-[#3D8E66] bg-[#3D8E66] text-white' : 'border-white/44 bg-white/10'}`}>
+                      <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${done ? 'border-[#3D8E66] bg-[#3D8E66] text-white' : 'border-white/30 bg-white/10'}`}>
                         {done && <Check className="h-3 w-3" />}
                       </span>
                       <div className="min-w-0">
-                        <p className={`truncate font-medium ${done ? 'text-[#78877F] line-through' : 'text-[#18211C]'}`}>
+                        <p className={`truncate font-medium ${done ? 'text-white/70 line-through' : 'text-white'}`}>
                           {rem.title}
                         </p>
-                        <p className="text-[11px] text-[#78877F] tabular-nums">
+                        <p className="text-[11px] text-white/70 tabular-nums">
                           {rem.remindDate} · {rem.remindTime} IST
                         </p>
                       </div>
@@ -505,7 +505,7 @@ export function DashboardPage() {
                         await remindersApi.remove(rem.id);
                         setReminders((prev) => prev.filter((x) => x.id !== rem.id));
                       }}
-                      className="text-[#9A3A3A] cursor-pointer"
+                      className="text-[#FFA3A3] cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -529,10 +529,10 @@ export function DashboardPage() {
                   <Icon className="h-[17px] w-[17px]" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-[#18211C]">{title}</p>
-                  <p className="truncate text-xs text-[#78877F]">{desc}</p>
+                  <p className="truncate text-sm font-semibold text-white">{title}</p>
+                  <p className="truncate text-xs text-white/70">{desc}</p>
                 </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#98A49E]" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-white/65" />
               </Link>
             ))}
           </div>

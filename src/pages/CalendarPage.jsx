@@ -214,14 +214,14 @@ export function CalendarPage() {
         badge={<Badge variant="sage">IST · Live Feed</Badge>}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-white/34 bg-white/7 backdrop-blur-md p-1">
+            <div className="inline-flex rounded-xl border border-white/34 bg-white/12 backdrop-blur-md p-1">
               {['month', 'week'].map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setViewMode(m)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize cursor-pointer ${
-                    viewMode === m ? 'bg-[#E5F7EC]/18 text-[#0C381C]' : 'text-[#202E26]'
+                    viewMode === m ? 'bg-[#289652]/28 text-[#8CF5B2]' : 'text-white/90'
                   }`}
                 >
                   {m}
@@ -244,8 +244,8 @@ export function CalendarPage() {
             onClick={() => setSourceFilter(f.id)}
             className={`rounded-full border px-3 py-1 text-xs font-medium cursor-pointer ${
               sourceFilter === f.id
-                ? 'border-[#34A85D]/50 bg-[#E5F7EC]/16 text-[#0C381C] font-semibold backdrop-blur-sm'
-                : 'border-white/32 bg-white/7 text-[#131F18] backdrop-blur-sm hover:bg-white/18'
+                ? 'border-[#34A85D]/50 bg-[#289652]/26 text-[#8CF5B2] font-semibold backdrop-blur-sm'
+                : 'border-white/32 bg-white/12 text-white backdrop-blur-sm hover:bg-white/18'
             }`}
           >
             {f.label}
@@ -254,7 +254,7 @@ export function CalendarPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/22 backdrop-blur-sm px-4 py-2.5 text-xs text-[#6D1B1B]">
+        <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 backdrop-blur-sm px-4 py-2.5 text-xs text-[#FFC9C9]">
           {error}
         </div>
       )}
@@ -263,7 +263,7 @@ export function CalendarPage() {
         {/* Calendar Grid */}
         <Card className="lg:col-span-8">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold text-[#18211C]">{titleLabel}</h2>
+            <h2 className="font-display text-lg font-bold text-white">{titleLabel}</h2>
             <div className="flex items-center gap-1.5">
               <Button size="sm" variant="secondary" onClick={() => { setAnchorIso(todayIst); setSelectedIso(todayIst); }}>
                 Today
@@ -271,29 +271,29 @@ export function CalendarPage() {
               <button
                 type="button"
                 onClick={() => handleNavigate(-1)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/34 bg-white/7 backdrop-blur-md hover:bg-white/18 cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/34 bg-white/12 backdrop-blur-md hover:bg-white/18 cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => handleNavigate(1)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/34 bg-white/7 backdrop-blur-md hover:bg-white/18 cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/34 bg-white/12 backdrop-blur-md hover:bg-white/18 cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wider text-[#8B9891]">
+          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wider text-white/68">
             {WEEKDAYS.map((d) => (
               <div key={d} className="py-1">{d}</div>
             ))}
           </div>
 
           {loading ? (
-            <div className="flex items-center justify-center py-20 text-xs text-[#78877F]">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#3D8E66]" /> Loading calendar…
+            <div className="flex items-center justify-center py-20 text-xs text-white/70">
+              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#7CF0A6]" /> Loading calendar…
             </div>
           ) : viewMode === 'month' ? (
             <div className="mt-1 grid grid-cols-7 gap-1.5 sm:gap-2">
@@ -310,18 +310,18 @@ export function CalendarPage() {
                     onClick={() => setSelectedIso(iso)}
                     className={`flex min-h-[72px] flex-col justify-between rounded-xl border p-1.5 text-left transition-all cursor-pointer sm:p-2 ${
                       isSelected
-                        ? 'border-[#34A85D]/50 bg-[#E5F7EC]/15 backdrop-blur-sm'
+                        ? 'border-[#34A85D]/50 bg-[#289652]/24 backdrop-blur-sm'
                         : isToday
                         ? 'border-[#34A85D]/38 bg-white/11 backdrop-blur-sm'
-                        : 'border-white/24 bg-white/5 backdrop-blur-sm hover:bg-white/14'
+                        : 'border-white/24 bg-white/12 backdrop-blur-sm hover:bg-white/14'
                     }`}
                   >
                     <div className="flex w-full items-center justify-between">
-                      <span className="text-xs font-bold tabular-nums text-[#18211C]">
+                      <span className="text-xs font-bold tabular-nums text-white">
                         {Number(iso.slice(8))}
                       </span>
                       {meta?.completionPct !== null && meta?.completionPct !== undefined && (
-                        <span className="text-[10px] font-semibold text-[#2F7552] tabular-nums">
+                        <span className="text-[10px] font-semibold text-[#7CF0A6] tabular-nums">
                           {meta.completionPct}%
                         </span>
                       )}
@@ -342,7 +342,7 @@ export function CalendarPage() {
                         />
                       ))}
                       {evs.length > 3 && (
-                        <span className="text-[9px] font-semibold text-[#78877F]">+{evs.length - 3}</span>
+                        <span className="text-[9px] font-semibold text-white/70">+{evs.length - 3}</span>
                       )}
                     </div>
                   </button>
@@ -361,20 +361,20 @@ export function CalendarPage() {
                     type="button"
                     onClick={() => setSelectedIso(iso)}
                     className={`flex min-h-[180px] flex-col gap-1.5 rounded-xl border p-2.5 text-left cursor-pointer ${
-                      isSelected ? 'border-[#34A85D]/50 bg-[#E5F7EC]/15 backdrop-blur-sm' : 'border-white/26 bg-white/5 backdrop-blur-sm'
+                      isSelected ? 'border-[#34A85D]/50 bg-[#289652]/24 backdrop-blur-sm' : 'border-white/26 bg-white/12 backdrop-blur-sm'
                     }`}
                   >
-                    <div className="flex items-center justify-between border-b border-[#E5EAE7] pb-1">
+                    <div className="flex items-center justify-between border-b border-white/20 pb-1">
                       <span className="text-xs font-bold tabular-nums">{iso.slice(5)}</span>
                       {meta?.completionPct != null && (
-                        <span className="text-[10px] font-semibold text-[#2F7552]">{meta.completionPct}%</span>
+                        <span className="text-[10px] font-semibold text-[#7CF0A6]">{meta.completionPct}%</span>
                       )}
                     </div>
                     {evs.length === 0 ? (
-                      <span className="text-[10px] text-[#98A49E]">Clear</span>
+                      <span className="text-[10px] text-white/65">Clear</span>
                     ) : (
                       evs.map((ev) => (
-                        <div key={ev.id} className="truncate rounded-md border border-white/28 bg-white/10 px-1.5 py-1 text-[10px] font-medium text-[#0E1812]">
+                        <div key={ev.id} className="truncate rounded-md border border-white/28 bg-white/10 px-1.5 py-1 text-[10px] font-medium text-white">
                           {ev.time ? `${ev.time} ` : ''}{ev.title}
                         </div>
                       ))
@@ -391,28 +391,28 @@ export function CalendarPage() {
           <SectionHeader
             title={selectedIso}
             subtitle={selectedIso === todayIst ? 'Today (Asia/Kolkata)' : 'Selected day agenda'}
-            right={<CalendarDays className="h-4 w-4 text-[#3D8E66]" />}
+            right={<CalendarDays className="h-4 w-4 text-[#7CF0A6]" />}
           />
           {selectedEvents.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/34 bg-white/5 backdrop-blur-sm p-6 text-center text-xs text-[#2E3F35]">
+            <div className="rounded-xl border border-dashed border-white/34 bg-white/12 backdrop-blur-sm p-6 text-center text-xs text-white/75">
               No items scheduled for {selectedIso}.
             </div>
           ) : (
             <ul className="space-y-2.5">
               {selectedEvents.map((ev) => (
-                <li key={ev.id} className="rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm p-3 text-xs space-y-1.5">
+                <li key={ev.id} className="rounded-xl border border-white/28 bg-white/10 backdrop-blur-sm p-3 text-xs space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="font-semibold text-[#18211C]">{ev.title}</p>
+                    <p className="font-semibold text-white">{ev.title}</p>
                     <Badge variant={ev.color || 'neutral'}>{ev.source.replace('_', ' ')}</Badge>
                   </div>
-                  <div className="flex items-center justify-between text-[#607067]">
+                  <div className="flex items-center justify-between text-white/76">
                     <span className="inline-flex items-center gap-1">
                       {ev.time && <Clock className="h-3 w-3" />}
                       {ev.time ? `${ev.time} · ` : ''}{ev.meta}
                     </span>
                     {ev.editable && (
                       <div className="flex gap-1">
-                        <button type="button" onClick={() => openEditEvent(ev)} className="p-1 hover:text-[#18211C] cursor-pointer">
+                        <button type="button" onClick={() => openEditEvent(ev)} className="p-1 hover:text-white cursor-pointer">
                           <Edit3 className="h-3 w-3" />
                         </button>
                         <button
@@ -421,7 +421,7 @@ export function CalendarPage() {
                             await calendarApi.deleteEvent(ev.rawId);
                             await loadFeed();
                           }}
-                          className="p-1 text-[#9A3A3A] cursor-pointer"
+                          className="p-1 text-[#FFA3A3] cursor-pointer"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -441,11 +441,11 @@ export function CalendarPage() {
           <div className="absolute inset-0 bg-[#18211C]/30 backdrop-blur-[2px]" onClick={() => setEventModalOpen(false)} />
           <div className="relative z-10 w-full max-w-md rounded-[28px] glass-modal p-6">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-base font-bold text-[#18211C]">
+              <h3 className="font-display text-base font-bold text-white">
                 {editingEvent ? 'Edit Custom Event' : 'New Custom Event'}
               </h3>
               <button type="button" onClick={() => setEventModalOpen(false)} className="cursor-pointer">
-                <X className="h-4 w-4 text-[#607067]" />
+                <X className="h-4 w-4 text-white/76" />
               </button>
             </div>
             <form onSubmit={handleSaveEvent} className="space-y-3">
@@ -454,7 +454,7 @@ export function CalendarPage() {
                 placeholder="Event title"
                 value={eventForm.title}
                 onChange={(e) => setEventForm((p) => ({ ...p, title: e.target.value }))}
-                className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm"
               />
               <div className="grid grid-cols-2 gap-2.5">
                 <input
@@ -462,20 +462,20 @@ export function CalendarPage() {
                   required
                   value={eventForm.date}
                   onChange={(e) => setEventForm((p) => ({ ...p, date: e.target.value }))}
-                  className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                  className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                 />
                 <input
                   type="time"
                   value={eventForm.time}
                   onChange={(e) => setEventForm((p) => ({ ...p, time: e.target.value }))}
-                  className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                  className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <select
                   value={eventForm.category}
                   onChange={(e) => setEventForm((p) => ({ ...p, category: e.target.value }))}
-                  className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                  className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                 >
                   <option value="Personal">Personal</option>
                   <option value="Fitness">Fitness</option>
@@ -486,7 +486,7 @@ export function CalendarPage() {
                 <select
                   value={eventForm.color}
                   onChange={(e) => setEventForm((p) => ({ ...p, color: e.target.value }))}
-                  className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                  className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                 >
                   <option value="sage">Green</option>
                   <option value="lavender">Lavender</option>
@@ -499,7 +499,7 @@ export function CalendarPage() {
                 placeholder="Notes (optional)"
                 value={eventForm.description}
                 onChange={(e) => setEventForm((p) => ({ ...p, description: e.target.value }))}
-                className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
               />
               <div className="flex justify-end gap-2 pt-1">
                 <Button variant="secondary" onClick={() => setEventModalOpen(false)}>Cancel</Button>

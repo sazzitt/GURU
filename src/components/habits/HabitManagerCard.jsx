@@ -68,7 +68,7 @@ export function HabitManagerCard({
             className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer ${
               categoryFilter === 'ALL'
                 ? 'glass-pill-active font-semibold'
-                : 'border-white/32 bg-white/7 text-[#131F18] hover:bg-white/18 backdrop-blur-sm'
+                : 'border-white/32 bg-white/12 text-white hover:bg-white/18 backdrop-blur-sm'
             }`}
           >
             All
@@ -81,7 +81,7 @@ export function HabitManagerCard({
               className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer ${
                 categoryFilter === cat.value
                   ? 'glass-pill-active font-semibold'
-                  : 'border-white/32 bg-white/7 text-[#131F18] hover:bg-white/18 backdrop-blur-sm'
+                  : 'border-white/32 bg-white/12 text-white hover:bg-white/18 backdrop-blur-sm'
               }`}
             >
               {cat.label}
@@ -93,7 +93,7 @@ export function HabitManagerCard({
           <button
             type="button"
             onClick={onToggleShowArchived}
-            className="text-[11px] font-semibold text-[#607067] hover:text-[#18211C] cursor-pointer"
+            className="text-[11px] font-semibold text-white/76 hover:text-white cursor-pointer"
           >
             {showArchived ? 'Hide Archived' : 'Show Archived'}
           </button>
@@ -105,7 +105,7 @@ export function HabitManagerCard({
       </div>
 
       {isRestDay && (
-        <div className="flex items-center gap-2 rounded-xl border border-white/36 bg-[#F0EBFE]/14 backdrop-blur-sm px-3 py-2 text-xs text-[#2C1A62]">
+        <div className="flex items-center gap-2 rounded-xl border border-white/36 bg-[#7C63D1]/24 backdrop-blur-sm px-3 py-2 text-xs text-[#DDD4FF]">
           <Moon className="h-3.5 w-3.5 shrink-0" />
           <span>
             Rest day active — Fitness and rest-exempt habits do not count as missed today.
@@ -114,19 +114,19 @@ export function HabitManagerCard({
       )}
 
       {error && (
-        <div className="rounded-xl border border-[#F3DADA] bg-[#FCF1F1] px-3 py-2 text-xs text-[#9A3A3A]">
+        <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 px-3 py-2 text-xs text-[#FFA3A3]">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-10 text-xs text-[#78877F]">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#3D8E66]" />
+        <div className="flex items-center justify-center py-10 text-xs text-white/70">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#7CF0A6]" />
           Loading habits…
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-white/34 bg-white/5 backdrop-blur-sm px-4 py-8 text-center">
-          <p className="text-sm font-medium text-[#4E5D55]">
+        <div className="rounded-xl border border-dashed border-white/34 bg-white/12 backdrop-blur-sm px-4 py-8 text-center">
+          <p className="text-sm font-medium text-white/84">
             {habits.length === 0
               ? 'No habits yet — add your first daily, weekly, or custom habit.'
               : 'No habits match this category filter.'}
@@ -151,14 +151,14 @@ export function HabitManagerCard({
                 key={habit.id}
                 className={`group flex items-start gap-3 rounded-2xl border px-3.5 py-3 backdrop-blur-md transition-all ${
                   habit.isArchived
-                    ? 'border-white/24 bg-white/5 opacity-75'
+                    ? 'border-white/24 bg-white/12 opacity-75'
                     : habit.completed
-                    ? 'border-white/36 bg-[#E6F8ED]/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.38)]'
+                    ? 'border-white/36 bg-[#289652]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.38)]'
                     : excused
-                    ? 'border-white/36 bg-[#F1ECFE]/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.38)]'
+                    ? 'border-white/36 bg-[#7C63D1]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.38)]'
                     : offSchedule
                     ? 'border-white/24 bg-white/5'
-                    : 'border-white/30 bg-white/6 shadow-[inset_0_1px_0_rgba(255,255,255,0.34)] hover:border-white/52 hover:bg-white/14'
+                    : 'border-white/30 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.34)] hover:border-white/52 hover:bg-white/14'
                 }`}
               >
                 <button
@@ -170,8 +170,8 @@ export function HabitManagerCard({
                     habit.completed
                       ? 'border-[#3D8E66] bg-[#3D8E66] text-white'
                       : excused
-                      ? 'border-[#C9BDE8] bg-[#F0ECFB] text-[#6651AD]'
-                      : 'border-white/44 bg-white/10 hover:border-[#5BB97C]'
+                      ? 'border-[#CFC2FF]/48 bg-[#7C63D1]/30 text-[#DDD4FF]'
+                      : 'border-white/30 bg-white/10 hover:border-[#5BB97C]'
                   }`}
                 >
                   {busy ? (
@@ -188,8 +188,8 @@ export function HabitManagerCard({
                     <p
                       className={`text-sm font-medium leading-snug ${
                         habit.completed
-                          ? 'text-[#61756A] line-through decoration-[#A6BFB1]'
-                          : 'text-[#18211C]'
+                          ? 'text-white/62 line-through decoration-[#A6BFB1]'
+                          : 'text-white'
                       }`}
                     >
                       {habit.label}
@@ -203,7 +203,7 @@ export function HabitManagerCard({
                       </Badge>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-[#78877F]">
+                  <p className="mt-1 text-xs text-white/70">
                     {habit.timeLabel} · {formatScheduleLabel(habit.schedule)}
                     {habit.description ? ` · ${habit.description}` : ''}
                   </p>
@@ -218,7 +218,7 @@ export function HabitManagerCard({
                         onClick={() => onEdit(habit)}
                         title="Edit habit"
                         aria-label={`Edit ${habit.label}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#607067] hover:bg-[#EFF3F0] hover:text-[#18211C] cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-white/76 hover:bg-white/16 hover:text-white cursor-pointer"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                       </button>
@@ -227,7 +227,7 @@ export function HabitManagerCard({
                         onClick={() => onArchive(habit)}
                         title="Archive habit"
                         aria-label={`Archive ${habit.label}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#607067] hover:bg-[#EFF3F0] hover:text-[#18211C] cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-white/76 hover:bg-white/16 hover:text-white cursor-pointer"
                       >
                         <Archive className="h-3.5 w-3.5" />
                       </button>
@@ -238,7 +238,7 @@ export function HabitManagerCard({
                       onClick={() => onRestore(habit)}
                       title="Restore habit"
                       aria-label={`Restore ${habit.label}`}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[#0C381C] hover:bg-[#E5F7EC]/18 cursor-pointer"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[#8CF5B2] hover:bg-[#289652]/28 cursor-pointer"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                     </button>
@@ -248,7 +248,7 @@ export function HabitManagerCard({
                     onClick={() => onDelete(habit)}
                     title="Delete habit"
                     aria-label={`Delete ${habit.label}`}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg text-[#9A3A3A] hover:bg-[#FCF1F1] cursor-pointer"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg text-[#FFA3A3] hover:bg-[#C84A4A]/28 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

@@ -201,7 +201,7 @@ export function DailyCheckInPage() {
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="rounded-xl border border-white/34 bg-white/7 backdrop-blur-md px-3 py-2 text-xs font-medium text-[#0E1812]"
+              className="rounded-xl border border-white/34 bg-white/12 backdrop-blur-md px-3 py-2 text-xs font-medium text-white"
             />
             {!isToday && (
               <Button size="sm" variant="secondary" onClick={() => setSelectedDate(serverToday)}>
@@ -213,7 +213,7 @@ export function DailyCheckInPage() {
       />
 
       {lockedPastDay && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-white/46 bg-[#F0EBFE]/14 backdrop-blur-sm px-4 py-3 text-xs text-[#34216F]">
+        <div className="flex items-center gap-2.5 rounded-xl border border-white/46 bg-[#7C63D1]/24 backdrop-blur-sm px-4 py-3 text-xs text-[#DDD4FF]">
           <Lock className="h-4 w-4 shrink-0" />
           <span>
             {selectedDate} is a past closed day and is locked read-only to preserve accurate history.
@@ -223,22 +223,22 @@ export function DailyCheckInPage() {
       )}
 
       {message && (
-        <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#E5F7EC]/15 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#0F4222]">
+        <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#289652]/24 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#8CF5B2]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{message}</span>
         </div>
       )}
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#F3DADA] bg-[#FCF1F1] px-4 py-2.5 text-xs font-medium text-[#9A3A3A]">
+        <div className="flex items-center gap-2 rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 px-4 py-2.5 text-xs font-medium text-[#FFA3A3]">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {loading ? (
-        <Card className="flex items-center justify-center py-16 text-sm text-[#78877F]">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#3D8E66]" />
+        <Card className="flex items-center justify-center py-16 text-sm text-white/70">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#7CF0A6]" />
           Loading check-in for {selectedDate}…
         </Card>
       ) : (
@@ -248,14 +248,14 @@ export function DailyCheckInPage() {
             {/* Rest Day Toggle */}
             <Card tint="lavender" className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/48 bg-[#EFEAFA]/16 backdrop-blur-sm text-[#34216F]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/48 bg-[#7C63D1]/26 backdrop-blur-sm text-[#DDD4FF]">
                   <Moon className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-display text-sm font-semibold text-[#18211C]">
+                  <h3 className="font-display text-sm font-semibold text-white">
                     Mark as Rest / Recovery Day
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#607067]">
+                  <p className="mt-0.5 text-xs text-white/76">
                     Fitness &amp; rest-exempt habits will be excused instead of counted as missed workouts.
                   </p>
                 </div>
@@ -293,8 +293,8 @@ export function DailyCheckInPage() {
                         onClick={() => setForm((prev) => ({ ...prev, mood }))}
                         className={`rounded-full border px-4 py-1.5 text-xs font-medium backdrop-blur-md transition-all cursor-pointer disabled:opacity-60 ${
                           active
-                            ? 'border-[#34A85D]/50 bg-[#E5F7EC]/18 text-[#0C381C] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.44)]'
-                            : 'border-white/32 bg-white/7 text-[#131F18] hover:bg-white/18'
+                            ? 'border-[#34A85D]/50 bg-[#289652]/28 text-[#8CF5B2] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.44)]'
+                            : 'border-white/32 bg-white/12 text-white hover:bg-white/18'
                         }`}
                       >
                         {mood}
@@ -305,11 +305,11 @@ export function DailyCheckInPage() {
 
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#607067]">
-                      <Zap className="h-3.5 w-3.5 text-[#7C67C4]" />
+                    <p className="inline-flex items-center gap-1.5 text-xs font-medium text-white/76">
+                      <Zap className="h-3.5 w-3.5 text-[#C4B5FF]" />
                       Energy level
                     </p>
-                    <span className="text-xs font-semibold text-[#59449E] tabular-nums">
+                    <span className="text-xs font-semibold text-[#CFC2FF] tabular-nums">
                       {form.energy} / 5
                     </span>
                   </div>
@@ -322,8 +322,8 @@ export function DailyCheckInPage() {
                         onClick={() => setForm((prev) => ({ ...prev, energy: level }))}
                         className={`rounded-xl border py-2.5 text-sm font-semibold tabular-nums backdrop-blur-md transition-all cursor-pointer disabled:opacity-60 ${
                           form.energy >= level
-                            ? 'border-[#CFC1F5]/50 bg-[#EDE6FE]/16 text-[#2C1A62] shadow-[inset_0_1px_0_rgba(255,255,255,0.44)]'
-                            : 'border-white/30 bg-white/6 text-[#16231B] hover:bg-white/16'
+                            ? 'border-[#CFC1F5]/50 bg-[#7C63D1]/28 text-[#DDD4FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.44)]'
+                            : 'border-white/30 bg-white/10 text-white/90 hover:bg-white/16'
                         }`}
                       >
                         {level}
@@ -342,8 +342,8 @@ export function DailyCheckInPage() {
               />
               <div className="space-y-4">
                 <div>
-                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#3F4E46]">
-                    <SunMedium className="h-3.5 w-3.5 text-[#3D8E66]" />
+                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-white/88">
+                    <SunMedium className="h-3.5 w-3.5 text-[#7CF0A6]" />
                     One-line intention
                   </label>
                   <input
@@ -352,14 +352,14 @@ export function DailyCheckInPage() {
                     value={form.intention}
                     onChange={(e) => setForm((prev) => ({ ...prev, intention: e.target.value }))}
                     placeholder="What matters most today?"
-                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none disabled:opacity-70"
+                    className="w-full rounded-xl border border-white/34 bg-white/12 px-3.5 py-2.5 text-sm text-white focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none disabled:opacity-70"
                   />
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold text-[#3F4E46]">Top 3 non-negotiables</p>
+                  <p className="text-xs font-semibold text-white/88">Top 3 non-negotiables</p>
                   {form.priorities.map((val, idx) => (
                     <div key={idx} className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/46 bg-[#E5F7EC]/15 font-display text-xs font-bold text-[#0C381C] backdrop-blur-sm">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/46 bg-[#289652]/24 font-display text-xs font-bold text-[#8CF5B2] backdrop-blur-sm">
                         {idx + 1}
                       </span>
                       <input
@@ -368,7 +368,7 @@ export function DailyCheckInPage() {
                         value={val}
                         onChange={(e) => updatePriority(idx, e.target.value)}
                         placeholder={`Priority ${idx + 1}`}
-                        className="w-full rounded-xl border border-white/34 bg-white/7 px-3.5 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none disabled:opacity-70"
+                        className="w-full rounded-xl border border-white/34 bg-white/12 px-3.5 py-2 text-sm text-white focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none disabled:opacity-70"
                       />
                     </div>
                   ))}
@@ -384,8 +384,8 @@ export function DailyCheckInPage() {
               />
               <div className="space-y-4">
                 <div>
-                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#3F4E46]">
-                    <FileText className="h-3.5 w-3.5 text-[#3D8E66]" />
+                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-white/88">
+                    <FileText className="h-3.5 w-3.5 text-[#7CF0A6]" />
                     Daily notes
                   </label>
                   <textarea
@@ -394,12 +394,12 @@ export function DailyCheckInPage() {
                     value={form.notes}
                     onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
                     placeholder="Free-form log for workouts, study progress, or blockers…"
-                    className="w-full resize-none rounded-xl border border-white/34 bg-white/7 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none disabled:opacity-70"
+                    className="w-full resize-none rounded-xl border border-white/34 bg-white/12 px-3.5 py-2.5 text-sm text-white focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none disabled:opacity-70"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#3F4E46]">
-                    <Heart className="h-3.5 w-3.5 text-[#7C67C4]" />
+                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-white/88">
+                    <Heart className="h-3.5 w-3.5 text-[#C4B5FF]" />
                     Gratitude
                   </label>
                   <textarea
@@ -407,12 +407,12 @@ export function DailyCheckInPage() {
                     disabled={!isEditable}
                     value={form.gratitude}
                     onChange={(e) => setForm((prev) => ({ ...prev, gratitude: e.target.value }))}
-                    className="w-full resize-none rounded-xl border border-white/34 bg-white/7 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#7C67C4]/70 focus:bg-white/20 focus:outline-none disabled:opacity-70"
+                    className="w-full resize-none rounded-xl border border-white/34 bg-white/12 px-3.5 py-2.5 text-sm text-white focus:border-[#7C67C4]/70 focus:bg-white/20 focus:outline-none disabled:opacity-70"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#3F4E46]">
-                    <Sparkles className="h-3.5 w-3.5 text-[#467FC0]" />
+                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-white/88">
+                    <Sparkles className="h-3.5 w-3.5 text-[#8CC8FF]" />
                     Evening reflection
                   </label>
                   <textarea
@@ -420,7 +420,7 @@ export function DailyCheckInPage() {
                     disabled={!isEditable}
                     value={form.reflection}
                     onChange={(e) => setForm((prev) => ({ ...prev, reflection: e.target.value }))}
-                    className="w-full resize-none rounded-xl border border-white/34 bg-white/7 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#467FC0]/70 focus:bg-white/20 focus:outline-none disabled:opacity-70"
+                    className="w-full resize-none rounded-xl border border-white/34 bg-white/12 px-3.5 py-2.5 text-sm text-white focus:border-[#467FC0]/70 focus:bg-white/20 focus:outline-none disabled:opacity-70"
                   />
                 </div>
               </div>
@@ -430,7 +430,7 @@ export function DailyCheckInPage() {
           {/* Right Column */}
           <div className="space-y-4 lg:col-span-4">
             <Card className="flex flex-col items-center text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#3D8E66]">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#7CF0A6]">
                 {selectedDate} Summary
               </p>
               <div className="my-4">
@@ -444,16 +444,16 @@ export function DailyCheckInPage() {
                   sublabel="Scheduled"
                 />
               </div>
-              <p className="text-sm font-medium text-[#18211C]">
+              <p className="text-sm font-medium text-white">
                 {summary?.completedCount ?? 0} / {summary?.countedTotal ?? 0} counted complete
               </p>
               {summary?.excusedCount > 0 && (
-                <p className="mt-1 text-xs text-[#6651AD]">
+                <p className="mt-1 text-xs text-[#CFC2FF]">
                   {summary.excusedCount} Fitness habit(s) excused (Rest Day)
                 </p>
               )}
               {checkInMeta && (
-                <p className="mt-1.5 text-[11px] text-[#78877F]">
+                <p className="mt-1.5 text-[11px] text-white/70">
                   Revision #{checkInMeta.revision}
                   {checkInMeta.reopenedCount > 0 ? ` · Reopened ${checkInMeta.reopenedCount}x` : ''}
                 </p>
@@ -466,8 +466,8 @@ export function DailyCheckInPage() {
               <div className="space-y-4">
                 <div>
                   <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#4E5D55]">
-                      <Moon className="h-3.5 w-3.5 text-[#7C67C4]" /> Sleep
+                    <span className="inline-flex items-center gap-1.5 font-medium text-white/84">
+                      <Moon className="h-3.5 w-3.5 text-[#C4B5FF]" /> Sleep
                     </span>
                     <span className="font-semibold tabular-nums">{form.sleepHours} hrs</span>
                   </div>
@@ -484,8 +484,8 @@ export function DailyCheckInPage() {
                 </div>
                 <div>
                   <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#4E5D55]">
-                      <Droplets className="h-3.5 w-3.5 text-[#467FC0]" /> Hydration
+                    <span className="inline-flex items-center gap-1.5 font-medium text-white/84">
+                      <Droplets className="h-3.5 w-3.5 text-[#8CC8FF]" /> Hydration
                     </span>
                     <span className="font-semibold tabular-nums">{form.waterLiters} L</span>
                   </div>
@@ -502,8 +502,8 @@ export function DailyCheckInPage() {
                 </div>
                 <div>
                   <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#4E5D55]">
-                      <Footprints className="h-3.5 w-3.5 text-[#3D8E66]" /> Steps
+                    <span className="inline-flex items-center gap-1.5 font-medium text-white/84">
+                      <Footprints className="h-3.5 w-3.5 text-[#7CF0A6]" /> Steps
                     </span>
                     <span className="font-semibold tabular-nums">{form.steps.toLocaleString()}</span>
                   </div>
@@ -556,10 +556,10 @@ export function DailyCheckInPage() {
               <SectionHeader
                 title="Audit Trail"
                 subtitle={`${auditLogs.length} recorded event(s)`}
-                right={<History className="h-4 w-4 text-[#78877F]" />}
+                right={<History className="h-4 w-4 text-white/70" />}
               />
               {auditLogs.length === 0 ? (
-                <p className="text-xs text-[#78877F]">
+                <p className="text-xs text-white/70">
                   No edits logged for this date yet.
                 </p>
               ) : (
@@ -569,8 +569,8 @@ export function DailyCheckInPage() {
                       key={log.id}
                       className="glass-tile rounded-xl px-3 py-2 text-xs"
                     >
-                      <p className="font-medium text-[#18211C]">{log.summary}</p>
-                      <p className="mt-0.5 text-[11px] text-[#78877F]">
+                      <p className="font-medium text-white">{log.summary}</p>
+                      <p className="mt-0.5 text-[11px] text-white/70">
                         {new Date(log.createdAt).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit',

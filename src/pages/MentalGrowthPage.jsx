@@ -134,8 +134,8 @@ export function MentalGrowthPage() {
             onClick={() => setTab(t.id)}
             className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               tab === t.id
-                ? 'border-[#6651AD]/50 bg-[#F0EBFE]/16 text-[#2C1A62] backdrop-blur-sm'
-                : 'border-white/32 bg-white/7 text-[#131F18] backdrop-blur-sm hover:bg-white/18'
+                ? 'border-[#6651AD]/50 bg-[#7C63D1]/26 text-[#DDD4FF] backdrop-blur-sm'
+                : 'border-white/32 bg-white/12 text-white backdrop-blur-sm hover:bg-white/18'
             }`}
           >
             {t.label}
@@ -144,19 +144,19 @@ export function MentalGrowthPage() {
       </div>
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#E5F7EC]/15 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#0F4222]">
+        <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#289652]/24 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#8CF5B2]">
           <CheckCircle2 className="h-4 w-4 shrink-0" /> {notice}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/22 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#6D1B1B]">
+        <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#FFC9C9]">
           {error}
         </div>
       )}
 
       {loading ? (
-        <Card className="flex items-center justify-center py-16 text-sm text-[#78877F]">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#7C67C4]" /> Loading Mental Growth…
+        <Card className="flex items-center justify-center py-16 text-sm text-white/70">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#C4B5FF]" /> Loading Mental Growth…
         </Card>
       ) : (
         <>
@@ -167,7 +167,7 @@ export function MentalGrowthPage() {
                 <SectionHeader
                   title="Daily Mood Tracker"
                   subtitle="Self-reflection log (not a clinical assessment)"
-                  right={<Smile className="h-4 w-4 text-[#7C67C4]" />}
+                  right={<Smile className="h-4 w-4 text-[#C4B5FF]" />}
                 />
                 <form
                   onSubmit={async (e) => {
@@ -189,12 +189,12 @@ export function MentalGrowthPage() {
                       type="date"
                       value={moodForm.date}
                       onChange={(e) => setMoodForm((p) => ({ ...p, date: e.target.value }))}
-                      className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                      className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                     />
                     <select
                       value={moodForm.mood}
                       onChange={(e) => setMoodForm((p) => ({ ...p, mood: e.target.value }))}
-                      className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                      className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                     >
                       {['Calm', 'Focused', 'Energized', 'Steady', 'Stressed', 'Tired'].map((m) => (
                         <option key={m}>{m}</option>
@@ -216,14 +216,14 @@ export function MentalGrowthPage() {
                     placeholder="Context / note (optional)"
                     value={moodForm.notes}
                     onChange={(e) => setMoodForm((p) => ({ ...p, notes: e.target.value }))}
-                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                   />
                   <Button type="submit" className="w-full">Save Mood</Button>
                 </form>
 
                 <ul className="space-y-2 pt-2">
                   {moods.slice(0, 6).map((m) => (
-                    <li key={m.id} className="flex items-center justify-between rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm px-3 py-2 text-xs">
+                    <li key={m.id} className="flex items-center justify-between rounded-xl border border-white/28 bg-white/10 backdrop-blur-sm px-3 py-2 text-xs">
                       <span><strong>{m.date}</strong> · {m.mood} ({m.score}/10){m.notes ? ` — ${m.notes}` : ''}</span>
                       <button
                         type="button"
@@ -231,7 +231,7 @@ export function MentalGrowthPage() {
                           await mentalApi.deleteMood(m.id);
                           setMoods((prev) => prev.filter((x) => x.id !== m.id));
                         }}
-                        className="text-[#9A3A3A] cursor-pointer"
+                        className="text-[#FFA3A3] cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -244,7 +244,7 @@ export function MentalGrowthPage() {
                 <SectionHeader
                   title="Screen-Time Habit Tracker"
                   subtitle="Track daily minutes and phone-free boundaries"
-                  right={<ShieldCheck className="h-4 w-4 text-[#3D8E66]" />}
+                  right={<ShieldCheck className="h-4 w-4 text-[#7CF0A6]" />}
                 />
                 <form
                   onSubmit={async (e) => {
@@ -267,7 +267,7 @@ export function MentalGrowthPage() {
                       type="date"
                       value={screenForm.date}
                       onChange={(e) => setScreenForm((p) => ({ ...p, date: e.target.value }))}
-                      className="rounded-xl border border-white/34 bg-white/7 px-2.5 py-2 text-xs"
+                      className="rounded-xl border border-white/34 bg-white/12 px-2.5 py-2 text-xs"
                     />
                     <input
                       type="number"
@@ -275,7 +275,7 @@ export function MentalGrowthPage() {
                       placeholder="Mins used"
                       value={screenForm.totalMinutes}
                       onChange={(e) => setScreenForm((p) => ({ ...p, totalMinutes: e.target.value }))}
-                      className="rounded-xl border border-white/34 bg-white/7 px-2.5 py-2 text-xs tabular-nums"
+                      className="rounded-xl border border-white/34 bg-white/12 px-2.5 py-2 text-xs tabular-nums"
                     />
                     <input
                       type="number"
@@ -283,10 +283,10 @@ export function MentalGrowthPage() {
                       placeholder="Goal mins"
                       value={screenForm.goalMinutes}
                       onChange={(e) => setScreenForm((p) => ({ ...p, goalMinutes: e.target.value }))}
-                      className="rounded-xl border border-white/34 bg-white/7 px-2.5 py-2 text-xs tabular-nums"
+                      className="rounded-xl border border-white/34 bg-white/12 px-2.5 py-2 text-xs tabular-nums"
                     />
                   </div>
-                  <div className="flex flex-wrap gap-4 text-xs text-[#43524A]">
+                  <div className="flex flex-wrap gap-4 text-xs text-white/86">
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input
                         type="checkbox"
@@ -311,7 +311,7 @@ export function MentalGrowthPage() {
 
                 <ul className="space-y-2 pt-2">
                   {screenLogs.slice(0, 6).map((s) => (
-                    <li key={s.id} className="flex items-center justify-between rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm px-3 py-2 text-xs">
+                    <li key={s.id} className="flex items-center justify-between rounded-xl border border-white/28 bg-white/10 backdrop-blur-sm px-3 py-2 text-xs">
                       <span className="tabular-nums">
                         <strong>{s.date}</strong> · {s.totalMinutes}/{s.goalMinutes} min
                       </span>
@@ -321,7 +321,7 @@ export function MentalGrowthPage() {
                           await mentalApi.deleteScreenTime(s.id);
                           setScreenLogs((prev) => prev.filter((x) => x.id !== s.id));
                         }}
-                        className="text-[#9A3A3A] cursor-pointer"
+                        className="text-[#FFA3A3] cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -339,7 +339,7 @@ export function MentalGrowthPage() {
                 <SectionHeader
                   title="Meditation Tracker"
                   subtitle="Mindfulness, breathwork, and focus sessions"
-                  right={<Brain className="h-4 w-4 text-[#7C67C4]" />}
+                  right={<Brain className="h-4 w-4 text-[#C4B5FF]" />}
                 />
                 <form
                   onSubmit={async (e) => {
@@ -360,7 +360,7 @@ export function MentalGrowthPage() {
                     type="date"
                     value={medForm.date}
                     onChange={(e) => setMedForm((p) => ({ ...p, date: e.target.value }))}
-                    className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                    className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                   />
                   <input
                     type="number"
@@ -368,20 +368,20 @@ export function MentalGrowthPage() {
                     placeholder="Minutes"
                     value={medForm.durationMins}
                     onChange={(e) => setMedForm((p) => ({ ...p, durationMins: e.target.value }))}
-                    className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs tabular-nums"
+                    className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs tabular-nums"
                   />
                   <input
                     placeholder="Style (e.g., Breathwork)"
                     value={medForm.style}
                     onChange={(e) => setMedForm((p) => ({ ...p, style: e.target.value }))}
-                    className="col-span-2 rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                    className="col-span-2 rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                   />
                   <Button type="submit" className="col-span-2">Log Session</Button>
                 </form>
 
                 <ul className="space-y-2">
                   {meditations.slice(0, 6).map((m) => (
-                    <li key={m.id} className="flex items-center justify-between rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm px-3 py-2 text-xs">
+                    <li key={m.id} className="flex items-center justify-between rounded-xl border border-white/28 bg-white/10 backdrop-blur-sm px-3 py-2 text-xs">
                       <span><strong>{m.date}</strong> · {m.durationMins} min ({m.style})</span>
                       <button
                         type="button"
@@ -389,7 +389,7 @@ export function MentalGrowthPage() {
                           await mentalApi.deleteMeditation(m.id);
                           setMeditations((prev) => prev.filter((x) => x.id !== m.id));
                         }}
-                        className="text-[#9A3A3A] cursor-pointer"
+                        className="text-[#FFA3A3] cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -402,7 +402,7 @@ export function MentalGrowthPage() {
                 <SectionHeader
                   title="English-Speaking Practice"
                   subtitle="Track fluency reps, topics, and self-rated confidence"
-                  right={<Mic className="h-4 w-4 text-[#467FC0]" />}
+                  right={<Mic className="h-4 w-4 text-[#8CC8FF]" />}
                 />
                 <form
                   onSubmit={async (e) => {
@@ -426,7 +426,7 @@ export function MentalGrowthPage() {
                       type="date"
                       value={speakForm.date}
                       onChange={(e) => setSpeakForm((p) => ({ ...p, date: e.target.value }))}
-                      className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                      className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                     />
                     <input
                       type="number"
@@ -434,7 +434,7 @@ export function MentalGrowthPage() {
                       placeholder="Minutes"
                       value={speakForm.durationMins}
                       onChange={(e) => setSpeakForm((p) => ({ ...p, durationMins: e.target.value }))}
-                      className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs tabular-nums"
+                      className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs tabular-nums"
                     />
                   </div>
                   <input
@@ -442,7 +442,7 @@ export function MentalGrowthPage() {
                     placeholder="Topic practiced (e.g., System design walkthrough)"
                     value={speakForm.topic}
                     onChange={(e) => setSpeakForm((p) => ({ ...p, topic: e.target.value }))}
-                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                   />
                   <div className="flex items-center gap-3 text-xs">
                     <span>Confidence: <strong>{speakForm.confidence}/5</strong></span>
@@ -460,7 +460,7 @@ export function MentalGrowthPage() {
 
                 <ul className="space-y-2">
                   {speaking.slice(0, 6).map((s) => (
-                    <li key={s.id} className="flex items-center justify-between rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm px-3 py-2 text-xs">
+                    <li key={s.id} className="flex items-center justify-between rounded-xl border border-white/28 bg-white/10 backdrop-blur-sm px-3 py-2 text-xs">
                       <span><strong>{s.topic}</strong> · {s.durationMins}m · {s.confidence}/5 ({s.date})</span>
                       <button
                         type="button"
@@ -468,7 +468,7 @@ export function MentalGrowthPage() {
                           await mentalApi.deleteSpeaking(s.id);
                           setSpeaking((prev) => prev.filter((x) => x.id !== s.id));
                         }}
-                        className="text-[#9A3A3A] cursor-pointer"
+                        className="text-[#FFA3A3] cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -506,14 +506,14 @@ export function MentalGrowthPage() {
                     placeholder="Title"
                     value={bookForm.title}
                     onChange={(e) => setBookForm((p) => ({ ...p, title: e.target.value }))}
-                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm"
                   />
                   <input
                     required
                     placeholder="Author"
                     value={bookForm.author}
                     onChange={(e) => setBookForm((p) => ({ ...p, author: e.target.value }))}
-                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm"
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <input
@@ -522,7 +522,7 @@ export function MentalGrowthPage() {
                       placeholder="Total pages"
                       value={bookForm.totalPages}
                       onChange={(e) => setBookForm((p) => ({ ...p, totalPages: e.target.value }))}
-                      className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs tabular-nums"
+                      className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs tabular-nums"
                     />
                     <input
                       type="number"
@@ -530,7 +530,7 @@ export function MentalGrowthPage() {
                       placeholder="Current page"
                       value={bookForm.currentPage}
                       onChange={(e) => setBookForm((p) => ({ ...p, currentPage: e.target.value }))}
-                      className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs tabular-nums"
+                      className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs tabular-nums"
                     />
                   </div>
                   <Button type="submit" className="w-full">Add Book</Button>
@@ -541,20 +541,20 @@ export function MentalGrowthPage() {
                 <SectionHeader
                   title="Your Library"
                   subtitle={`${books.length} tracked book(s)`}
-                  right={<BookOpen className="h-4 w-4 text-[#7C67C4]" />}
+                  right={<BookOpen className="h-4 w-4 text-[#C4B5FF]" />}
                 />
                 {books.length === 0 ? (
-                  <p className="py-8 text-center text-xs text-[#78877F]">No books added yet.</p>
+                  <p className="py-8 text-center text-xs text-white/70">No books added yet.</p>
                 ) : (
                   <div className="space-y-3">
                     {books.map((book) => {
                       const pct = Math.min(100, Math.round((book.currentPage / book.totalPages) * 100));
                       return (
-                        <div key={book.id} className="rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm p-4 space-y-2">
+                        <div key={book.id} className="rounded-xl border border-white/28 bg-white/10 backdrop-blur-sm p-4 space-y-2">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <p className="font-display text-sm font-bold text-[#18211C]">{book.title}</p>
-                              <p className="text-xs text-[#78877F]">{book.author}</p>
+                              <p className="font-display text-sm font-bold text-white">{book.title}</p>
+                              <p className="text-xs text-white/70">{book.author}</p>
                             </div>
                             <div className="flex items-center gap-2">
                               <Badge variant={book.status === 'COMPLETED' ? 'sage' : 'lavender'}>
@@ -566,14 +566,14 @@ export function MentalGrowthPage() {
                                   await mentalApi.deleteBook(book.id);
                                   setBooks((prev) => prev.filter((x) => x.id !== book.id));
                                 }}
-                                className="text-[#9A3A3A] cursor-pointer"
+                                className="text-[#FFA3A3] cursor-pointer"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
                           </div>
                           <ProgressBar value={pct} variant="lavender" height="h-1.5" />
-                          <div className="flex items-center justify-between text-xs text-[#607067] tabular-nums">
+                          <div className="flex items-center justify-between text-xs text-white/76 tabular-nums">
                             <span>{book.currentPage} / {book.totalPages} pages ({pct}%)</span>
                             <button
                               type="button"
@@ -582,7 +582,7 @@ export function MentalGrowthPage() {
                                 const res = await mentalApi.updateBook(book.id, { currentPage: nextPage });
                                 setBooks((prev) => prev.map((x) => (x.id === book.id ? res.book : x)));
                               }}
-                              className="font-semibold text-[#6651AD] hover:underline cursor-pointer"
+                              className="font-semibold text-[#CFC2FF] hover:underline cursor-pointer"
                             >
                               +15 pages
                             </button>
@@ -603,7 +603,7 @@ export function MentalGrowthPage() {
                 <SectionHeader
                   title="New Private Entry"
                   subtitle="Stored strictly for your authenticated account"
-                  right={<Feather className="h-4 w-4 text-[#7C67C4]" />}
+                  right={<Feather className="h-4 w-4 text-[#C4B5FF]" />}
                 />
                 <form
                   onSubmit={async (e) => {
@@ -627,13 +627,13 @@ export function MentalGrowthPage() {
                       type="date"
                       value={journalForm.date}
                       onChange={(e) => setJournalForm((p) => ({ ...p, date: e.target.value }))}
-                      className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                      className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                     />
                     <input
                       placeholder="Tags (optional)"
                       value={journalForm.tags}
                       onChange={(e) => setJournalForm((p) => ({ ...p, tags: e.target.value }))}
-                      className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                      className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                     />
                   </div>
                   <input
@@ -641,7 +641,7 @@ export function MentalGrowthPage() {
                     placeholder="Entry title"
                     value={journalForm.title}
                     onChange={(e) => setJournalForm((p) => ({ ...p, title: e.target.value }))}
-                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm"
                   />
                   <textarea
                     required
@@ -649,7 +649,7 @@ export function MentalGrowthPage() {
                     placeholder="Write freely…"
                     value={journalForm.content}
                     onChange={(e) => setJournalForm((p) => ({ ...p, content: e.target.value }))}
-                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm"
                   />
                   <Button type="submit" className="w-full">Save Entry</Button>
                 </form>
@@ -658,15 +658,15 @@ export function MentalGrowthPage() {
               <Card className="lg:col-span-7">
                 <SectionHeader title="Private Entries" subtitle={`${journal.length} entry(s)`} />
                 {journal.length === 0 ? (
-                  <p className="py-10 text-center text-xs text-[#78877F]">No journal entries yet.</p>
+                  <p className="py-10 text-center text-xs text-white/70">No journal entries yet.</p>
                 ) : (
                   <div className="space-y-3">
                     {journal.map((entry) => (
-                      <div key={entry.id} className="rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm p-4 space-y-1.5">
+                      <div key={entry.id} className="rounded-xl border border-white/28 bg-white/10 backdrop-blur-sm p-4 space-y-1.5">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="font-display text-sm font-bold text-[#18211C]">{entry.title}</p>
-                            <p className="text-[11px] text-[#78877F]">{entry.date}{entry.tags ? ` · ${entry.tags}` : ''}</p>
+                            <p className="font-display text-sm font-bold text-white">{entry.title}</p>
+                            <p className="text-[11px] text-white/70">{entry.date}{entry.tags ? ` · ${entry.tags}` : ''}</p>
                           </div>
                           <button
                             type="button"
@@ -674,12 +674,12 @@ export function MentalGrowthPage() {
                               await mentalApi.deleteJournal(entry.id);
                               setJournal((prev) => prev.filter((x) => x.id !== entry.id));
                             }}
-                            className="text-[#9A3A3A] cursor-pointer"
+                            className="text-[#FFA3A3] cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <p className="whitespace-pre-wrap text-xs leading-relaxed text-[#43524A]">{entry.content}</p>
+                        <p className="whitespace-pre-wrap text-xs leading-relaxed text-white/86">{entry.content}</p>
                       </div>
                     ))}
                   </div>
@@ -713,7 +713,7 @@ export function MentalGrowthPage() {
                     placeholder="Week key (e.g., 2026-W51)"
                     value={refForm.weekKey}
                     onChange={(e) => setRefForm((p) => ({ ...p, weekKey: e.target.value }))}
-                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                   />
                   {[
                     ['wins', 'Key wins this week'],
@@ -727,7 +727,7 @@ export function MentalGrowthPage() {
                       placeholder={label}
                       value={refForm[k]}
                       onChange={(e) => setRefForm((p) => ({ ...p, [k]: e.target.value }))}
-                      className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                      className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
                     />
                   ))}
                   <Button type="submit" className="w-full">Save Weekly Reflection</Button>
@@ -737,20 +737,20 @@ export function MentalGrowthPage() {
               <Card className="lg:col-span-6">
                 <SectionHeader title="Past Reflections" subtitle={`${reflections.length} saved`} />
                 {reflections.length === 0 ? (
-                  <p className="py-10 text-center text-xs text-[#78877F]">No weekly reflections saved yet.</p>
+                  <p className="py-10 text-center text-xs text-white/70">No weekly reflections saved yet.</p>
                 ) : (
                   <div className="space-y-3">
                     {reflections.map((r) => (
-                      <div key={r.id} className="rounded-xl border border-white/34 bg-[#F0EBFE]/12 backdrop-blur-sm p-4 text-xs space-y-1.5">
+                      <div key={r.id} className="rounded-xl border border-white/34 bg-[#7C63D1]/22 backdrop-blur-sm p-4 text-xs space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="font-display text-sm font-bold text-[#2E2554]">{r.weekKey}</span>
+                          <span className="font-display text-sm font-bold text-[#DDD4FF]">{r.weekKey}</span>
                           <button
                             type="button"
                             onClick={async () => {
                               await mentalApi.deleteReflection(r.id);
                               setReflections((prev) => prev.filter((x) => x.id !== r.id));
                             }}
-                            className="text-[#9A3A3A] cursor-pointer"
+                            className="text-[#FFA3A3] cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>

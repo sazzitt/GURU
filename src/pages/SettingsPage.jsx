@@ -23,8 +23,8 @@ function ToggleRow({ title, description, checked, onChange }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3">
       <div className="min-w-0">
-        <p className="text-sm font-medium text-[#18211C]">{title}</p>
-        <p className="mt-0.5 text-xs text-[#78877F]">{description}</p>
+        <p className="text-sm font-medium text-white">{title}</p>
+        <p className="mt-0.5 text-xs text-white/70">{description}</p>
       </div>
       <button
         type="button"
@@ -158,14 +158,14 @@ export function SettingsPage() {
       />
 
       {saveMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#E5F7EC]/15 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#0F4222]">
+        <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#289652]/24 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#8CF5B2]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{saveMessage}</span>
         </div>
       )}
 
       {errorMessage && (
-        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/22 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#6D1B1B]">
+        <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#FFC9C9]">
           {errorMessage}
         </div>
       )}
@@ -178,59 +178,59 @@ export function SettingsPage() {
             <SectionHeader
               title="Account Profile"
               subtitle="Scoped strictly to your authenticated user ID"
-              right={<User className="h-4 w-4 text-[#3D8E66]" />}
+              right={<User className="h-4 w-4 text-[#7CF0A6]" />}
             />
             <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#DCEFE4] font-display text-lg font-bold text-[#265D42]">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#289652]/32 font-display text-lg font-bold text-[#8CF5B2]">
                 {initials}
               </div>
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-display text-base font-bold text-[#18211C]">
+                  <p className="font-display text-base font-bold text-white">
                     {user?.fullName}
                   </p>
                   <Badge variant="sage" className="shrink-0">Owner</Badge>
                 </div>
-                <p className="truncate text-xs text-[#607067]">{user?.email}</p>
+                <p className="truncate text-xs text-white/76">{user?.email}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#3F4E46]">Full name</label>
+                <label className="mb-1 block text-xs font-semibold text-white/88">Full name</label>
                 <input
                   type="text"
                   value={profileForm.fullName}
                   onChange={(e) => setProfileForm((p) => ({ ...p, fullName: e.target.value }))}
-                  className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
+                  className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm text-white focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#3F4E46]">Timezone</label>
+                <label className="mb-1 block text-xs font-semibold text-white/88">Timezone</label>
                 <input
                   type="text"
                   value={profileForm.timezone}
                   onChange={(e) => setProfileForm((p) => ({ ...p, timezone: e.target.value }))}
-                  className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
+                  className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm text-white focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-[#3F4E46]">Role / Track</label>
+                <label className="mb-1 block text-xs font-semibold text-white/88">Role / Track</label>
                 <input
                   type="text"
                   value={profileForm.role}
                   onChange={(e) => setProfileForm((p) => ({ ...p, role: e.target.value }))}
-                  className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
+                  className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm text-white focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-[#3F4E46]">2027 Vision</label>
+                <label className="mb-1 block text-xs font-semibold text-white/88">2027 Vision</label>
                 <textarea
                   rows={2}
                   value={profileForm.vision}
                   onChange={(e) => setProfileForm((p) => ({ ...p, vision: e.target.value }))}
                   placeholder="Write your core 2027 direction…"
-                  className="w-full resize-none rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
+                  className="w-full resize-none rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm text-white focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
                 />
               </div>
             </div>
@@ -241,13 +241,13 @@ export function SettingsPage() {
             <SectionHeader
               title="Daily Target Benchmarks"
               subtitle="Persisted via PATCH /api/v1/settings"
-              right={<SlidersHorizontal className="h-4 w-4 text-[#7C67C4]" />}
+              right={<SlidersHorizontal className="h-4 w-4 text-[#C4B5FF]" />}
             />
             <div className="space-y-5">
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#3F4E46]">Workout duration target</span>
-                  <span className="font-semibold text-[#2F7552] tabular-nums">
+                  <span className="font-medium text-white/88">Workout duration target</span>
+                  <span className="font-semibold text-[#7CF0A6] tabular-nums">
                     {targetsForm.dailyWorkoutMins} min
                   </span>
                 </div>
@@ -266,8 +266,8 @@ export function SettingsPage() {
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#3F4E46]">College study block</span>
-                  <span className="font-semibold text-[#6651AD] tabular-nums">
+                  <span className="font-medium text-white/88">College study block</span>
+                  <span className="font-semibold text-[#CFC2FF] tabular-nums">
                     {targetsForm.dailyStudyHours} hrs
                   </span>
                 </div>
@@ -286,8 +286,8 @@ export function SettingsPage() {
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#3F4E46]">AI/ML challenge daily block</span>
-                  <span className="font-semibold text-[#3467A3] tabular-nums">
+                  <span className="font-medium text-white/88">AI/ML challenge daily block</span>
+                  <span className="font-semibold text-[#8CC8FF] tabular-nums">
                     {targetsForm.dailyAimlMins} min
                   </span>
                 </div>
@@ -306,8 +306,8 @@ export function SettingsPage() {
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#3F4E46]">Hydration target</span>
-                  <span className="font-semibold text-[#3467A3] tabular-nums">
+                  <span className="font-medium text-white/88">Hydration target</span>
+                  <span className="font-semibold text-[#8CC8FF] tabular-nums">
                     {Number(targetsForm.dailyWaterLiters).toFixed(1)} L
                   </span>
                 </div>
@@ -333,7 +333,7 @@ export function SettingsPage() {
             <SectionHeader
               title="Notifications & Focus"
               subtitle="Saved with your account preferences"
-              right={<Bell className="h-4 w-4 text-[#467FC0]" />}
+              right={<Bell className="h-4 w-4 text-[#8CC8FF]" />}
             />
             <div className="divide-y divide-[#EEF2EF]">
               <ToggleRow
@@ -367,11 +367,11 @@ export function SettingsPage() {
             <SectionHeader
               title="Session & Data Security"
               subtitle="HTTP-only JWT cookie authentication"
-              right={<Database className="h-4 w-4 text-[#3D8E66]" />}
+              right={<Database className="h-4 w-4 text-[#7CF0A6]" />}
             />
-            <div className="space-y-3 text-xs leading-relaxed text-[#526259]">
-              <div className="flex items-start gap-2.5 rounded-xl border border-[#DCEFE4] bg-[#F5FBF7] p-3">
-                <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#2F7552]" />
+            <div className="space-y-3 text-xs leading-relaxed text-white/82">
+              <div className="flex items-start gap-2.5 rounded-xl border border-[#7CF0A6]/36 bg-[#289652]/20 backdrop-blur-sm p-3">
+                <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#7CF0A6]" />
                 <span>
                   Your session cookie is HTTP-only and verified server-side. Auth, profile,
                   and settings persist in MySQL via Prisma; sample charts remain preview data
@@ -383,11 +383,11 @@ export function SettingsPage() {
                 Reset Preview Checklists
               </Button>
               {resetDone && (
-                <p className="text-center text-xs font-medium text-[#2F7552]">
+                <p className="text-center text-xs font-medium text-[#7CF0A6]">
                   Sample checklists restored.
                 </p>
               )}
-              <Button variant="ghost" className="w-full text-[#9A3A3A] hover:bg-[#FCF1F1]" onClick={handleLogout}>
+              <Button variant="ghost" className="w-full text-[#FFA3A3] hover:bg-[#C84A4A]/28" onClick={handleLogout}>
                 <LogOut className="h-3.5 w-3.5" />
                 Sign out of session
               </Button>

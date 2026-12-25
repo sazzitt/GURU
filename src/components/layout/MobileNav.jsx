@@ -23,10 +23,10 @@ export function MobileTopBar() {
             <Sparkles className="h-4 w-4" strokeWidth={2.2} />
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="font-display text-sm font-extrabold tracking-tight text-[#16201B]">
+            <span className="font-display text-sm font-extrabold tracking-tight text-white">
               LEVEL UP
             </span>
-            <span className="text-[11px] font-bold tracking-[0.12em] text-[#27894A]">
+            <span className="text-[11px] font-bold tracking-[0.12em] text-[#7CF0A6]">
               2027
             </span>
           </div>
@@ -36,7 +36,7 @@ export function MobileTopBar() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open navigation menu"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/36 bg-white/8 text-[#0B150F] backdrop-blur-sm hover:bg-white/22 cursor-pointer"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/36 bg-white/12 text-white backdrop-blur-sm hover:bg-white/22 cursor-pointer"
         >
           <Menu className="h-[18px] w-[18px]" />
         </button>
@@ -50,15 +50,15 @@ export function MobileTopBar() {
             onClick={() => setOpen(false)}
           />
           <div className="absolute right-3 top-3 bottom-3 flex w-[280px] max-w-[85vw] flex-col rounded-[28px] glass-modal">
-            <div className="flex items-center justify-between border-b border-white/50 px-5 py-4">
-              <span className="font-display text-sm font-bold text-[#16201B]">
+            <div className="flex items-center justify-between border-b border-white/26 px-5 py-4">
+              <span className="font-display text-sm font-bold text-white">
                 Navigation
               </span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close navigation menu"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/36 bg-white/12 text-[#16231B] hover:bg-white/26 cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/36 bg-white/12 text-white/90 hover:bg-white/26 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -68,7 +68,7 @@ export function MobileTopBar() {
               <div className="space-y-5">
                 {NAV_GROUPS.map((group) => (
                   <div key={group.label}>
-                    <p className="mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#5B6B62]">
+                    <p className="mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-white/78">
                       {group.label}
                     </p>
                     <ul className="space-y-1">
@@ -84,7 +84,7 @@ export function MobileTopBar() {
                                 `flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                                   isActive
                                     ? 'glass-pill-active font-semibold'
-                                    : 'text-[#16231B] hover:bg-white/12'
+                                    : 'text-white/90 hover:bg-white/12'
                                 }`
                               }
                             >
@@ -99,17 +99,17 @@ export function MobileTopBar() {
               </div>
             </nav>
 
-            <div className="border-t border-white/50 p-4 space-y-2.5">
+            <div className="border-t border-white/26 p-4 space-y-2.5">
               {user && (
                 <div className="px-1">
-                  <p className="truncate text-xs font-semibold text-[#16201B]">{user.fullName}</p>
-                  <p className="truncate text-[11px] text-[#56665D]">{user.email}</p>
+                  <p className="truncate text-xs font-semibold text-white">{user.fullName}</p>
+                  <p className="truncate text-[11px] text-white/78">{user.email}</p>
                 </div>
               )}
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-white/38 bg-white/10 px-3 py-2 text-xs font-semibold text-[#16231B] hover:bg-white/24 cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-white/38 bg-white/10 px-3 py-2 text-xs font-semibold text-white/90 hover:bg-white/24 cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Sign out
@@ -136,7 +136,7 @@ export function MobileBottomNav() {
               end={end}
               className={({ isActive }) =>
                 `flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[10.5px] font-medium transition-all ${
-                  isActive ? 'text-[#1D6B3B] font-semibold' : 'text-[#54645B] hover:text-[#16201B]'
+                  isActive ? 'text-[#8CF5B2] font-semibold' : 'text-white/80 hover:text-white'
                 }`
               }
             >

@@ -3,7 +3,7 @@ export function ProgressRing({
   size = 112,
   strokeWidth = 9,
   color = '#2FA858',
-  trackColor = 'rgba(255, 255, 255, 0.11)',
+  trackColor = 'rgba(255, 255, 255, 0.18)',
   label,
   sublabel,
 }) {
@@ -37,11 +37,11 @@ export function ProgressRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="font-display text-2xl font-bold tracking-tight text-[#18211C] tabular-nums leading-none">
+        <span className="font-display text-2xl font-bold tracking-tight text-white tabular-nums leading-none">
           {label ?? `${clamped}%`}
         </span>
         {sublabel && (
-          <span className="mt-1 text-[11px] font-medium text-[#78877F]">{sublabel}</span>
+          <span className="mt-1 text-[11px] font-medium text-white/75">{sublabel}</span>
         )}
       </div>
     </div>

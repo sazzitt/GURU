@@ -1,10 +1,10 @@
 import { Card } from './Card.jsx';
 
 const ACCENT_ICON_BG = {
-  sage: 'bg-[#E5F7EC]/16 text-[#0C381C] border border-white/38 shadow-[inset_0_1px_0_rgba(255,255,255,0.44)]',
-  lavender: 'bg-[#F0EBFE]/16 text-[#2C1A62] border border-white/38 shadow-[inset_0_1px_0_rgba(255,255,255,0.44)]',
-  skysoft: 'bg-[#E6F2FE]/16 text-[#113259] border border-white/38 shadow-[inset_0_1px_0_rgba(255,255,255,0.44)]',
-  neutral: 'bg-white/8 text-[#131F18] border border-white/34 shadow-[inset_0_1px_0_rgba(255,255,255,0.40)]',
+  sage: 'bg-[#289652]/28 text-[#8CF5B2] border border-[#7CF0A6]/42 shadow-[inset_0_1px_0_rgba(255,255,255,0.24)]',
+  lavender: 'bg-[#7C63D1]/28 text-[#DDD4FF] border border-[#CFC2FF]/42 shadow-[inset_0_1px_0_rgba(255,255,255,0.24)]',
+  skysoft: 'bg-[#3C86CE]/28 text-[#A6D8FF] border border-[#8CC8FF]/42 shadow-[inset_0_1px_0_rgba(255,255,255,0.24)]',
+  neutral: 'bg-white/14 text-white border border-white/32 shadow-[inset_0_1px_0_rgba(255,255,255,0.24)]',
 };
 
 export function StatCard({
@@ -34,11 +34,11 @@ export function StatCard({
         {badge}
       </div>
       <div>
-        <p className="text-xs font-medium text-[#526259]">{label}</p>
-        <p className="mt-1 font-display text-2xl font-bold tracking-tight text-[#16201B] tabular-nums">
+        <p className="text-xs font-medium text-white/82">{label}</p>
+        <p className="mt-1 font-display text-2xl font-bold tracking-tight text-white tabular-nums">
           {value}
         </p>
-        {meta && <p className="mt-1 text-xs text-[#4F6057]">{meta}</p>}
+        {meta && <p className="mt-1 text-xs text-white/82">{meta}</p>}
       </div>
     </Card>
   );

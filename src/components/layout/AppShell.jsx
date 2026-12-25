@@ -6,7 +6,7 @@ import { NatureBackground } from './NatureBackground.jsx';
 
 export function AppShell() {
   return (
-    <div className="relative min-h-screen text-[#16201B] lg:flex">
+    <div className="relative min-h-screen text-white lg:flex">
       {/* Looping nature video backdrop behind frosted glass */}
       <NatureBackground />
       <ReminderNotifier />

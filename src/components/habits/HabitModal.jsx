@@ -130,10 +130,10 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
       <div className="relative z-10 w-full max-w-lg rounded-[28px] glass-modal p-6 max-h-[92vh] overflow-y-auto">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#18211C]">
+            <h2 className="font-display text-lg font-bold text-white">
               {isEdit ? 'Edit Habit' : 'Create New Habit'}
             </h2>
-            <p className="text-xs text-[#78877F]">
+            <p className="text-xs text-white/70">
               Scheduled habits automatically calculate your daily completion %.
             </p>
           </div>
@@ -141,7 +141,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#607067] hover:bg-[#F2F5F3] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-white/76 hover:bg-[#F2F5F3] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -149,7 +149,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[#3F4E46]">
+            <label className="mb-1.5 block text-xs font-semibold text-white/88">
               Habit name
             </label>
             <input
@@ -158,19 +158,19 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="e.g., 45 min strength training"
-              className="w-full rounded-xl border border-white/34 bg-white/7 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none focus:ring-2 focus:ring-[#34A85D]/18"
+              className="w-full rounded-xl border border-white/34 bg-white/12 px-3.5 py-2.5 text-sm text-white focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none focus:ring-2 focus:ring-[#34A85D]/18"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#3F4E46]">
+              <label className="mb-1.5 block text-xs font-semibold text-white/88">
                 Category
               </label>
               <select
                 value={category}
                 onChange={(e) => handleCategoryChange(e.target.value)}
-                className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
+                className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2.5 text-sm text-white focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
               >
                 {HABIT_CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value}>
@@ -180,7 +180,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#3F4E46]">
+              <label className="mb-1.5 block text-xs font-semibold text-white/88">
                 Preferred time
               </label>
               <input
@@ -188,13 +188,13 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                 value={timeLabel}
                 onChange={(e) => setTimeLabel(e.target.value)}
                 placeholder="07:00 AM or Anytime"
-                className="w-full rounded-xl border border-white/34 bg-white/7 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
+                className="w-full rounded-xl border border-white/34 bg-white/12 px-3.5 py-2.5 text-sm text-white focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[#3F4E46]">
+            <label className="mb-1.5 block text-xs font-semibold text-white/88">
               Notes (optional)
             </label>
             <input
@@ -202,15 +202,15 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Short cue or target definition"
-              className="w-full rounded-xl border border-white/34 bg-white/7 px-3.5 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
+              className="w-full rounded-xl border border-white/34 bg-white/12 px-3.5 py-2 text-sm text-white focus:border-[#34A85D]/70 focus:bg-white/20 focus:outline-none"
             />
           </div>
 
           {/* Schedule Builder */}
-          <div className="space-y-3 rounded-xl border border-white/32 bg-white/6 backdrop-blur-sm p-4">
+          <div className="space-y-3 rounded-xl border border-white/32 bg-white/10 backdrop-blur-sm p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-[#3F4E46]">Schedule</p>
-              <div className="inline-flex rounded-lg border border-white/34 bg-white/7 p-0.5 backdrop-blur-md">
+              <p className="text-xs font-semibold text-white/88">Schedule</p>
+              <div className="inline-flex rounded-lg border border-white/34 bg-white/12 p-0.5 backdrop-blur-md">
                 {['DAILY', 'WEEKLY', 'CUSTOM'].map((type) => (
                   <button
                     key={type}
@@ -218,8 +218,8 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                     onClick={() => setScheduleType(type)}
                     className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                       scheduleType === type
-                        ? 'bg-[#E5F7EC]/20 text-[#0C381C]'
-                        : 'text-[#607067] hover:text-[#18211C]'
+                        ? 'bg-[#289652]/28 text-[#8CF5B2]'
+                        : 'text-white/76 hover:text-white'
                     }`}
                   >
                     {type === 'DAILY' ? 'Daily' : type === 'WEEKLY' ? 'Weekly' : 'Custom'}
@@ -230,7 +230,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
 
             {scheduleType === 'WEEKLY' && (
               <div>
-                <p className="mb-2 text-[11px] text-[#78877F]">Repeat on selected weekdays</p>
+                <p className="mb-2 text-[11px] text-white/70">Repeat on selected weekdays</p>
                 <div className="grid grid-cols-7 gap-1.5">
                   {WEEKDAY_LABELS.map((day) => {
                     const active = daysOfWeek.includes(day.value);
@@ -241,8 +241,8 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                         onClick={() => toggleDay(day.value)}
                         className={`rounded-lg border py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                           active
-                            ? 'border-[#34A85D]/50 bg-[#E5F7EC]/18 text-[#0C381C]'
-                            : 'border-white/32 bg-white/7 text-[#16231B]'
+                            ? 'border-[#34A85D]/50 bg-[#289652]/28 text-[#8CF5B2]'
+                            : 'border-white/32 bg-white/12 text-white/90'
                         }`}
                       >
                         {day.short}
@@ -261,8 +261,8 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                     onClick={() => setCustomMode('interval')}
                     className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                       customMode === 'interval'
-                        ? 'border-[#467FC0]/50 bg-[#E6F2FE]/18 text-[#113259]'
-                        : 'border-white/32 bg-white/7 text-[#16231B]'
+                        ? 'border-[#467FC0]/50 bg-[#3C86CE]/28 text-[#A6D8FF]'
+                        : 'border-white/32 bg-white/12 text-white/90'
                     }`}
                   >
                     Every N days
@@ -272,8 +272,8 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                     onClick={() => setCustomMode('days')}
                     className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                       customMode === 'days'
-                        ? 'border-[#467FC0]/50 bg-[#E6F2FE]/18 text-[#113259]'
-                        : 'border-white/32 bg-white/7 text-[#16231B]'
+                        ? 'border-[#467FC0]/50 bg-[#3C86CE]/28 text-[#A6D8FF]'
+                        : 'border-white/32 bg-white/12 text-white/90'
                     }`}
                   >
                     Specific days
@@ -281,7 +281,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                 </div>
 
                 {customMode === 'interval' ? (
-                  <div className="flex items-center gap-2 text-xs text-[#4E5D55]">
+                  <div className="flex items-center gap-2 text-xs text-white/84">
                     <span>Every</span>
                     <input
                       type="number"
@@ -289,7 +289,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                       max={90}
                       value={intervalDays}
                       onChange={(e) => setIntervalDays(e.target.value)}
-                      className="w-16 rounded-lg border border-white/34 bg-white/7 px-2.5 py-1.5 text-center font-semibold text-[#0E1812] tabular-nums"
+                      className="w-16 rounded-lg border border-white/34 bg-white/12 px-2.5 py-1.5 text-center font-semibold text-white tabular-nums"
                     />
                     <span>day(s) starting from start date</span>
                   </div>
@@ -304,8 +304,8 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
                           onClick={() => toggleDay(day.value)}
                           className={`rounded-lg border py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                             active
-                              ? 'border-[#467FC0]/50 bg-[#E6F2FE]/18 text-[#113259]'
-                              : 'border-white/32 bg-white/7 text-[#16231B]'
+                              ? 'border-[#467FC0]/50 bg-[#3C86CE]/28 text-[#A6D8FF]'
+                              : 'border-white/32 bg-white/12 text-white/90'
                           }`}
                         >
                           {day.short}
@@ -319,17 +319,17 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
 
             <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#607067]">
+                <label className="mb-1 block text-[11px] font-medium text-white/76">
                   Start date
                 </label>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full rounded-lg border border-white/34 bg-white/7 px-2.5 py-1.5 text-xs text-[#0E1812]"
+                  className="w-full rounded-lg border border-white/34 bg-white/12 px-2.5 py-1.5 text-xs text-white"
                 />
               </div>
-              <label className="flex items-center gap-2 self-end pb-1.5 text-xs text-[#4E5D55] cursor-pointer">
+              <label className="flex items-center gap-2 self-end pb-1.5 text-xs text-white/84 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isRestExempt}
@@ -342,7 +342,7 @@ export function HabitModal({ open, onClose, onSave, initialHabit = null, default
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-[#F3DADA] bg-[#FCF1F1] px-3 py-2 text-xs text-[#9A3A3A]">
+            <div className="flex items-start gap-2 rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 px-3 py-2 text-xs text-[#FFA3A3]">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{error}</span>
             </div>

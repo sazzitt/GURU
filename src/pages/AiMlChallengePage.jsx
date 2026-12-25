@@ -92,8 +92,8 @@ export function AiMlChallengePage() {
     return (
       <div className="space-y-6">
         <PageHeader eyebrow="Pillar 04 · Deep Technical Track" title="AI/ML 90-Day Challenge" />
-        <Card className="flex items-center justify-center py-20 text-sm text-[#78877F]">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#467FC0]" />
+        <Card className="flex items-center justify-center py-20 text-sm text-white/70">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#8CC8FF]" />
           Loading 90-day curriculum…
         </Card>
       </div>
@@ -138,7 +138,7 @@ export function AiMlChallengePage() {
                 value={pauseReason}
                 onChange={(e) => setPauseReason(e.target.value)}
                 placeholder="Pause reason"
-                className="hidden rounded-xl border border-white/34 bg-white/7 px-3 py-1.5 text-xs sm:block"
+                className="hidden rounded-xl border border-white/34 bg-white/12 px-3 py-1.5 text-xs sm:block"
               />
               <Button
                 variant="secondary"
@@ -156,13 +156,13 @@ export function AiMlChallengePage() {
       />
 
       {error && (
-        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/22 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#6D1B1B]">
+        <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#FFC9C9]">
           {error}
         </div>
       )}
 
       {isPaused && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-white/46 bg-[#FDF6EB]/16 backdrop-blur-sm px-4 py-3 text-xs text-[#603507]">
+        <div className="flex items-center gap-2.5 rounded-xl border border-white/46 bg-[#C48B2B]/26 backdrop-blur-sm px-4 py-3 text-xs text-[#FFE1A8]">
           <Pause className="h-4 w-4 shrink-0" />
           <span>
             Challenge is paused ({challenge.pauseReason || 'Exam break'}). Historical progress is preserved and missed-day counters are frozen.
@@ -175,15 +175,15 @@ export function AiMlChallengePage() {
         <Card className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center lg:col-span-6">
           <div className="space-y-1.5">
             <Badge variant="skysoft">Task-Based Progress</Badge>
-            <h2 className="font-display text-2xl font-bold text-[#18211C] tabular-nums">
+            <h2 className="font-display text-2xl font-bold text-white tabular-nums">
               {metrics?.completedTasks ?? 0} / {metrics?.totalTasks ?? 270} tasks
             </h2>
-            <p className="text-xs text-[#607067]">
+            <p className="text-xs text-white/76">
               {metrics?.completedDays ?? 0} / 90 days completed ·{' '}
               {((metrics?.totalLearningMins ?? 0) / 60).toFixed(1)} hrs logged
             </p>
             {metrics?.catchUpCount > 0 && (
-              <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8E5A16]">
+              <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FFD28A]">
                 <AlertTriangle className="h-3.5 w-3.5" />
                 {metrics.catchUpCount} catch-up day(s) behind schedule
               </p>
@@ -203,8 +203,8 @@ export function AiMlChallengePage() {
           {(metrics?.phases || []).map((ps) => (
             <div key={ps.phase} className="space-y-1">
               <div className="flex justify-between text-xs font-medium">
-                <span className="text-[#43524A]">Phase {ps.phase} (Days {(ps.phase - 1) * 30 + 1}–{ps.phase * 30})</span>
-                <span className="font-semibold text-[#3467A3] tabular-nums">{ps.progressPct}% ({ps.completedDays}/30d)</span>
+                <span className="text-white/86">Phase {ps.phase} (Days {(ps.phase - 1) * 30 + 1}–{ps.phase * 30})</span>
+                <span className="font-semibold text-[#8CC8FF] tabular-nums">{ps.progressPct}% ({ps.completedDays}/30d)</span>
               </div>
               <ProgressBar value={ps.progressPct} variant={ps.phase === 1 ? 'sage' : ps.phase === 2 ? 'lavender' : 'skysoft'} />
             </div>
@@ -226,8 +226,8 @@ export function AiMlChallengePage() {
             onClick={() => setFilterPhase(tab.id)}
             className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               filterPhase === tab.id
-                ? 'border-[#467FC0]/50 bg-[#E6F2FE]/16 text-[#113259] backdrop-blur-sm'
-                : 'border-white/32 bg-white/7 text-[#131F18] backdrop-blur-sm hover:bg-white/18'
+                ? 'border-[#467FC0]/50 bg-[#3C86CE]/26 text-[#A6D8FF] backdrop-blur-sm'
+                : 'border-white/32 bg-white/12 text-white backdrop-blur-sm hover:bg-white/18'
             }`}
           >
             {tab.label}
@@ -243,7 +243,7 @@ export function AiMlChallengePage() {
             subtitle={filterPhase === 'missed' ? 'Unfinished days behind schedule' : PHASE_TITLES[filterPhase]}
           />
           {visibleDays.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#78877F]">No catch-up days pending — nice work!</p>
+            <p className="py-8 text-center text-xs text-white/70">No catch-up days pending — nice work!</p>
           ) : (
             <ul className="space-y-1.5">
               {visibleDays.map((d) => {
@@ -256,30 +256,30 @@ export function AiMlChallengePage() {
                       onClick={() => selectDay(d)}
                       className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                         active
-                          ? 'border-[#467FC0]/50 bg-[#E6F2FE]/14 backdrop-blur-sm'
+                          ? 'border-[#467FC0]/50 bg-[#3C86CE]/24 backdrop-blur-sm'
                           : d.completed
-                          ? 'border-white/34 bg-[#E5F7EC]/12 backdrop-blur-sm'
+                          ? 'border-white/34 bg-[#289652]/22 backdrop-blur-sm'
                           : missed
-                          ? 'border-white/34 bg-[#FDF6EB]/14 backdrop-blur-sm'
-                          : 'border-white/28 bg-white/6 backdrop-blur-sm hover:bg-white/14'
+                          ? 'border-white/34 bg-[#C48B2B]/26 backdrop-blur-sm'
+                          : 'border-white/28 bg-white/10 backdrop-blur-sm hover:bg-white/14'
                       }`}
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-semibold text-[#18211C]">
+                        <p className="truncate font-semibold text-white">
                           Day {d.dayNumber}: {d.title}
                         </p>
                         {d.isProjectMilestone && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6651AD]">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#CFC2FF]">
                             <Flag className="h-2.5 w-2.5" /> {d.milestoneLabel}
                           </span>
                         )}
                       </div>
                       {d.completed ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2F7552]" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7CF0A6]" />
                       ) : missed ? (
                         <Badge variant="amber">Catch-up</Badge>
                       ) : (
-                        <span className="text-[10px] text-[#8B9891] tabular-nums">{d.learningMins}m</span>
+                        <span className="text-[10px] text-white/68 tabular-nums">{d.learningMins}m</span>
                       )}
                     </button>
                   </li>
@@ -300,10 +300,10 @@ export function AiMlChallengePage() {
                     <Badge variant="lavender">Milestone</Badge>
                   )}
                 </div>
-                <h3 className="mt-1.5 font-display text-xl font-bold text-[#18211C]">
+                <h3 className="mt-1.5 font-display text-xl font-bold text-white">
                   {selectedDay.title}
                 </h3>
-                <p className="mt-1 text-xs text-[#607067]">{selectedDay.summary}</p>
+                <p className="mt-1 text-xs text-white/76">{selectedDay.summary}</p>
               </div>
               <Button
                 size="sm"
@@ -319,7 +319,7 @@ export function AiMlChallengePage() {
 
             {/* Day Tasks */}
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-[#3F4E46]">Day-wise Tasks</p>
+              <p className="text-xs font-semibold text-white/88">Day-wise Tasks</p>
               {(selectedDay.tasks || []).map((task) => (
                 <button
                   key={task.id}
@@ -332,8 +332,8 @@ export function AiMlChallengePage() {
                   }}
                   className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition-colors cursor-pointer ${
                     task.completed
-                      ? 'border-white/34 bg-[#E5F7EC]/12 text-[#1F3A2C] line-through'
-                      : 'border-white/28 bg-white/6 text-[#0B150F]'
+                      ? 'border-white/34 bg-[#289652]/22 text-white/70 line-through'
+                      : 'border-white/28 bg-white/10 text-white'
                   }`}
                 >
                   <span
@@ -350,7 +350,7 @@ export function AiMlChallengePage() {
 
             {/* Resource Links */}
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-[#3F4E46]">Resource Links</p>
+              <p className="text-xs font-semibold text-white/88">Resource Links</p>
               <ul className="space-y-1.5">
                 {(selectedDay.resourceLinks || []).map((res, idx) => (
                   <li key={idx}>
@@ -358,7 +358,7 @@ export function AiMlChallengePage() {
                       href={res.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3467A3] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8CC8FF] hover:underline"
                     >
                       <ExternalLink className="h-3 w-3" /> {res.label}
                     </a>
@@ -379,14 +379,14 @@ export function AiMlChallengePage() {
                   placeholder="Link title"
                   value={newResource.label}
                   onChange={(e) => setNewResource((p) => ({ ...p, label: e.target.value }))}
-                  className="rounded-lg border border-white/34 bg-white/7 px-2.5 py-1.5 text-xs"
+                  className="rounded-lg border border-white/34 bg-white/12 px-2.5 py-1.5 text-xs"
                 />
                 <input
                   type="url"
                   placeholder="https://..."
                   value={newResource.url}
                   onChange={(e) => setNewResource((p) => ({ ...p, url: e.target.value }))}
-                  className="flex-1 rounded-lg border border-white/34 bg-white/7 px-2.5 py-1.5 text-xs"
+                  className="flex-1 rounded-lg border border-white/34 bg-white/12 px-2.5 py-1.5 text-xs"
                 />
                 <Button size="sm" variant="secondary" type="submit">
                   <Plus className="h-3.5 w-3.5" /> Add
@@ -395,16 +395,16 @@ export function AiMlChallengePage() {
             </div>
 
             {/* Learning time & Notes */}
-            <div className="space-y-3 border-t border-[#EEF2EF] pt-4">
+            <div className="space-y-3 border-t border-white/18 pt-4">
               <div className="flex items-center gap-3 text-xs">
-                <label className="font-semibold text-[#3F4E46]">Learning minutes:</label>
+                <label className="font-semibold text-white/88">Learning minutes:</label>
                 <input
                   type="number"
                   min={0}
                   max={600}
                   value={dayMins}
                   onChange={(e) => setDayMins(e.target.value)}
-                  className="w-20 rounded-lg border border-white/34 bg-white/7 px-2.5 py-1 text-xs tabular-nums"
+                  className="w-20 rounded-lg border border-white/34 bg-white/12 px-2.5 py-1 text-xs tabular-nums"
                 />
               </div>
               <textarea
@@ -412,7 +412,7 @@ export function AiMlChallengePage() {
                 value={dayNotes}
                 onChange={(e) => setDayNotes(e.target.value)}
                 placeholder="Write code takeaways, edge cases, or summary notes..."
-                className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-xs"
               />
               <Button
                 size="sm"
@@ -444,12 +444,12 @@ export function AiMlChallengePage() {
                 setSelectedDayNum(m.dayNumber);
               }}
               className={`flex items-center justify-between gap-2 rounded-xl border p-3 text-left text-xs cursor-pointer ${
-                m.completed ? 'border-white/36 bg-[#E5F7EC]/12 backdrop-blur-sm' : 'border-white/28 bg-white/6 backdrop-blur-sm'
+                m.completed ? 'border-white/36 bg-[#289652]/22 backdrop-blur-sm' : 'border-white/28 bg-white/10 backdrop-blur-sm'
               }`}
             >
               <div>
-                <p className="font-semibold text-[#18211C]">{m.label}</p>
-                <p className="text-[#78877F]">Day {m.dayNumber} · Phase {m.phase}</p>
+                <p className="font-semibold text-white">{m.label}</p>
+                <p className="text-white/70">Day {m.dayNumber} · Phase {m.phase}</p>
               </div>
               <Badge variant={m.completed ? 'sage' : 'neutral'}>
                 {m.completed ? 'Done' : 'Pending'}

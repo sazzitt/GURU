@@ -60,17 +60,17 @@ export function GamificationToastProvider({ children }) {
             return (
               <div
                 key={toast.id}
-                className={`flex items-start gap-3 rounded-2xl border p-3.5 backdrop-blur-xl shadow-[0_18px_40px_-10px_rgba(12,22,17,0.28),inset_0_1px_0_rgba(255,255,255,0.62)] transition-all ${
+                className={`flex items-start gap-3 rounded-2xl border p-3.5 backdrop-blur-xl shadow-[0_18px_40px_-10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all ${
                   isAchievement
-                    ? 'border-white/48 bg-[#F2ECFE]/28 text-[#24164F]'
-                    : 'border-white/48 bg-[#E8F9EE]/28 text-[#0C381C]'
+                    ? 'border-[#CFC2FF]/46 bg-[#342462]/62 text-white'
+                    : 'border-[#7CF0A6]/46 bg-[#144028]/62 text-white'
                 }`}
               >
                 <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/38 ${
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/30 ${
                     isAchievement
-                      ? 'bg-[#ECE6FB]/24 text-[#2C1A62]'
-                      : 'bg-[#DCEFE4]/24 text-[#0C381C]'
+                      ? 'bg-[#7C63D1]/35 text-[#E1D8FF]'
+                      : 'bg-[#289652]/35 text-[#A6F7C2]'
                   }`}
                 >
                   {isAchievement ? (

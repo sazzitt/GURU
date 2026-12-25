@@ -1,14 +1,14 @@
 const VARIANTS = {
   primary:
-    'bg-gradient-to-br from-[#36B260]/68 to-[#27894A]/68 text-white border border-white/36 backdrop-blur-md shadow-[0_8px_20px_-6px_rgba(39,137,74,0.46),inset_0_1px_0_rgba(255,255,255,0.42)] hover:from-[#2FA156]/84 hover:to-[#227A41]/84',
+    'bg-gradient-to-br from-[#34B861]/82 to-[#228246]/82 text-white border border-[#9CF4BA]/48 backdrop-blur-md shadow-[0_8px_20px_-6px_rgba(30,130,68,0.52),inset_0_1px_0_rgba(255,255,255,0.36)] hover:from-[#3BC96B]/92 hover:to-[#27944F]/92',
   secondary:
-    'bg-white/8 text-[#0B150F] border border-white/36 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.46),0_4px_12px_-4px_rgba(8,18,13,0.14)] hover:bg-white/20',
+    'bg-[#101E17]/38 text-white border border-white/38 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_12px_-4px_rgba(0,0,0,0.32)] hover:bg-white/22 hover:border-white/58',
   soft:
-    'bg-[#E4F7EB]/16 text-[#0C381C] border border-white/38 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.46)] hover:bg-[#D5F2E0]/30',
+    'bg-[#2A9C56]/28 text-[#B2FAD0] border border-[#7CF0A6]/44 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] hover:bg-[#2A9C56]/44',
   lavender:
-    'bg-[#EFE9FE]/16 text-[#2C1A62] border border-white/38 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.46)] hover:bg-[#E4DBFD]/30',
+    'bg-[#7C63D1]/28 text-[#E4DBFF] border border-[#CFC2FF]/44 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] hover:bg-[#7C63D1]/44',
   ghost:
-    'bg-transparent text-[#16231B] border border-transparent hover:bg-white/12 hover:text-[#0B150F]',
+    'bg-transparent text-white/85 border border-transparent hover:bg-white/16 hover:text-white',
 };
 
 const SIZES = {

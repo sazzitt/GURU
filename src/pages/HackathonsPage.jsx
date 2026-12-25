@@ -170,7 +170,7 @@ export function HackathonsPage() {
             className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
               filter === t.id
                 ? 'glass-pill-active'
-                : 'border-white/34 bg-white/8 text-[#131F18] backdrop-blur-sm hover:bg-white/18'
+                : 'border-white/34 bg-white/12 text-white backdrop-blur-sm hover:bg-white/18'
             }`}
           >
             {t.label}
@@ -179,22 +179,22 @@ export function HackathonsPage() {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-[#F3DADA]/65 bg-[#FCF1F1]/22 backdrop-blur-sm px-4 py-2.5 text-xs text-[#6D1B1B]">
+        <div className="rounded-2xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 backdrop-blur-sm px-4 py-2.5 text-xs text-[#FFC9C9]">
           {error}
         </div>
       )}
 
       {loading ? (
-        <Card className="flex items-center justify-center py-20 text-sm text-[#57675E]">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#27894A]" /> Loading hackathons…
+        <Card className="flex items-center justify-center py-20 text-sm text-white/78">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#7CF0A6]" /> Loading hackathons…
         </Card>
       ) : hackathons.length === 0 ? (
         <Card className="py-14 text-center space-y-3">
-          <Trophy className="mx-auto h-8 w-8 text-[#57675E] opacity-70" />
-          <p className="font-display text-base font-bold text-[#16201B]">
+          <Trophy className="mx-auto h-8 w-8 text-white/78 opacity-70" />
+          <p className="font-display text-base font-bold text-white">
             No hackathons tracked yet
           </p>
-          <p className="mx-auto max-w-md text-xs text-[#57675E]">
+          <p className="mx-auto max-w-md text-xs text-white/78">
             Add any hackathon with its registration deadline — and later update your final result like &ldquo;Won · 1st Place&rdquo; or &ldquo;Out in Round 1&rdquo;.
           </p>
           <Button
@@ -236,10 +236,10 @@ export function HackathonsPage() {
                           <Badge variant={deadlineInfo.variant}>{deadlineInfo.text}</Badge>
                         )}
                       </div>
-                      <h3 className="mt-2 font-display text-lg font-bold text-[#16201B] leading-snug">
+                      <h3 className="mt-2 font-display text-lg font-bold text-white leading-snug">
                         {h.name}
                       </h3>
-                      <p className="mt-0.5 text-xs text-[#526259]">
+                      <p className="mt-0.5 text-xs text-white/82">
                         {[h.organizer, h.teamName ? `Team: ${h.teamName}` : null]
                           .filter(Boolean)
                           .join(' · ') || 'Personal entry'}
@@ -254,7 +254,7 @@ export function HackathonsPage() {
                           setModalOpen(true);
                         }}
                         title="Edit / Update Result"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/8 border border-white/34 backdrop-blur-sm text-[#1E2C24] hover:bg-white/38 cursor-pointer"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/12 border border-white/34 backdrop-blur-sm text-white/90 hover:bg-white/38 cursor-pointer"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                       </button>
@@ -262,7 +262,7 @@ export function HackathonsPage() {
                         type="button"
                         onClick={() => handleDelete(h.id)}
                         title="Delete hackathon"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/8 border border-white/34 backdrop-blur-sm text-[#7F1D1D] hover:bg-[#FCF1F1]/45 cursor-pointer"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/12 border border-white/34 backdrop-blur-sm text-[#FFA3A3] hover:bg-[#C84A4A]/28/45 cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -274,10 +274,10 @@ export function HackathonsPage() {
                     <div
                       className={`glass-tile rounded-2xl p-3 text-xs ${
                         h.status === 'WON'
-                          ? 'bg-[#E2F7E9]/16 text-[#0C381C]'
+                          ? 'bg-[#289652]/26 text-[#8CF5B2]'
                           : h.status === 'FINALIST'
-                          ? 'bg-[#EFE9FE]/16 text-[#2C1A62]'
-                          : 'bg-[#FDECEC]/18 text-[#5E1616]'
+                          ? 'bg-[#7C63D1]/26 text-[#DDD4FF]'
+                          : 'bg-[#C84A4A]/26 text-[#FFC9C9]'
                       }`}
                     >
                       <div className="flex items-center gap-2 font-bold">
@@ -303,15 +303,15 @@ export function HackathonsPage() {
                   )}
 
                   {/* Deadlines */}
-                  <div className="flex flex-wrap gap-4 text-xs text-[#3E4E45] tabular-nums">
+                  <div className="flex flex-wrap gap-4 text-xs text-white/85 tabular-nums">
                     <span>
-                      <strong className="text-[#16201B]">Reg Deadline:</strong>{' '}
+                      <strong className="text-white">Reg Deadline:</strong>{' '}
                       {h.registrationDeadline}
                       {h.registrationTime ? ` · ${h.registrationTime}` : ''}
                     </span>
                     {h.eventDate && (
                       <span>
-                        <strong className="text-[#16201B]">Event:</strong> {h.eventDate}
+                        <strong className="text-white">Event:</strong> {h.eventDate}
                       </span>
                     )}
                   </div>
@@ -324,10 +324,10 @@ export function HackathonsPage() {
                           key={r.id}
                           className={`inline-flex items-center gap-1 rounded-full border border-white/70 px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-sm ${
                             r.status === 'CLEARED'
-                              ? 'bg-[#E2F7E9]/18 text-[#0C381C]'
+                              ? 'bg-[#289652]/28 text-[#8CF5B2]'
                               : r.status === 'OUT'
-                              ? 'bg-[#FDECEC]/20 text-[#5E1616]'
-                              : 'bg-white/9 text-[#16231B]'
+                              ? 'bg-[#C84A4A]/28 text-[#FFC9C9]'
+                              : 'bg-white/9 text-white/90'
                           }`}
                         >
                           {r.status === 'CLEARED' && <CheckCircle2 className="h-3 w-3" />}
@@ -339,23 +339,23 @@ export function HackathonsPage() {
                   )}
 
                   {h.notes && (
-                    <p className="text-xs leading-relaxed text-[#4F6057]">{h.notes}</p>
+                    <p className="text-xs leading-relaxed text-white/82">{h.notes}</p>
                   )}
                 </div>
 
                 {/* Footer Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/50 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/26 pt-3">
                   {h.registrationUrl ? (
                     <a
                       href={h.registrationUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#255A94] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8CC8FF] hover:underline"
                     >
                       <ExternalLink className="h-3.5 w-3.5" /> Registration Link
                     </a>
                   ) : (
-                    <span className="text-[11px] text-[#5E6E65]">No link added</span>
+                    <span className="text-[11px] text-white/76">No link added</span>
                   )}
 
                   <Button

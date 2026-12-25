@@ -7,8 +7,8 @@ export function CheckboxRow({ checked, onToggle, label, sublabel, trailing }) {
       onClick={onToggle}
       className={`group flex w-full items-center gap-3.5 rounded-2xl border px-3.5 py-3 text-left backdrop-blur-md transition-all duration-150 cursor-pointer ${
         checked
-          ? 'border-white/75 bg-[#E6F8ED]/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
-          : 'border-white/60 bg-white/44 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] hover:border-white/85 hover:bg-white/64'
+          ? 'border-white/58 bg-[#E6F8ED]/38 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]'
+          : 'border-white/46 bg-white/24 shadow-[inset_0_1px_0_rgba(255,255,255,0.58)] hover:border-white/75 hover:bg-white/42'
       }`}
     >
       <span

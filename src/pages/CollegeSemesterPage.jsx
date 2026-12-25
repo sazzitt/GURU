@@ -18,6 +18,7 @@ import { Card } from '../components/ui/Card.jsx';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
+import { CheckboxRow } from '../components/ui/CheckboxRow.jsx';
 import { ProgressBar } from '../components/ui/ProgressBar.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 import { collegeApi } from '../lib/learningApi.js';
@@ -32,7 +33,358 @@ const TABS = [
   { id: 'revision', label: 'Revision Checklist' },
 ];
 
+function createEmptySubjectRow() {
+  return { id: '', code: '', title: '' };
+}
+
+function formatReadableKolkataDate(isoDate) {
+  if (!isoDate) return '';
+  const dt = new Date(`${isoDate}T12:00:00Z`);
+  return dt.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  });
+}
+
+function isPositiveWholeNumber(raw) {
+  const str = String(raw ?? '').trim();
+  if (!/^\d+$/.test(str)) return false;
+  const n = Number(str);
+  return Number.isSafeInteger(n) && n > 0;
+}
+
 export function CollegeSemesterPage() {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [editingSemester, setEditingSemester] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const [stateData, setStateData] = useState(null);
+
+  // Setup form state
+  const [semesterName, setSemesterName] = useState('');
+  const [dailyTargetMin, setDailyTargetMin] = useState('60');
+  const [subjectRows, setSubjectRows] = useState(() => [createEmptySubjectRow()]);
+
+  // Today checklist states
+  const [studiedDone, setStudiedDone] = useState(false);
+  const [lecturesDone, setLecturesDone] = useState(false);
+  const [revisionDone, setRevisionDone] = useState(false);
+  const [assignmentDone, setAssignmentDone] = useState(false);
+
+  const applyServerState = useCallback((data) => {
+    setStateData(data);
+    if (data.semester) {
+      setSemesterName(data.semester.name || '');
+      setDailyTargetMin(String(data.semester.daily_target_min ?? 60));
+      const existing = data.semester.subjects || [];
+      setSubjectRows(
+        existing.length > 0
+          ? existing.map((s) => ({ id: s.id || '', code: s.code || '', title: s.title || '' }))
+          : [createEmptySubjectRow()]
+      );
+    } else {
+      setDailyTargetMin(String(data.daily_target_min ?? 60));
+    }
+    if (data.today_checks) {
+      setStudiedDone(Boolean(data.today_checks.studied_done));
+      setLecturesDone(Boolean(data.today_checks.lectures_done));
+      setRevisionDone(Boolean(data.today_checks.revision_done));
+      setAssignmentDone(Boolean(data.today_checks.assignment_done));
+    }
+  }, []);
+
+  const loadState = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await collegeApi.getState();
+      applyServerState(data);
+    } catch (err) {
+      setError(err.message || 'Could not load College & Semester state.');
+    } finally {
+      setLoading(false);
+    }
+  }, [applyServerState]);
+
+  useEffect(() => {
+    loadState();
+  }, [loadState]);
+
+  const handleSubjectChange = (idx, field, value) => {
+    setSubjectRows((prev) =>
+      prev.map((row, i) => (i === idx ? { ...row, [field]: value } : row))
+    );
+  };
+
+  const handleAddSubjectRow = () => {
+    setSubjectRows((prev) => [...prev, createEmptySubjectRow()]);
+  };
+
+  const handleRemoveSubjectRow = (idx) => {
+    setSubjectRows((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev));
+  };
+
+  const handleSaveSemester = async (e) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+
+    const cleanName = semesterName.trim();
+    if (!cleanName) {
+      setError('Semester name is required.');
+      return;
+    }
+    if (!isPositiveWholeNumber(dailyTargetMin)) {
+      setError('Daily study target (minutes) must be a positive whole number.');
+      return;
+    }
+
+    const trimmedRows = subjectRows.map((r) => ({
+      id: r.id || undefined,
+      code: r.code.trim(),
+      title: r.title.trim(),
+    }));
+    const nonEmpty = trimmedRows.filter((r) => r.code || r.title);
+    if (nonEmpty.length === 0) {
+      setError('Please fill at least one subject title.');
+      return;
+    }
+    for (const r of nonEmpty) {
+      if (!r.title) {
+        setError('Each filled subject row must include a subject title.');
+        return;
+      }
+    }
+
+    setSaving(true);
+    try {
+      const updated = await collegeApi.saveSetup({
+        name: cleanName,
+        daily_target_min: Number(dailyTargetMin),
+        subjects: nonEmpty,
+      });
+      applyServerState(updated);
+      setEditingSemester(false);
+    } catch (err) {
+      setError(err.message || 'Could not save your semester.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveToday = async (e) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    setSaving(true);
+    try {
+      const updated = await collegeApi.saveToday({
+        studied_done: studiedDone,
+        lectures_done: lecturesDone,
+        revision_done: revisionDone,
+        assignment_done: assignmentDone,
+      });
+      applyServerState(updated);
+      setNotice('Saved for today.');
+      setTimeout(() => setNotice(''), 3000);
+    } catch (err) {
+      setError(err.message || 'Could not save today’s checklist.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const showSetup = !stateData?.setup_complete || editingSemester;
+  const todayInfo = stateData?.today;
+  const savedTargetMin = stateData?.daily_target_min ?? 60;
+  const streak = stateData?.streak ?? 0;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Pillar 03 · Academic Progress"
+        title="College & Semester"
+        description="Simple setup and daily checklist for your semester study, lectures, revision, and assignments."
+        badge={<Badge variant="lavender">MySQL &amp; XP Connected</Badge>}
+      />
+
+      {loading ? (
+        <Card className="flex items-center justify-center py-16 text-sm text-white/70">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#7CF0A6]" /> Loading College &amp; Semester…
+        </Card>
+      ) : showSetup ? (
+        <Card>
+          <SectionHeader
+            title="Set Up Your Semester"
+            subtitle="Create your active semester and up to 6 subjects."
+          />
+
+          <form onSubmit={handleSaveSemester} className="space-y-5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="block space-y-1.5 text-xs font-semibold text-white/88">
+                <span>Semester name</span>
+                <input
+                  type="text"
+                  value={semesterName}
+                  onChange={(e) => setSemesterName(e.target.value)}
+                  placeholder="e.g., Semester IV · 2026"
+                  className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm"
+                />
+              </label>
+
+              <label className="block space-y-1.5 text-xs font-semibold text-white/88">
+                <span>Daily study target (minutes)</span>
+                <input
+                  type="number"
+                  step="1"
+                  min="1"
+                  value={dailyTargetMin}
+                  onChange={(e) => setDailyTargetMin(e.target.value)}
+                  className="w-full rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm tabular-nums"
+                />
+              </label>
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-white/88">Subjects</p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={handleAddSubjectRow}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add subject
+                </Button>
+              </div>
+              <div className="space-y-2">
+                {subjectRows.map((row, idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-col gap-2 rounded-xl border border-white/28 bg-white/10 backdrop-blur-sm p-3 sm:flex-row sm:items-center"
+                  >
+                    <input
+                      type="text"
+                      value={row.code}
+                      onChange={(e) => handleSubjectChange(idx, 'code', e.target.value)}
+                      placeholder="Code (optional)"
+                      className="rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm sm:w-36 sm:shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={row.title}
+                      onChange={(e) => handleSubjectChange(idx, 'title', e.target.value)}
+                      placeholder="Subject title"
+                      className="flex-1 rounded-xl border border-white/34 bg-white/12 px-3 py-2 text-sm"
+                    />
+                    {subjectRows.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveSubjectRow(idx)}
+                        aria-label={`Remove subject ${idx + 1}`}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#FFA3A3] hover:bg-[#C84A4A]/40 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {error && (
+              <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 px-4 py-2.5 text-xs font-medium text-[#FFA3A3]">
+                {error}
+              </div>
+            )}
+
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Saving…' : 'Save My Semester'}
+            </Button>
+          </form>
+        </Card>
+      ) : (
+        <Card>
+          <SectionHeader
+            title="Today"
+            subtitle={
+              todayInfo
+                ? `${todayInfo.day_name} · ${formatReadableKolkataDate(todayInfo.date)}`
+                : ''
+            }
+            right={
+              <button
+                type="button"
+                onClick={() => {
+                  setError('');
+                  setNotice('');
+                  setEditingSemester(true);
+                }}
+                className="text-xs font-semibold text-[#8CF5B2] hover:underline cursor-pointer"
+              >
+                Edit semester
+              </button>
+            }
+          />
+
+          <form onSubmit={handleSaveToday} className="space-y-4">
+            <div className="space-y-2.5">
+              <CheckboxRow
+                checked={studiedDone}
+                onToggle={() => setStudiedDone((prev) => !prev)}
+                label={`Studied today (${savedTargetMin} min target)`}
+              />
+              <CheckboxRow
+                checked={lecturesDone}
+                onToggle={() => setLecturesDone((prev) => !prev)}
+                label="Attended all lectures today"
+              />
+              <CheckboxRow
+                checked={revisionDone}
+                onToggle={() => setRevisionDone((prev) => !prev)}
+                label="Revised today"
+              />
+              <CheckboxRow
+                checked={assignmentDone}
+                onToggle={() => setAssignmentDone((prev) => !prev)}
+                label="Worked on an assignment or exam prep"
+              />
+            </div>
+
+            {error && (
+              <div className="rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 px-4 py-2.5 text-xs font-medium text-[#FFA3A3]">
+                {error}
+              </div>
+            )}
+
+            {notice && (
+              <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#289652]/24 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#8CF5B2]">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>{notice}</span>
+              </div>
+            )}
+
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Saving…' : 'Save Today'}
+            </Button>
+
+            <p className="text-xs text-white/76">
+              Streak: {streak} {streak === 1 ? 'day' : 'days'}
+            </p>
+          </form>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+// Preserved legacy stat cards, tabs, and live study timer (+15 XP) — intentionally not rendered in default view
+export function LegacyCollegeSemesterTabs() {
   const today = getLocalTodayIso('Asia/Kolkata');
   const { notifyGamification } = useGamificationToast();
 

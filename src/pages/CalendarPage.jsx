@@ -20,16 +20,30 @@ import { getLocalTodayIso } from '../lib/habitConstants.js';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const SOURCE_FILTERS = [
-  { id: 'ALL', label: 'All' },
-  { id: 'workout_plan', label: 'Workout Plan' },
-  { id: 'workout_session', label: 'Workouts' },
-  { id: 'exam', label: 'Exams' },
-  { id: 'assignment', label: 'Assignments' },
+  { id: 'ALL', label: 'All Pillars' },
+  { id: 'PHYSICAL', label: 'Physical' },
+  { id: 'MENTAL', label: 'Mental' },
+  { id: 'COLLEGE', label: 'College' },
+  { id: 'check_in', label: 'Check-in' },
   { id: 'aiml', label: 'AI/ML' },
   { id: 'hackathon', label: 'Hackathons' },
-  { id: 'custom', label: 'Custom Events' },
   { id: 'reminder', label: 'Reminders' },
+  { id: 'custom', label: 'Custom Events' },
 ];
+
+function matchesSourceFilter(event, filterId) {
+  if (filterId === 'ALL') return true;
+  if (filterId === 'PHYSICAL') {
+    return ['physical_check', 'workout_plan', 'workout_session'].includes(event.source);
+  }
+  if (filterId === 'MENTAL') {
+    return event.source === 'mental_check';
+  }
+  if (filterId === 'COLLEGE') {
+    return ['college_check', 'study_session', 'exam', 'assignment'].includes(event.source);
+  }
+  return event.source === filterId;
+}
 
 function addDaysIso(iso, delta) {
   const [y, m, d] = iso.split('-').map(Number);
@@ -114,7 +128,7 @@ export function CalendarPage() {
     () =>
       sourceFilter === 'ALL'
         ? feed.events || []
-        : (feed.events || []).filter((e) => e.source === sourceFilter),
+        : (feed.events || []).filter((e) => matchesSourceFilter(e, sourceFilter)),
     [feed.events, sourceFilter]
   );
 

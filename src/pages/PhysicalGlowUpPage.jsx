@@ -332,8 +332,8 @@ export function PhysicalGlowUpPage() {
             onClick={() => setTab(t.id)}
             className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               tab === t.id
-                ? 'border-[#34A85D]/58 bg-[#E5F7EC]/30 text-[#0F4222] backdrop-blur-md'
-                : 'border-white/42 bg-white/14 text-[#1A261F] backdrop-blur-md hover:bg-white/28'
+                ? 'border-[#34A85D]/50 bg-[#E5F7EC]/16 text-[#0C381C] backdrop-blur-sm'
+                : 'border-white/32 bg-white/7 text-[#131F18] backdrop-blur-sm hover:bg-white/18'
             }`}
           >
             {t.label}
@@ -342,12 +342,12 @@ export function PhysicalGlowUpPage() {
       </div>
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#E5F7EC]/28 backdrop-blur-md px-4 py-2.5 text-xs font-medium text-[#0F4222]">
+        <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#E5F7EC]/15 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#0F4222]">
           <CheckCircle2 className="h-4 w-4 shrink-0" /> {notice}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/42 backdrop-blur-md px-4 py-2.5 text-xs font-medium text-[#6D1B1B]">
+        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/22 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#6D1B1B]">
           {error}
         </div>
       )}
@@ -369,7 +369,7 @@ export function PhysicalGlowUpPage() {
                     <select
                       value={planForm.dayOfWeek}
                       onChange={(e) => setPlanForm((p) => ({ ...p, dayOfWeek: Number(e.target.value) }))}
-                      className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm"
+                      className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm"
                     >
                       {WEEKDAY_LABELS.map((d) => (
                         <option key={d.value} value={d.value}>{d.full}</option>
@@ -381,13 +381,13 @@ export function PhysicalGlowUpPage() {
                     placeholder="Title (e.g., Push Hypertrophy)"
                     value={planForm.title}
                     onChange={(e) => setPlanForm((p) => ({ ...p, title: e.target.value }))}
-                    className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm"
                   />
                   <input
                     placeholder="Focus (e.g., Chest, shoulders, triceps)"
                     value={planForm.focus}
                     onChange={(e) => setPlanForm((p) => ({ ...p, focus: e.target.value }))}
-                    className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm"
                   />
                   <div className="flex items-center gap-3">
                     <input
@@ -396,7 +396,7 @@ export function PhysicalGlowUpPage() {
                       max={240}
                       value={planForm.targetDurationMins}
                       onChange={(e) => setPlanForm((p) => ({ ...p, targetDurationMins: e.target.value }))}
-                      className="w-24 rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm tabular-nums"
+                      className="w-24 rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm tabular-nums"
                     />
                     <span className="text-xs text-[#607067]">minutes</span>
                     <label className="ml-auto flex items-center gap-2 text-xs text-[#4E5D55] cursor-pointer">
@@ -423,8 +423,8 @@ export function PhysicalGlowUpPage() {
                         key={day.value}
                         className={`rounded-xl border p-3.5 ${
                           saved?.isRestDay
-                            ? 'border-white/44 bg-[#F0EBFE]/24 backdrop-blur-md'
-                            : 'border-white/38 bg-white/12 backdrop-blur-md'
+                            ? 'border-white/34 bg-[#F0EBFE]/12 backdrop-blur-sm'
+                            : 'border-white/28 bg-white/6 backdrop-blur-sm'
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -465,12 +465,12 @@ export function PhysicalGlowUpPage() {
                       type="date"
                       value={sessionForm.date}
                       onChange={(e) => setSessionForm((p) => ({ ...p, date: e.target.value }))}
-                      className="rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
+                      className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
                     />
                     <select
                       value={sessionForm.intensity}
                       onChange={(e) => setSessionForm((p) => ({ ...p, intensity: e.target.value }))}
-                      className="rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
+                      className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
                     >
                       <option>Light</option>
                       <option>Moderate</option>
@@ -483,7 +483,7 @@ export function PhysicalGlowUpPage() {
                       placeholder="Session title"
                       value={sessionForm.title}
                       onChange={(e) => setSessionForm((p) => ({ ...p, title: e.target.value }))}
-                      className="col-span-2 rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm"
+                      className="col-span-2 rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm"
                     />
                     <input
                       type="number"
@@ -492,11 +492,11 @@ export function PhysicalGlowUpPage() {
                       placeholder="Mins"
                       value={sessionForm.durationMins}
                       onChange={(e) => setSessionForm((p) => ({ ...p, durationMins: e.target.value }))}
-                      className="rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm tabular-nums"
+                      className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm tabular-nums"
                     />
                   </div>
 
-                  <div className="space-y-2 rounded-xl border border-white/42 bg-white/12 backdrop-blur-md p-3">
+                  <div className="space-y-2 rounded-xl border border-white/32 bg-white/6 backdrop-blur-sm p-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-[#3F4E46]">Exercises</span>
                       <button
@@ -524,7 +524,7 @@ export function PhysicalGlowUpPage() {
                               return { ...p, exercises: next };
                             })
                           }
-                          className="col-span-5 rounded-lg border border-white/44 bg-white/14 px-2 py-1.5 text-xs"
+                          className="col-span-5 rounded-lg border border-white/34 bg-white/7 px-2 py-1.5 text-xs"
                         />
                         <input
                           type="number"
@@ -538,7 +538,7 @@ export function PhysicalGlowUpPage() {
                               return { ...p, exercises: next };
                             })
                           }
-                          className="col-span-2 rounded-lg border border-white/44 bg-white/14 px-2 py-1.5 text-xs tabular-nums"
+                          className="col-span-2 rounded-lg border border-white/34 bg-white/7 px-2 py-1.5 text-xs tabular-nums"
                         />
                         <input
                           placeholder="Reps"
@@ -550,7 +550,7 @@ export function PhysicalGlowUpPage() {
                               return { ...p, exercises: next };
                             })
                           }
-                          className="col-span-3 rounded-lg border border-white/44 bg-white/14 px-2 py-1.5 text-xs"
+                          className="col-span-3 rounded-lg border border-white/34 bg-white/7 px-2 py-1.5 text-xs"
                         />
                         <input
                           type="number"
@@ -564,7 +564,7 @@ export function PhysicalGlowUpPage() {
                               return { ...p, exercises: next };
                             })
                           }
-                          className="col-span-2 rounded-lg border border-white/44 bg-white/14 px-1.5 py-1.5 text-xs tabular-nums"
+                          className="col-span-2 rounded-lg border border-white/34 bg-white/7 px-1.5 py-1.5 text-xs tabular-nums"
                         />
                       </div>
                     ))}
@@ -575,7 +575,7 @@ export function PhysicalGlowUpPage() {
                     placeholder="Session notes (optional)"
                     value={sessionForm.notes}
                     onChange={(e) => setSessionForm((p) => ({ ...p, notes: e.target.value }))}
-                    className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
                   />
                   <div className="flex gap-2">
                     <Button type="submit" className="flex-1">
@@ -610,7 +610,7 @@ export function PhysicalGlowUpPage() {
                 ) : (
                   <div className="space-y-3">
                     {sessions.map((s) => (
-                      <div key={s.id} className="rounded-xl border border-white/38 bg-white/12 backdrop-blur-md p-4">
+                      <div key={s.id} className="rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm p-4">
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
@@ -642,7 +642,7 @@ export function PhysicalGlowUpPage() {
                                     : [{ name: '', sets: 3, reps: '10', weightKg: '' }],
                                 });
                               }}
-                              className="rounded-lg p-1.5 text-[#1E2C24] hover:bg-white/24 cursor-pointer"
+                              className="rounded-lg p-1.5 text-[#1E2C24] hover:bg-white/14 cursor-pointer"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
                             </button>
@@ -663,7 +663,7 @@ export function PhysicalGlowUpPage() {
                             {s.exercises.map((ex) => (
                               <span
                                 key={ex.id}
-                                className="rounded-lg border border-white/40 bg-white/16 backdrop-blur-md px-2.5 py-1 text-xs text-[#1A261F] tabular-nums"
+                                className="rounded-lg border border-white/30 bg-white/8 backdrop-blur-sm px-2.5 py-1 text-xs text-[#1A261F] tabular-nums"
                               >
                                 <strong>{ex.name}</strong> · {ex.sets}×{ex.reps}
                                 {ex.weightKg ? ` @ ${ex.weightKg}kg` : ''}
@@ -693,7 +693,7 @@ export function PhysicalGlowUpPage() {
                     type="date"
                     value={measForm.date}
                     onChange={(e) => setMeasForm((p) => ({ ...p, date: e.target.value }))}
-                    className="col-span-2 rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs sm:col-span-1"
+                    className="col-span-2 rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs sm:col-span-1"
                   />
                   {[
                     ['weightKg', 'Weight (kg)'],
@@ -710,7 +710,7 @@ export function PhysicalGlowUpPage() {
                       placeholder={label}
                       value={measForm[key]}
                       onChange={(e) => setMeasForm((p) => ({ ...p, [key]: e.target.value }))}
-                      className="rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs tabular-nums"
+                      className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs tabular-nums"
                     />
                   ))}
                   <Button type="submit" className="col-span-2 sm:col-span-2">Save Measurements</Button>
@@ -721,7 +721,7 @@ export function PhysicalGlowUpPage() {
                     <p className="text-xs text-[#78877F]">No body measurements logged yet.</p>
                   ) : (
                     measurements.slice(0, 6).map((m) => (
-                      <div key={m.id} className="flex items-center justify-between rounded-xl border border-white/38 bg-white/12 backdrop-blur-md px-3 py-2 text-xs">
+                      <div key={m.id} className="flex items-center justify-between rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm px-3 py-2 text-xs">
                         <div className="tabular-nums">
                           <span className="font-semibold text-[#18211C]">{m.date}</span>
                           {m.weightKg != null && <span className="ml-2 text-[#4E5D55]">{m.weightKg} kg</span>}
@@ -771,7 +771,7 @@ export function PhysicalGlowUpPage() {
                         type="number"
                         value={nutritionForm.proteinGrams}
                         onChange={(e) => setNutritionForm((p) => ({ ...p, proteinGrams: e.target.value }))}
-                        className="mt-1 w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm tabular-nums"
+                        className="mt-1 w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm tabular-nums"
                       />
                     </label>
                     <label className="text-xs text-[#4E5D55]">
@@ -781,7 +781,7 @@ export function PhysicalGlowUpPage() {
                         step="0.1"
                         value={nutritionForm.waterLiters}
                         onChange={(e) => setNutritionForm((p) => ({ ...p, waterLiters: e.target.value }))}
-                        className="mt-1 w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm tabular-nums"
+                        className="mt-1 w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm tabular-nums"
                       />
                     </label>
                   </div>
@@ -822,7 +822,7 @@ export function PhysicalGlowUpPage() {
                   <select
                     value={groomingForm.period}
                     onChange={(e) => setGroomingForm((p) => ({ ...p, period: e.target.value }))}
-                    className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm"
                   >
                     <option value="AM">Morning (AM)</option>
                     <option value="PM">Evening (PM)</option>
@@ -833,7 +833,7 @@ export function PhysicalGlowUpPage() {
                     placeholder="Step label (e.g., Broad-spectrum SPF 50)"
                     value={groomingForm.label}
                     onChange={(e) => setGroomingForm((p) => ({ ...p, label: e.target.value }))}
-                    className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-sm"
                   />
                   <Button type="submit" className="w-full">
                     <Plus className="h-4 w-4" /> Add Step
@@ -861,7 +861,7 @@ export function PhysicalGlowUpPage() {
                           {list.map((item) => (
                             <li
                               key={item.id}
-                              className="flex items-center justify-between gap-3 rounded-xl border border-white/38 bg-white/12 backdrop-blur-md px-3.5 py-2.5"
+                              className="flex items-center justify-between gap-3 rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm px-3.5 py-2.5"
                             >
                               <button
                                 type="button"
@@ -931,19 +931,19 @@ export function PhysicalGlowUpPage() {
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
                       onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
-                      className="w-full rounded-xl border border-dashed border-white/46 bg-white/12 backdrop-blur-md p-3 text-xs"
+                      className="w-full rounded-xl border border-dashed border-white/36 bg-white/6 backdrop-blur-sm p-3 text-xs"
                     />
                     <div className="grid grid-cols-2 gap-2.5">
                       <input
                         type="date"
                         value={photoMeta.date}
                         onChange={(e) => setPhotoMeta((p) => ({ ...p, date: e.target.value }))}
-                        className="rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
+                        className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
                       />
                       <select
                         value={photoMeta.pose}
                         onChange={(e) => setPhotoMeta((p) => ({ ...p, pose: e.target.value }))}
-                        className="rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
+                        className="rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
                       >
                         <option>Front</option>
                         <option>Side</option>
@@ -955,7 +955,7 @@ export function PhysicalGlowUpPage() {
                       placeholder="Caption (optional)"
                       value={photoMeta.caption}
                       onChange={(e) => setPhotoMeta((p) => ({ ...p, caption: e.target.value }))}
-                      className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
+                      className="w-full rounded-xl border border-white/34 bg-white/7 px-3 py-2 text-xs"
                     />
                     <Button type="submit" disabled={uploading} className="w-full">
                       {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
@@ -975,7 +975,7 @@ export function PhysicalGlowUpPage() {
                   ) : (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {photos.map((photo) => (
-                        <div key={photo.id} className="overflow-hidden rounded-xl border border-white/38 bg-white/12 backdrop-blur-md">
+                        <div key={photo.id} className="overflow-hidden rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm">
                           <img
                             src={photo.url}
                             alt={photo.caption || `${photo.pose} ${photo.date}`}
@@ -1015,14 +1015,14 @@ export function PhysicalGlowUpPage() {
                         type="month"
                         value={monthA}
                         onChange={(e) => setMonthA(e.target.value)}
-                        className="rounded-lg border border-white/44 bg-white/14 px-2 py-1 text-xs"
+                        className="rounded-lg border border-white/34 bg-white/7 px-2 py-1 text-xs"
                       />
                       <span className="text-xs text-[#78877F]">vs</span>
                       <input
                         type="month"
                         value={monthB}
                         onChange={(e) => setMonthB(e.target.value)}
-                        className="rounded-lg border border-white/44 bg-white/14 px-2 py-1 text-xs"
+                        className="rounded-lg border border-white/34 bg-white/7 px-2 py-1 text-xs"
                       />
                     </div>
                   }
@@ -1030,7 +1030,7 @@ export function PhysicalGlowUpPage() {
                 {comparison && (
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {[comparison.monthA, comparison.monthB].map((m) => (
-                      <div key={m.month} className="rounded-xl border border-white/38 bg-white/12 backdrop-blur-md p-4 space-y-2 text-xs">
+                      <div key={m.month} className="rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm p-4 space-y-2 text-xs">
                         <p className="font-display text-sm font-bold text-[#18211C]">{m.month}</p>
                         <p>Workouts: <strong>{m.workoutCount}</strong> ({m.totalWorkoutMins} min)</p>
                         <p>Avg. Weight: <strong>{m.avgWeightKg ?? '—'} kg</strong></p>

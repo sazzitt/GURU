@@ -201,7 +201,7 @@ export function DailyCheckInPage() {
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="rounded-xl border border-[#DCE3DF] bg-white px-3 py-2 text-xs font-medium text-[#18211C]"
+              className="rounded-xl border border-white/44 bg-white/14 backdrop-blur-md px-3 py-2 text-xs font-medium text-[#0E1812]"
             />
             {!isToday && (
               <Button size="sm" variant="secondary" onClick={() => setSelectedDate(serverToday)}>
@@ -213,7 +213,7 @@ export function DailyCheckInPage() {
       />
 
       {lockedPastDay && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-[#D5CBF5] bg-[#F5F3FD] px-4 py-3 text-xs text-[#4F3C8E]">
+        <div className="flex items-center gap-2.5 rounded-xl border border-white/46 bg-[#F0EBFE]/26 backdrop-blur-md px-4 py-3 text-xs text-[#34216F]">
           <Lock className="h-4 w-4 shrink-0" />
           <span>
             {selectedDate} is a past closed day and is locked read-only to preserve accurate history.
@@ -223,7 +223,7 @@ export function DailyCheckInPage() {
       )}
 
       {message && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#DCEFE4] bg-[#EFF8F3] px-4 py-2.5 text-xs font-medium text-[#265D42]">
+        <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#E5F7EC]/28 backdrop-blur-md px-4 py-2.5 text-xs font-medium text-[#0F4222]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{message}</span>
         </div>
@@ -248,7 +248,7 @@ export function DailyCheckInPage() {
             {/* Rest Day Toggle */}
             <Card tint="lavender" className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/60 bg-[#EFEAFA]/50 backdrop-blur-md text-[#5A42A6]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/48 bg-[#EFEAFA]/30 backdrop-blur-md text-[#34216F]">
                   <Moon className="h-5 w-5" />
                 </div>
                 <div>
@@ -267,7 +267,7 @@ export function DailyCheckInPage() {
                 disabled={!isEditable}
                 onClick={() => setForm((prev) => ({ ...prev, isRestDay: !prev.isRestDay }))}
                 className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer disabled:opacity-50 ${
-                  form.isRestDay ? 'bg-[#7C67C4]' : 'bg-[#D5DDD8]'
+                  form.isRestDay ? 'bg-[#7C67C4]/85' : 'bg-white/24 border border-white/44 backdrop-blur-md'
                 }`}
               >
                 <span
@@ -293,8 +293,8 @@ export function DailyCheckInPage() {
                         onClick={() => setForm((prev) => ({ ...prev, mood }))}
                         className={`rounded-full border px-4 py-1.5 text-xs font-medium backdrop-blur-md transition-all cursor-pointer disabled:opacity-60 ${
                           active
-                            ? 'border-[#34A85D]/65 bg-[#E5F7EC]/58 text-[#134D29] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]'
-                            : 'border-white/55 bg-white/26 text-[#25332B] hover:bg-white/46'
+                            ? 'border-[#34A85D]/58 bg-[#E5F7EC]/34 text-[#0F4222] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]'
+                            : 'border-white/42 bg-white/14 text-[#1A261F] hover:bg-white/30'
                         }`}
                       >
                         {mood}
@@ -322,8 +322,8 @@ export function DailyCheckInPage() {
                         onClick={() => setForm((prev) => ({ ...prev, energy: level }))}
                         className={`rounded-xl border py-2.5 text-sm font-semibold tabular-nums backdrop-blur-md transition-all cursor-pointer disabled:opacity-60 ${
                           form.energy >= level
-                            ? 'border-[#CFC1F5]/70 bg-[#EDE6FE]/48 text-[#46308D] shadow-[inset_0_1px_0_rgba(255,255,255,0.68)]'
-                            : 'border-white/50 bg-white/22 text-[#3F4F46] hover:bg-white/38'
+                            ? 'border-[#CFC1F5]/60 bg-[#EDE6FE]/30 text-[#34216F] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]'
+                            : 'border-white/40 bg-white/12 text-[#202E26] hover:bg-white/26'
                         }`}
                       >
                         {level}
@@ -352,14 +352,14 @@ export function DailyCheckInPage() {
                     value={form.intention}
                     onChange={(e) => setForm((prev) => ({ ...prev, intention: e.target.value }))}
                     placeholder="What matters most today?"
-                    className="w-full rounded-xl border border-white/55 bg-white/28 px-3.5 py-2.5 text-sm text-[#16201B] focus:border-[#34A85D]/70 focus:bg-white/55 focus:outline-none disabled:opacity-70"
+                    className="w-full rounded-xl border border-white/44 bg-white/14 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none disabled:opacity-70"
                   />
                 </div>
                 <div className="space-y-2">
                   <p className="text-xs font-semibold text-[#3F4E46]">Top 3 non-negotiables</p>
                   {form.priorities.map((val, idx) => (
                     <div key={idx} className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/60 bg-[#E5F7EC]/48 font-display text-xs font-bold text-[#134D29] backdrop-blur-sm">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/46 bg-[#E5F7EC]/28 font-display text-xs font-bold text-[#0F4222] backdrop-blur-sm">
                         {idx + 1}
                       </span>
                       <input
@@ -368,7 +368,7 @@ export function DailyCheckInPage() {
                         value={val}
                         onChange={(e) => updatePriority(idx, e.target.value)}
                         placeholder={`Priority ${idx + 1}`}
-                        className="w-full rounded-xl border border-white/55 bg-white/28 px-3.5 py-2 text-sm text-[#16201B] focus:border-[#34A85D]/70 focus:bg-white/55 focus:outline-none disabled:opacity-70"
+                        className="w-full rounded-xl border border-white/44 bg-white/14 px-3.5 py-2 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none disabled:opacity-70"
                       />
                     </div>
                   ))}
@@ -394,7 +394,7 @@ export function DailyCheckInPage() {
                     value={form.notes}
                     onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
                     placeholder="Free-form log for workouts, study progress, or blockers…"
-                    className="w-full resize-none rounded-xl border border-white/55 bg-white/28 px-3.5 py-2.5 text-sm text-[#16201B] focus:border-[#34A85D]/70 focus:bg-white/55 focus:outline-none disabled:opacity-70"
+                    className="w-full resize-none rounded-xl border border-white/44 bg-white/14 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#34A85D]/70 focus:bg-white/34 focus:outline-none disabled:opacity-70"
                   />
                 </div>
                 <div>
@@ -407,7 +407,7 @@ export function DailyCheckInPage() {
                     disabled={!isEditable}
                     value={form.gratitude}
                     onChange={(e) => setForm((prev) => ({ ...prev, gratitude: e.target.value }))}
-                    className="w-full resize-none rounded-xl border border-white/55 bg-white/28 px-3.5 py-2.5 text-sm text-[#16201B] focus:border-[#7C67C4]/70 focus:bg-white/55 focus:outline-none disabled:opacity-70"
+                    className="w-full resize-none rounded-xl border border-white/44 bg-white/14 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#7C67C4]/70 focus:bg-white/34 focus:outline-none disabled:opacity-70"
                   />
                 </div>
                 <div>
@@ -420,7 +420,7 @@ export function DailyCheckInPage() {
                     disabled={!isEditable}
                     value={form.reflection}
                     onChange={(e) => setForm((prev) => ({ ...prev, reflection: e.target.value }))}
-                    className="w-full resize-none rounded-xl border border-white/55 bg-white/28 px-3.5 py-2.5 text-sm text-[#16201B] focus:border-[#467FC0]/70 focus:bg-white/55 focus:outline-none disabled:opacity-70"
+                    className="w-full resize-none rounded-xl border border-white/44 bg-white/14 px-3.5 py-2.5 text-sm text-[#0E1812] focus:border-[#467FC0]/70 focus:bg-white/34 focus:outline-none disabled:opacity-70"
                   />
                 </div>
               </div>
@@ -440,7 +440,7 @@ export function DailyCheckInPage() {
                   size={130}
                   strokeWidth={10}
                   color={summary?.isRestDay ? '#7C67C4' : '#3D8E66'}
-                  trackColor={summary?.isRestDay ? 'rgba(235, 226, 255, 0.38)' : 'rgba(255, 255, 255, 0.38)'}
+                  trackColor={summary?.isRestDay ? 'rgba(230, 218, 255, 0.24)' : 'rgba(255, 255, 255, 0.22)'}
                   sublabel="Scheduled"
                 />
               </div>

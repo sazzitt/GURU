@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertCircle,
+  ArrowUpRight,
+  Brain,
   CheckCircle2,
   Droplets,
+  Dumbbell,
   FileText,
   Footprints,
+  GraduationCap,
   Heart,
   History,
   Loader2,
@@ -20,11 +25,14 @@ import { PageHeader } from '../components/layout/PageHeader.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
+import { CheckboxRow } from '../components/ui/CheckboxRow.jsx';
 import { ProgressRing } from '../components/ui/ProgressRing.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useGamificationToast } from '../context/GamificationToastContext.jsx';
-import { checkInsApi } from '../lib/habitsApi.js';
+import { checkInsApi, checkinSimpleApi } from '../lib/habitsApi.js';
+import { mentalApi, physicalApi } from '../lib/growthApi.js';
+import { collegeApi } from '../lib/learningApi.js';
 import { getLocalTodayIso } from '../lib/habitConstants.js';
 
 const MOODS = ['Energized', 'Calm', 'Focused', 'Steady', 'Tired'];
@@ -43,7 +51,520 @@ const EMPTY_FORM = {
   isRestDay: false,
 };
 
+function formatReadableKolkataDate(isoDate) {
+  if (!isoDate) return '';
+  const dt = new Date(`${isoDate}T12:00:00Z`);
+  return dt.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  });
+}
+
 export function DailyCheckInPage() {
+  const { notifyGamification } = useGamificationToast();
+  const fallbackToday = getLocalTodayIso('Asia/Kolkata');
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  const [checkinState, setCheckinState] = useState(null);
+  const [physicalState, setPhysicalState] = useState(null);
+  const [mentalState, setMentalState] = useState(null);
+  const [collegeState, setCollegeState] = useState(null);
+
+  // Rest-day toggle (existing daily_check_ins field)
+  const [isRestDay, setIsRestDay] = useState(false);
+
+  // Unified live pillar ticks (synced to the exact same pillar tables!)
+  const [physWorkoutDone, setPhysWorkoutDone] = useState(false);
+  const [physProteinDone, setPhysProteinDone] = useState(false);
+  const [physWaterDone, setPhysWaterDone] = useState(false);
+
+  const [mentMoodDone, setMentMoodDone] = useState(false);
+  const [mentMedDone, setMentMedDone] = useState(false);
+  const [mentReadDone, setMentReadDone] = useState(false);
+  const [mentSpeakDone, setMentSpeakDone] = useState(false);
+  const [mentScreenFreeDone, setMentScreenFreeDone] = useState(false);
+  const [mentScreenLimitKept, setMentScreenLimitKept] = useState(false);
+  const [mentReflectionDone, setMentReflectionDone] = useState(false);
+
+  const [colStudiedDone, setColStudiedDone] = useState(false);
+  const [colLecturesDone, setColLecturesDone] = useState(false);
+  const [colRevisionDone, setColRevisionDone] = useState(false);
+  const [colAssignmentDone, setColAssignmentDone] = useState(false);
+
+  const applyAll = useCallback((cData, pData, mData, colData) => {
+    setCheckinState(cData);
+    setPhysicalState(pData);
+    setMentalState(mData);
+    setCollegeState(colData);
+    setIsRestDay(Boolean(cData?.is_rest_day));
+
+    if (pData?.today_checks) {
+      setPhysWorkoutDone(Boolean(pData.today_checks.workout_done));
+      setPhysProteinDone(Boolean(pData.today_checks.protein_done));
+      setPhysWaterDone(Boolean(pData.today_checks.water_done));
+    }
+    if (mData?.today_checks) {
+      setMentMoodDone(Boolean(mData.today_checks.mood_done));
+      setMentMedDone(Boolean(mData.today_checks.meditation_done));
+      setMentReadDone(Boolean(mData.today_checks.reading_done));
+      setMentSpeakDone(Boolean(mData.today_checks.speaking_done));
+      setMentScreenFreeDone(Boolean(mData.today_checks.screen_free_done));
+      setMentScreenLimitKept(Boolean(mData.today_checks.screen_limit_kept));
+      setMentReflectionDone(Boolean(mData.today_checks.reflection_done));
+    }
+    if (colData?.today_checks) {
+      setColStudiedDone(Boolean(colData.today_checks.studied_done));
+      setColLecturesDone(Boolean(colData.today_checks.lectures_done));
+      setColRevisionDone(Boolean(colData.today_checks.revision_done));
+      setColAssignmentDone(Boolean(colData.today_checks.assignment_done));
+    }
+  }, []);
+
+  const loadAll = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [cData, pData, mData, colData] = await Promise.all([
+        checkinSimpleApi.getState(),
+        physicalApi.getState(),
+        mentalApi.getState(),
+        collegeApi.getState(),
+      ]);
+      applyAll(cData, pData, mData, colData);
+    } catch (err) {
+      setError(err.message || 'Could not load daily check-in.');
+    } finally {
+      setLoading(false);
+    }
+  }, [applyAll]);
+
+  useEffect(() => {
+    loadAll();
+  }, [loadAll]);
+
+  const buildLegacyPreservePayload = (nextRestDay) => {
+    const existing = checkinState?.check_in;
+    const p = Array.isArray(existing?.priorities) ? existing.priorities : [];
+    return {
+      mood: existing?.mood || 'Calm',
+      energy: existing?.energy ?? 3,
+      sleepHours: existing?.sleepHours ?? (checkinState?.sleep_goal_hours ?? 7),
+      waterLiters: existing?.waterLiters ?? 2,
+      steps: existing?.steps ?? 0,
+      intention: existing?.intention || '',
+      priorities: p,
+      gratitude: existing?.gratitude || '',
+      reflection: existing?.reflection || '',
+      notes: existing?.notes || '',
+      isRestDay: Boolean(nextRestDay),
+    };
+  };
+
+  const persistAll = async () => {
+    const todayDate = checkinState?.today?.date || fallbackToday;
+    const tasks = [
+      checkInsApi.saveDay(todayDate, buildLegacyPreservePayload(isRestDay)),
+    ];
+    if (physicalState?.setup_complete) {
+      tasks.push(
+        physicalApi.saveToday({
+          workout_done: physWorkoutDone,
+          protein_done: physProteinDone,
+          water_done: physWaterDone,
+        })
+      );
+    }
+    if (mentalState?.setup_complete) {
+      tasks.push(
+        mentalApi.saveToday({
+          mood_done: mentMoodDone,
+          meditation_done: mentMedDone,
+          reading_done: mentReadDone,
+          speaking_done: mentSpeakDone,
+          screen_free_done: mentScreenFreeDone,
+          screen_limit_kept: mentScreenLimitKept,
+          reflection_done: mentReflectionDone,
+        })
+      );
+    }
+    if (collegeState?.setup_complete) {
+      tasks.push(
+        collegeApi.saveToday({
+          studied_done: colStudiedDone,
+          lectures_done: colLecturesDone,
+          revision_done: colRevisionDone,
+          assignment_done: colAssignmentDone,
+        })
+      );
+    }
+    const results = await Promise.all(tasks);
+    return { todayDate, legacySaveRes: results[0] };
+  };
+
+  const handleSaveToday = async (e) => {
+    e?.preventDefault?.();
+    setSaving(true);
+    setError('');
+    setMessage('');
+    try {
+      const { legacySaveRes } = await persistAll();
+      if (legacySaveRes?.gamification) notifyGamification(legacySaveRes.gamification);
+      const [cData, pData, mData, colData] = await Promise.all([
+        checkinSimpleApi.getState(),
+        physicalApi.getState(),
+        mentalApi.getState(),
+        collegeApi.getState(),
+      ]);
+      applyAll(cData, pData, mData, colData);
+      setMessage('All pillar ticks saved for today and synced to Calendar & Dashboard.');
+    } catch (err) {
+      setError(err.message || 'Could not save today’s check-in.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCloseDay = async () => {
+    setClosing(true);
+    setError('');
+    setMessage('');
+    try {
+      const { todayDate, legacySaveRes } = await persistAll();
+      const closeRes = await checkInsApi.closeDay(todayDate);
+      if (legacySaveRes?.gamification) notifyGamification(legacySaveRes.gamification);
+      if (closeRes?.gamification) notifyGamification(closeRes.gamification);
+      const [cData, pData, mData, colData] = await Promise.all([
+        checkinSimpleApi.getState(),
+        physicalApi.getState(),
+        mentalApi.getState(),
+        collegeApi.getState(),
+      ]);
+      applyAll(cData, pData, mData, colData);
+      setMessage(`Day ${todayDate} closed and locked in your Calendar & streak history.`);
+    } catch (err) {
+      setError(err.message || 'Could not close day.');
+    } finally {
+      setClosing(false);
+    }
+  };
+
+  const todayDate = checkinState?.today?.date || fallbackToday;
+  const todayDayName = checkinState?.today?.day_name || '';
+  const isClosed = Boolean(checkinState?.is_closed);
+
+  // Physical metadata
+  const physReady = Boolean(physicalState?.setup_complete);
+  const physTodayPlan =
+    physicalState?.weekly_plan?.find((d) => d.day_of_week === physicalState?.today?.day_of_week) ||
+    null;
+  const physIsRest = isRestDay || Boolean(physTodayPlan?.is_rest);
+  const physTotal = physReady ? (physIsRest ? 2 : 3) : 0;
+  const physDone = physReady
+    ? (physIsRest ? 0 : physWorkoutDone ? 1 : 0) +
+      (physProteinDone ? 1 : 0) +
+      (physWaterDone ? 1 : 0)
+    : 0;
+
+  // Mental metadata
+  const mentReady = Boolean(mentalState?.setup_complete);
+  const mentIsSunday = Boolean(mentalState?.today?.is_sunday);
+  const mentGoals = mentalState?.goals || {
+    screen_limit_min: 150,
+    reading_target_min: 20,
+    meditation_target_min: 10,
+    speaking_target_min: 15,
+  };
+  const mentTotal = mentReady ? (mentIsSunday ? 7 : 6) : 0;
+  const mentDone = mentReady
+    ? (mentMoodDone ? 1 : 0) +
+      (mentMedDone ? 1 : 0) +
+      (mentReadDone ? 1 : 0) +
+      (mentSpeakDone ? 1 : 0) +
+      (mentScreenFreeDone ? 1 : 0) +
+      (mentScreenLimitKept ? 1 : 0) +
+      (mentIsSunday && mentReflectionDone ? 1 : 0)
+    : 0;
+
+  // College metadata
+  const colReady = Boolean(collegeState?.setup_complete);
+  const colTargetMin = collegeState?.daily_target_min ?? 60;
+  const colTotal = colReady ? 4 : 0;
+  const colDone = colReady
+    ? (colStudiedDone ? 1 : 0) +
+      (colLecturesDone ? 1 : 0) +
+      (colRevisionDone ? 1 : 0) +
+      (colAssignmentDone ? 1 : 0)
+    : 0;
+
+  const totalTicks = physTotal + mentTotal + colTotal;
+  const doneTicks = physDone + mentDone + colDone;
+  const ringPct = totalTicks > 0 ? Math.round((doneTicks / totalTicks) * 100) : 0;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Daily Ritual & Audit"
+        title="Daily Check-in"
+        description="Your single end-of-day review across all pillars — tick everything in one place, mark Rest Day if needed, and Close Day to lock today into your Calendar."
+        badge={
+          <Badge variant={isClosed ? 'lavender' : 'sage'} dot>
+            {isClosed ? 'Closed (Editable Today)' : 'Open'}
+          </Badge>
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="date"
+              value={todayDate}
+              readOnly
+              className="rounded-xl border border-white/34 bg-white/12 backdrop-blur-md px-3 py-2 text-xs font-medium text-white"
+            />
+          </div>
+        }
+      />
+
+      {message && (
+        <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#289652]/24 backdrop-blur-sm px-4 py-2.5 text-xs font-medium text-[#8CF5B2]">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{message}</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="flex items-center gap-2 rounded-xl border border-[#FFA3A3]/45 bg-[#C84A4A]/28 px-4 py-2.5 text-xs font-medium text-[#FFA3A3]">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {loading ? (
+        <Card className="flex items-center justify-center py-16 text-sm text-white/70">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#7CF0A6]" />
+          Loading your daily review for {todayDate}…
+        </Card>
+      ) : (
+        <form onSubmit={handleSaveToday} className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          {/* Left Column: Rest Day + All 3 Pillars Synced */}
+          <div className="space-y-4 lg:col-span-8">
+            <Card tint="lavender" className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/60 bg-[#7C63D1]/26 backdrop-blur-sm text-[#DDD4FF]">
+                  <Moon className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-display text-sm font-semibold text-white">
+                    Mark as Rest / Recovery Day
+                  </h3>
+                  <p className="mt-0.5 text-xs text-white/76">
+                    Excuses today’s workout from your daily completion percentage and streak.
+                  </p>
+                  {isRestDay && (
+                    <p className="mt-1 text-xs font-medium text-[#CFC2FF]">
+                      Rest day — fitness items excused
+                    </p>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isRestDay}
+                onClick={() => setIsRestDay((prev) => !prev)}
+                className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${
+                  isRestDay ? 'bg-[#7C67C4]/85' : 'bg-white/12 border border-white/34 backdrop-blur-sm'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+                    isRestDay ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </Card>
+
+            {/* Physical Glow-up */}
+            <Card tint="sage">
+              <SectionHeader
+                title="Physical Glow-up"
+                subtitle={physReady ? `${physDone} / ${physTotal} done today` : 'Not set up yet'}
+                right={<Dumbbell className="h-4 w-4 text-[#8CF5B2]" />}
+              />
+              {!physReady ? (
+                <Link to="/physical" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8CF5B2] hover:underline">
+                  Set up Physical Glow-up <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              ) : (
+                <div className="space-y-2">
+                  {!physIsRest && (
+                    <CheckboxRow
+                      checked={physWorkoutDone}
+                      onToggle={() => setPhysWorkoutDone((v) => !v)}
+                      label={physTodayPlan?.title || "Today's workout"}
+                    />
+                  )}
+                  <CheckboxRow
+                    checked={physProteinDone}
+                    onToggle={() => setPhysProteinDone((v) => !v)}
+                    label={`Hit protein target (${physicalState?.profile?.protein_target_g ?? 120} g)`}
+                  />
+                  <CheckboxRow
+                    checked={physWaterDone}
+                    onToggle={() => setPhysWaterDone((v) => !v)}
+                    label={`Hit water target (${physicalState?.profile?.water_target_l ?? 3} L)`}
+                  />
+                </div>
+              )}
+            </Card>
+
+            {/* Mental Growth */}
+            <Card tint="lavender">
+              <SectionHeader
+                title="Mental Growth"
+                subtitle={mentReady ? `${mentDone} / ${mentTotal} done today` : 'Not set up yet'}
+                right={<Brain className="h-4 w-4 text-[#CFC2FF]" />}
+              />
+              {!mentReady ? (
+                <Link to="/mental" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#CFC2FF] hover:underline">
+                  Set up Mental Growth <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              ) : (
+                <div className="space-y-2">
+                  <CheckboxRow
+                    checked={mentMoodDone}
+                    onToggle={() => setMentMoodDone((v) => !v)}
+                    label="Checked in with my mood"
+                  />
+                  <CheckboxRow
+                    checked={mentMedDone}
+                    onToggle={() => setMentMedDone((v) => !v)}
+                    label={`Meditated — ${mentGoals.meditation_target_min} min`}
+                  />
+                  <CheckboxRow
+                    checked={mentReadDone}
+                    onToggle={() => setMentReadDone((v) => !v)}
+                    label={`Read — ${mentGoals.reading_target_min} min`}
+                  />
+                  <CheckboxRow
+                    checked={mentSpeakDone}
+                    onToggle={() => setMentSpeakDone((v) => !v)}
+                    label={`English speaking practice — ${mentGoals.speaking_target_min} min`}
+                  />
+                  <CheckboxRow
+                    checked={mentScreenFreeDone}
+                    onToggle={() => setMentScreenFreeDone((v) => !v)}
+                    label="Kept screen-free wind-down"
+                  />
+                  <CheckboxRow
+                    checked={mentScreenLimitKept}
+                    onToggle={() => setMentScreenLimitKept((v) => !v)}
+                    label={`Stayed under screen-time limit (${mentGoals.screen_limit_min} min)`}
+                  />
+                  {mentIsSunday && (
+                    <CheckboxRow
+                      checked={mentReflectionDone}
+                      onToggle={() => setMentReflectionDone((v) => !v)}
+                      label="Weekly reflection written"
+                    />
+                  )}
+                </div>
+              )}
+            </Card>
+
+            {/* College & Semester */}
+            <Card tint="skysoft">
+              <SectionHeader
+                title="College & Semester"
+                subtitle={colReady ? `${colDone} / ${colTotal} done today` : 'Not set up yet'}
+                right={<GraduationCap className="h-4 w-4 text-[#8CC8FF]" />}
+              />
+              {!colReady ? (
+                <Link to="/college" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8CC8FF] hover:underline">
+                  Set up College &amp; Semester <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              ) : (
+                <div className="space-y-2">
+                  <CheckboxRow
+                    checked={colStudiedDone}
+                    onToggle={() => setColStudiedDone((v) => !v)}
+                    label={`Studied today (${colTargetMin} min target)`}
+                  />
+                  <CheckboxRow
+                    checked={colLecturesDone}
+                    onToggle={() => setColLecturesDone((v) => !v)}
+                    label="Attended all lectures today"
+                  />
+                  <CheckboxRow
+                    checked={colRevisionDone}
+                    onToggle={() => setColRevisionDone((v) => !v)}
+                    label="Revised today"
+                  />
+                  <CheckboxRow
+                    checked={colAssignmentDone}
+                    onToggle={() => setColAssignmentDone((v) => !v)}
+                    label="Worked on an assignment or exam prep"
+                  />
+                </div>
+              )}
+            </Card>
+          </div>
+
+          {/* Right Summary & Actions Column */}
+          <div className="space-y-4 lg:col-span-4">
+            <Card className="flex flex-col items-center text-center lg:sticky lg:top-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#7CF0A6]">
+                {todayDayName ? `${todayDayName} · ` : ''}{formatReadableKolkataDate(todayDate)}
+              </p>
+              <div className="my-4">
+                <ProgressRing
+                  value={ringPct}
+                  label={`${ringPct}%`}
+                  size={136}
+                  strokeWidth={10}
+                  color={isRestDay ? '#7C67C4' : '#3D8E66'}
+                  trackColor={isRestDay ? 'rgba(230, 218, 255, 0.13)' : 'rgba(255, 255, 255, 0.18)'}
+                  sublabel={totalTicks === 0 ? 'Setup' : doneTicks === 0 ? 'Scheduled' : 'Complete'}
+                />
+              </div>
+              <p className="text-sm font-medium text-white">
+                {doneTicks} / {totalTicks} ticks done today
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-white/70">
+                Save updates Physical, Mental, College, Dashboard &amp; Calendar together. Close Day locks today in your history (+10 XP once/day).
+              </p>
+
+              <div className="mt-5 flex w-full flex-col gap-2.5">
+                <Button type="submit" disabled={saving} className="w-full">
+                  <Save className="h-4 w-4" />
+                  {saving ? 'Saving…' : 'Save Today'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={closing}
+                  onClick={handleCloseDay}
+                  className="w-full"
+                >
+                  <Lock className="h-4 w-4" />
+                  {closing ? 'Closing…' : 'Close Day'}
+                </Button>
+              </div>
+            </Card>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
+
+// Preserved legacy full check-in view (mood, priorities, vitals, notes, audit trail) — not rendered in default view
+export function LegacyDailyCheckInView() {
   const { user } = useAuth();
   const { notifyGamification } = useGamificationToast();
   const initialToday = getLocalTodayIso('Asia/Kolkata');

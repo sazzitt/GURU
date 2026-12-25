@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LogOut, Sparkles } from 'lucide-react';
+import { LogOut } from 'lucide-react';
+import { BrandLogo } from '../ui/BrandLogo.jsx';
 import { NAV_GROUPS } from './navConfig.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
@@ -27,9 +28,7 @@ export function Sidebar() {
     <aside className="hidden lg:flex lg:w-[264px] lg:shrink-0 lg:flex-col lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)] lg:m-4 lg:mr-0 rounded-[28px] glass-sidebar">
       {/* Brand */}
       <div className="flex items-center gap-3 px-6 pt-6 pb-5">
-        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#36B260] to-[#27894A] text-white shadow-[0_8px_20px_-6px_rgba(39,137,74,0.6),inset_0_1px_0_rgba(255,255,255,0.4)]">
-          <Sparkles className="h-[19px] w-[19px]" strokeWidth={2.2} />
-        </div>
+        <BrandLogo size={42} />
         <div className="min-w-0">
           <p className="font-display text-sm font-extrabold tracking-tight text-white leading-none">
             LEVEL UP

@@ -60,7 +60,7 @@ export function Sidebar() {
                           `flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[13.5px] font-medium transition-all duration-150 ${
                             isActive
                               ? 'glass-pill-active font-semibold'
-                              : 'text-[#202E26] hover:bg-white/20 hover:text-[#0E1812]'
+                              : 'text-[#16231B] hover:bg-white/10 hover:text-[#0B150F]'
                           }`
                         }
                       >
@@ -88,7 +88,7 @@ export function Sidebar() {
       <div className="p-3.5">
         <div className="glass-tile rounded-2xl p-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#DFF6E7] to-[#CBEAD7] font-display text-xs font-bold text-[#1D6B3B] border border-white/80">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#DFF6E7]/50 to-[#CBEAD7]/40 font-display text-xs font-bold text-[#0C381C] border border-white/45">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
@@ -104,7 +104,7 @@ export function Sidebar() {
               onClick={handleLogout}
               title="Sign out"
               aria-label="Sign out"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/16 border border-white/44 text-[#1E2C24] backdrop-blur-md transition-colors hover:bg-white/36 hover:text-[#0E1812] cursor-pointer"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/8 border border-white/34 text-[#16231B] backdrop-blur-sm transition-colors hover:bg-white/22 hover:text-[#0B150F] cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>

@@ -1,14 +1,14 @@
 const VARIANTS = {
   primary:
-    'bg-gradient-to-br from-[#36B260]/80 to-[#27894A]/80 text-white border border-white/38 backdrop-blur-md shadow-[0_8px_20px_-6px_rgba(39,137,74,0.52),inset_0_1px_0_rgba(255,255,255,0.40)] hover:from-[#2FA156]/92 hover:to-[#227A41]/92',
+    'bg-gradient-to-br from-[#36B260]/68 to-[#27894A]/68 text-white border border-white/36 backdrop-blur-md shadow-[0_8px_20px_-6px_rgba(39,137,74,0.46),inset_0_1px_0_rgba(255,255,255,0.42)] hover:from-[#2FA156]/84 hover:to-[#227A41]/84',
   secondary:
-    'bg-white/16 text-[#0E1812] border border-white/46 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.60),0_4px_12px_-4px_rgba(10,20,15,0.14)] hover:bg-white/34',
+    'bg-white/8 text-[#0B150F] border border-white/36 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.46),0_4px_12px_-4px_rgba(8,18,13,0.14)] hover:bg-white/20',
   soft:
-    'bg-[#E4F7EB]/30 text-[#0F4222] border border-white/50 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.60)] hover:bg-[#D5F2E0]/48',
+    'bg-[#E4F7EB]/16 text-[#0C381C] border border-white/38 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.46)] hover:bg-[#D5F2E0]/30',
   lavender:
-    'bg-[#EFE9FE]/30 text-[#34216F] border border-white/50 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.60)] hover:bg-[#E4DBFD]/48',
+    'bg-[#EFE9FE]/16 text-[#2C1A62] border border-white/38 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.46)] hover:bg-[#E4DBFD]/30',
   ghost:
-    'bg-transparent text-[#202E26] border border-transparent hover:bg-white/20 hover:text-[#0E1812]',
+    'bg-transparent text-[#16231B] border border-transparent hover:bg-white/12 hover:text-[#0B150F]',
 };
 
 const SIZES = {

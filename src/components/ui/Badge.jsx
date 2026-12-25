@@ -1,10 +1,10 @@
 const VARIANT_STYLES = {
-  sage: 'bg-[#E5F7EC]/48 text-[#134D29] border-white/60 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]',
-  lavender: 'bg-[#F0EBFE]/48 text-[#3F2C7E] border-white/60 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]',
-  skysoft: 'bg-[#E6F2FE]/48 text-[#1D4B7E] border-white/60 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]',
-  neutral: 'bg-white/32 text-[#25332B] border-white/55 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.60)]',
-  amber: 'bg-[#FEF3DF]/56 text-[#72420C] border-white/60 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]',
-  rose: 'bg-[#FDEAEA]/56 text-[#802323] border-white/60 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]',
+  sage: 'bg-[#E5F7EC]/30 text-[#0F4222] border-white/50 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]',
+  lavender: 'bg-[#F0EBFE]/30 text-[#34216F] border-white/50 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]',
+  skysoft: 'bg-[#E6F2FE]/30 text-[#163D6B] border-white/50 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]',
+  neutral: 'bg-white/18 text-[#1A261F] border-white/44 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.50)]',
+  amber: 'bg-[#FEF3DF]/36 text-[#603507] border-white/50 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]',
+  rose: 'bg-[#FDEAEA]/36 text-[#6D1B1B] border-white/50 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]',
 };
 
 export function Badge({ children, variant = 'neutral', className = '', dot = false }) {

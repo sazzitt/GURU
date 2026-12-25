@@ -175,7 +175,7 @@ export function HackathonModal({ open, onClose, onSave, initial = null, defaultD
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/46 bg-white/22 text-[#1E2C24] hover:bg-white/44 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/36 bg-white/12 text-[#16231B] hover:bg-white/26 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -375,7 +375,7 @@ export function HackathonModal({ open, onClose, onSave, initial = null, defaultD
               <button
                 type="button"
                 onClick={addRound}
-                className="inline-flex items-center gap-1 rounded-full bg-white/22 border border-white/48 px-2.5 py-1 text-[11px] font-semibold text-[#0F4222] hover:bg-white/42 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/38 px-2.5 py-1 text-[11px] font-semibold text-[#0C381C] hover:bg-white/24 cursor-pointer"
               >
                 <Plus className="h-3 w-3" /> Add Round
               </button>

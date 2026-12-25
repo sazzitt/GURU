@@ -23,9 +23,9 @@ import { gamificationApi } from '../lib/gamificationApi.js';
 import { getCategoryMeta } from '../lib/habitConstants.js';
 
 const BADGE_ICON_STYLES = {
-  sage: 'bg-[#E5F7EC]/30 border border-white/46 text-[#0F4222] backdrop-blur-md',
-  lavender: 'bg-[#F0EBFE]/30 border border-white/46 text-[#34216F] backdrop-blur-md',
-  skysoft: 'bg-[#E6F2FE]/30 border border-white/46 text-[#163D6B] backdrop-blur-md',
+  sage: 'bg-[#E5F7EC]/16 border border-white/36 text-[#0C381C] backdrop-blur-sm',
+  lavender: 'bg-[#F0EBFE]/16 border border-white/36 text-[#2C1A62] backdrop-blur-sm',
+  skysoft: 'bg-[#E6F2FE]/16 border border-white/36 text-[#113259] backdrop-blur-sm',
 };
 
 const XP_RULE_ROWS = [
@@ -259,7 +259,7 @@ export function StreaksAchievementsPage() {
               hover
               className={`flex flex-col justify-between gap-4 ${
                 item.unseen
-                  ? 'border-[#C9BDE8]/65 bg-[#F0EBFE]/24'
+                  ? 'border-[#C9BDE8]/52 bg-[#F0EBFE]/12'
                   : item.unlocked
                   ? ''
                   : 'opacity-80'
@@ -270,7 +270,7 @@ export function StreaksAchievementsPage() {
                   className={`flex h-11 w-11 items-center justify-center rounded-xl ${
                     item.unlocked
                       ? BADGE_ICON_STYLES[item.accent]
-                      : 'bg-white/16 border border-white/38 text-[#3E4F45]'
+                      : 'bg-white/8 border border-white/30 text-[#203127]'
                   }`}
                 >
                   {item.unlocked ? (
@@ -378,7 +378,7 @@ export function StreaksAchievementsPage() {
               {recentXp.map((tx) => (
                 <li
                   key={tx.id}
-                  className="flex items-start justify-between gap-3 rounded-xl border border-white/38 bg-white/12 backdrop-blur-md px-3 py-2.5 text-xs"
+                  className="flex items-start justify-between gap-3 rounded-xl border border-white/28 bg-white/6 backdrop-blur-sm px-3 py-2.5 text-xs"
                 >
                   <div className="min-w-0">
                     <p className="font-medium text-[#18211C]">{tx.description}</p>

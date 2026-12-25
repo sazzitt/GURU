@@ -174,8 +174,8 @@ export function CollegeSemesterPage() {
             onClick={() => setTab(t.id)}
             className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               tab === t.id
-                ? 'border-[#2F7552] bg-[#EFF8F3] text-[#265D42]'
-                : 'border-[#E3E9E5] bg-white text-[#4E5D55] hover:bg-[#F4F7F5]'
+                ? 'border-[#34A85D]/58 bg-[#E5F7EC]/30 text-[#0F4222] backdrop-blur-md'
+                : 'border-white/42 bg-white/14 text-[#1A261F] backdrop-blur-md hover:bg-white/28'
             }`}
           >
             {t.label}
@@ -184,12 +184,12 @@ export function CollegeSemesterPage() {
       </div>
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#DCEFE4] bg-[#EFF8F3] px-4 py-2.5 text-xs font-medium text-[#265D42]">
+        <div className="flex items-center gap-2 rounded-xl border border-white/46 bg-[#E5F7EC]/28 backdrop-blur-md px-4 py-2.5 text-xs font-medium text-[#0F4222]">
           <CheckCircle2 className="h-4 w-4 shrink-0" /> {notice}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-[#F3DADA] bg-[#FCF1F1] px-4 py-2.5 text-xs font-medium text-[#9A3A3A]">
+        <div className="rounded-xl border border-[#F3DADA]/65 bg-[#FCF1F1]/42 backdrop-blur-md px-4 py-2.5 text-xs font-medium text-[#6D1B1B]">
           {error}
         </div>
       )}
@@ -224,7 +224,7 @@ export function CollegeSemesterPage() {
                       placeholder="e.g., Semester IV · 2026"
                       value={semForm.name}
                       onChange={(e) => setSemForm((p) => ({ ...p, name: e.target.value }))}
-                      className="flex-1 rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                      className="flex-1 rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
                     />
                     <input
                       type="number"
@@ -232,7 +232,7 @@ export function CollegeSemesterPage() {
                       placeholder="Target GPA"
                       value={semForm.targetGpa}
                       onChange={(e) => setSemForm((p) => ({ ...p, targetGpa: e.target.value }))}
-                      className="w-24 rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs tabular-nums"
+                      className="w-24 rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs tabular-nums"
                     />
                     <Button type="submit" size="sm">
                       <Plus className="h-3.5 w-3.5" /> Add
@@ -261,7 +261,7 @@ export function CollegeSemesterPage() {
                     <select
                       value={subForm.semesterId}
                       onChange={(e) => setSubForm((p) => ({ ...p, semesterId: e.target.value }))}
-                      className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-2 py-2 text-xs"
+                      className="rounded-xl border border-white/44 bg-white/14 px-2 py-2 text-xs"
                     >
                       <option value="">Semester</option>
                       {data.semesters.map((s) => (
@@ -273,14 +273,14 @@ export function CollegeSemesterPage() {
                       placeholder="Code (CS 204)"
                       value={subForm.code}
                       onChange={(e) => setSubForm((p) => ({ ...p, code: e.target.value }))}
-                      className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-2.5 py-2 text-xs"
+                      className="rounded-xl border border-white/44 bg-white/14 px-2.5 py-2 text-xs"
                     />
                     <input
                       required
                       placeholder="Subject title"
                       value={subForm.title}
                       onChange={(e) => setSubForm((p) => ({ ...p, title: e.target.value }))}
-                      className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-2.5 py-2 text-xs"
+                      className="rounded-xl border border-white/44 bg-white/14 px-2.5 py-2 text-xs"
                     />
                     <Button type="submit" size="sm">Add Subject</Button>
                   </form>
@@ -325,7 +325,7 @@ export function CollegeSemesterPage() {
                       {/* Chapters */}
                       <div className="space-y-3">
                         {(subject.chapters || []).map((ch) => (
-                          <div key={ch.id} className="rounded-xl border border-[#ECEFEC] bg-[#FAFBF9] p-3.5 space-y-2">
+                          <div key={ch.id} className="rounded-xl border border-white/38 bg-white/12 backdrop-blur-md p-3.5 space-y-2">
                             <p className="text-xs font-bold text-[#18211C]">{ch.title}</p>
                             <ul className="space-y-1.5">
                               {(ch.topics || []).map((topic) => (
@@ -342,7 +342,7 @@ export function CollegeSemesterPage() {
                                       className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                                         topic.completed
                                           ? 'border-[#3D8E66] bg-[#3D8E66] text-white'
-                                          : 'border-[#CBD5CF] bg-white'
+                                          : 'border-white/55 bg-white/22'
                                       }`}
                                     >
                                       {topic.completed && <Check className="h-3 w-3" />}
@@ -359,8 +359,8 @@ export function CollegeSemesterPage() {
                                     }}
                                     className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold cursor-pointer ${
                                       topic.needsRevision
-                                        ? 'border-[#D5CBF5] bg-[#F5F3FD] text-[#59449E]'
-                                        : 'border-[#E3E9E5] bg-white text-[#78877F]'
+                                        ? 'border-[#CFC1F5]/60 bg-[#F0EBFE]/30 text-[#34216F] backdrop-blur-md'
+                                        : 'border-white/40 bg-white/14 text-[#202E26]'
                                     }`}
                                   >
                                     {topic.needsRevision ? 'Revise' : 'Flag rev'}
@@ -383,7 +383,7 @@ export function CollegeSemesterPage() {
                                 placeholder="Add topic..."
                                 value={topicInput[ch.id] || ''}
                                 onChange={(e) => setTopicInput((p) => ({ ...p, [ch.id]: e.target.value }))}
-                                className="flex-1 rounded-lg border border-[#DCE3DF] bg-white px-2.5 py-1 text-xs"
+                                className="flex-1 rounded-lg border border-white/44 bg-white/14 px-2.5 py-1 text-xs"
                               />
                               <Button size="sm" variant="secondary" type="submit">Add</Button>
                             </form>
@@ -405,7 +405,7 @@ export function CollegeSemesterPage() {
                             placeholder="New chapter name..."
                             value={chapterInput[subject.id] || ''}
                             onChange={(e) => setChapterInput((p) => ({ ...p, [subject.id]: e.target.value }))}
-                            className="flex-1 rounded-xl border border-[#DCE3DF] bg-white px-3 py-1.5 text-xs"
+                            className="flex-1 rounded-xl border border-white/44 bg-white/14 px-3 py-1.5 text-xs"
                           />
                           <Button size="sm" variant="soft" type="submit">+ Chapter</Button>
                         </form>
@@ -422,7 +422,7 @@ export function CollegeSemesterPage() {
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
               <Card className="lg:col-span-5 space-y-4">
                 <SectionHeader title="Live Study Timer" subtitle="Completing a session awards +15 XP" />
-                <div className="rounded-2xl border border-[#DCEFE4] bg-[#F5FBF7] py-8 text-center">
+                <div className="rounded-2xl border border-white/46 bg-[#E5F7EC]/24 backdrop-blur-md py-8 text-center">
                   <p className="font-display text-4xl font-bold tracking-tight text-[#1F5C3F] tabular-nums">
                     {formatTimer(timerSecs)}
                   </p>
@@ -439,7 +439,7 @@ export function CollegeSemesterPage() {
                 <select
                   value={timerSubjectId}
                   onChange={(e) => setTimerSubjectId(e.target.value)}
-                  className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
                 >
                   <option value="">Select subject...</option>
                   {data.subjects.map((s) => (
@@ -450,7 +450,7 @@ export function CollegeSemesterPage() {
                   placeholder="Notes (what you studied)"
                   value={timerNotes}
                   onChange={(e) => setTimerNotes(e.target.value)}
-                  className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
                 />
                 <div className="flex gap-2">
                   <Button
@@ -517,7 +517,7 @@ export function CollegeSemesterPage() {
                     data.studySessions.map((s) => {
                       const subj = data.subjects.find((x) => x.id === s.subjectId);
                       return (
-                        <li key={s.id} className="flex items-center justify-between rounded-xl border border-[#ECEFEC] bg-[#FAFBF9] px-3.5 py-2.5 text-xs">
+                        <li key={s.id} className="flex items-center justify-between rounded-xl border border-white/38 bg-white/12 backdrop-blur-md px-3.5 py-2.5 text-xs">
                           <div>
                             <p className="font-semibold text-[#18211C]">
                               {subj ? `${subj.code} · ${subj.title}` : 'Subject'} — {s.durationMins} min
@@ -561,7 +561,7 @@ export function CollegeSemesterPage() {
                   <select
                     value={attForm.subjectId}
                     onChange={(e) => setAttForm((p) => ({ ...p, subjectId: e.target.value }))}
-                    className="w-full rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
                   >
                     <option value="">Select subject...</option>
                     {data.subjects.map((s) => (
@@ -573,12 +573,12 @@ export function CollegeSemesterPage() {
                       type="date"
                       value={attForm.date}
                       onChange={(e) => setAttForm((p) => ({ ...p, date: e.target.value }))}
-                      className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                      className="rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
                     />
                     <select
                       value={attForm.status}
                       onChange={(e) => setAttForm((p) => ({ ...p, status: e.target.value }))}
-                      className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                      className="rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
                     >
                       <option value="PRESENT">Present</option>
                       <option value="ABSENT">Absent</option>
@@ -592,7 +592,7 @@ export function CollegeSemesterPage() {
               <Card className="lg:col-span-7 space-y-3">
                 <SectionHeader title="Subject-wise Attendance" subtitle="Live percentage per subject" />
                 {data.subjects.map((s) => (
-                  <div key={s.id} className="space-y-1.5 rounded-xl border border-[#ECEFEC] bg-[#FAFBF9] p-3">
+                  <div key={s.id} className="space-y-1.5 rounded-xl border border-white/38 bg-white/12 backdrop-blur-md p-3">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-[#18211C]">{s.code} · {s.title}</span>
                       <span className="font-bold text-[#2F7552] tabular-nums">
@@ -625,7 +625,7 @@ export function CollegeSemesterPage() {
                   <select
                     value={assignForm.subjectId}
                     onChange={(e) => setAssignForm((p) => ({ ...p, subjectId: e.target.value }))}
-                    className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-2 py-2 text-xs"
+                    className="rounded-xl border border-white/44 bg-white/14 px-2 py-2 text-xs"
                   >
                     <option value="">Subject</option>
                     {data.subjects.map((s) => (
@@ -636,21 +636,21 @@ export function CollegeSemesterPage() {
                     type="date"
                     value={assignForm.dueDate}
                     onChange={(e) => setAssignForm((p) => ({ ...p, dueDate: e.target.value }))}
-                    className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-2 py-2 text-xs"
+                    className="rounded-xl border border-white/44 bg-white/14 px-2 py-2 text-xs"
                   />
                   <input
                     required
                     placeholder="Assignment title"
                     value={assignForm.title}
                     onChange={(e) => setAssignForm((p) => ({ ...p, title: e.target.value }))}
-                    className="col-span-2 rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                    className="col-span-2 rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
                   />
                   <Button type="submit" size="sm" className="col-span-2">Add Assignment</Button>
                 </form>
 
                 <ul className="space-y-2 pt-2">
                   {data.assignments.map((a) => (
-                    <li key={a.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#ECEFEC] bg-[#FAFBF9] px-3 py-2 text-xs">
+                    <li key={a.id} className="flex items-center justify-between gap-2 rounded-xl border border-white/38 bg-white/12 backdrop-blur-md px-3 py-2 text-xs">
                       <div>
                         <p className="font-semibold text-[#18211C]">{a.title}</p>
                         <p className="text-[#78877F]">Due {a.dueDate}</p>
@@ -699,7 +699,7 @@ export function CollegeSemesterPage() {
                   <select
                     value={examForm.subjectId}
                     onChange={(e) => setExamForm((p) => ({ ...p, subjectId: e.target.value }))}
-                    className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-2 py-2 text-xs"
+                    className="rounded-xl border border-white/44 bg-white/14 px-2 py-2 text-xs"
                   >
                     <option value="">Subject</option>
                     {data.subjects.map((s) => (
@@ -710,27 +710,27 @@ export function CollegeSemesterPage() {
                     type="date"
                     value={examForm.examDate}
                     onChange={(e) => setExamForm((p) => ({ ...p, examDate: e.target.value }))}
-                    className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-2 py-2 text-xs"
+                    className="rounded-xl border border-white/44 bg-white/14 px-2 py-2 text-xs"
                   />
                   <input
                     required
                     placeholder="Exam title (e.g., Midterm)"
                     value={examForm.title}
                     onChange={(e) => setExamForm((p) => ({ ...p, title: e.target.value }))}
-                    className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                    className="rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
                   />
                   <input
                     placeholder="Time / Room"
                     value={examForm.examTime}
                     onChange={(e) => setExamForm((p) => ({ ...p, examTime: e.target.value }))}
-                    className="rounded-xl border border-[#DCE3DF] bg-[#FAFBF9] px-3 py-2 text-xs"
+                    className="rounded-xl border border-white/44 bg-white/14 px-3 py-2 text-xs"
                   />
                   <Button type="submit" size="sm" className="col-span-2">Add Exam</Button>
                 </form>
 
                 <ul className="space-y-2 pt-2">
                   {data.exams.map((ex) => (
-                    <li key={ex.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#ECEFEC] bg-[#FAFBF9] px-3 py-2 text-xs">
+                    <li key={ex.id} className="flex items-center justify-between gap-2 rounded-xl border border-white/38 bg-white/12 backdrop-blur-md px-3 py-2 text-xs">
                       <div>
                         <p className="font-semibold text-[#18211C]">{ex.title}</p>
                         <p className="text-[#78877F]">{ex.examDate}{ex.examTime ? ` · ${ex.examTime}` : ''}</p>
@@ -766,7 +766,7 @@ export function CollegeSemesterPage() {
               ) : (
                 <ul className="space-y-2">
                   {revisionTopics.map((topic) => (
-                    <li key={topic.id} className="flex items-center justify-between rounded-xl border border-[#E7E2F7] bg-[#F8F6FE] px-3.5 py-2.5 text-xs">
+                    <li key={topic.id} className="flex items-center justify-between rounded-xl border border-white/44 bg-[#F0EBFE]/24 backdrop-blur-md px-3.5 py-2.5 text-xs">
                       <div>
                         <p className="font-semibold text-[#18211C]">{topic.title}</p>
                         <p className="text-[#6651AD]">{topic.subjectCode} · {topic.chapterTitle}</p>

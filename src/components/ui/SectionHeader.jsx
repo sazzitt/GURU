@@ -15,7 +15,7 @@ export function SectionHeader({ title, subtitle, actionLabel, actionTo, right })
       ) : actionLabel && actionTo ? (
         <Link
           to={actionTo}
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/46 bg-white/16 px-3 py-1 text-xs font-semibold text-[#0F4222] backdrop-blur-md transition-colors hover:bg-white/32"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/36 bg-white/8 px-3 py-1 text-xs font-semibold text-[#0C381C] backdrop-blur-sm transition-colors hover:bg-white/20"
         >
           {actionLabel}
           <ArrowRight className="h-3.5 w-3.5" />
